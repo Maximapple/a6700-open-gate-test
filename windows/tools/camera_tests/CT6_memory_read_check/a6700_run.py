@@ -108,11 +108,25 @@ WRITE_STEPS = {
             "apply cardspeed_off_a6700_v1 (disable card-speed check in libmpr.so; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
     "W38": ("libJit_a6700_W38.so", "53235ff4a487506b49fec7ec5b87a916d4e196f02db65dbaf0b9975c9a492159",
             "put back cardspeed_off_a6700_v1 (restore stock card-speed check in libmpr.so)"),
+    # J43..J45: Clean 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze (hdmi32_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
+    "J43": ("libJit_a6700_hdmi43.so", "35094aa763c61711920047a89caa36cb551f5fb32305515092b5602c98454d25",
+            "check (read-only) hdmi32_a6700_v1: all 8 guards and 13 sites, no write (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "J44": ("libJit_a6700_hdmi44.so", "19a08afa4fb7ac33721bce0bcbf22b1ff6a8ce4394ea994abbaef3578eb1e473",
+            "apply hdmi32_a6700_v1 (clean 3:2 pillarboxed HDMI & uncropped 3:2 HDMI de-squeeze; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "J45": ("libJit_a6700_hdmi45.so", "a65430ffffb1d45a07cf27e019f1bdfec07891be3a0245c3e456b0f9b82e2691",
+            "put back hdmi32_a6700_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    # O46..O48: HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (hdmi32_pro_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
+    "O46": ("libJit_a6700_hdmi46.so", "b9f53a46c1448696214a4d5ef2211cb266b4aeab8038fbb642f9562e8e3e67ac",
+            "check (read-only) hdmi32_pro_a6700_v1: all 8 guards and 59 sites, no write (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "O47": ("libJit_a6700_hdmi47.so", "baf22098de81538fb28dae3568f63e3f69ba4cf4a8a68841031ffb53642b13e6",
+            "apply hdmi32_pro_a6700_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "O48": ("libJit_a6700_hdmi48.so", "8faede8755794946adf07950e6eb6a8cb2399dc292a5c6397d372065d0742125",
+            "put back hdmi32_pro_a6700_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
 }
-READ_ONLY_STEPS = ("W36",)
+READ_ONLY_STEPS = ("W36", "J43", "O46")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "G": 4500, "W": 4600}[k[0]] + int(k[1:])
+                   "G": 4500, "W": 4600, "J": 4700, "O": 4800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")

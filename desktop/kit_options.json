@@ -46,13 +46,31 @@
    ],
    "default": false,
    "text": "With open-gate apply or putback: also disable or restore libmpr.so card-speed class check (W37/W38; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "HDMI 3:2 clean output",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also apply/put back clean 3:2 HDMI output (J44/J45; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "HDMI Cinema OSD",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also apply/put back Cinema OSD 3:2 rect preservation on HDMI (O47/O48; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
   "--hbr",
-  "--cardspeed"
+  "--cardspeed",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {
@@ -245,6 +263,48 @@
     "cardspeed-putback"
    ],
    "text": "Put full card-speed check (W38) back to stock."
+  },
+  {
+   "name": "HDMI 3:2 clean check (read-only)",
+   "args": [
+    "hdmi32-check"
+   ],
+   "text": "Read-only check of hdmi32_a6700_v1 (J43, cpapp-b.bin RAM): nothing is written."
+  },
+  {
+   "name": "HDMI 3:2 clean apply (emulated, not run)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "Clean 3:2 pillarboxed HDMI output (1620x1080 / 3240x2160) and uncropped 3:2 anamorphic HDMI de-squeeze (J44, 13 words in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)). Disjoint from S16."
+  },
+  {
+   "name": "HDMI 3:2 clean putback",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put hdmi32_a6700_v1 (J45) back to stock."
+  },
+  {
+   "name": "HDMI Cinema OSD check (read-only)",
+   "args": [
+    "hdmi32-pro-check"
+   ],
+   "text": "Read-only check of hdmi32_pro_a6700_v1 (O46, cpapp-b.bin RAM): nothing is written."
+  },
+  {
+   "name": "HDMI Cinema OSD apply (emulated, not run)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "HDMI Cinema OSD 3:2 rect preservation in VDF OSD and chunk 0x17 (O47, 59 words in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "HDMI Cinema OSD putback",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put hdmi32_pro_a6700_v1 (O48) back to stock."
   }
  ]
 }
