@@ -38,12 +38,40 @@
    ],
    "default": false,
    "text": "With apply: add B37 (battpct_a6700_v1), showing battery percentage and skipping repeated caution #0x3e7/#0x2fc for non-InfoLITHIUM batteries (14 sites in appFw.so). With putback: put back B38 first. Volatile RAM only; cold boot returns to stock. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Temporal NR off (3DNR)",
+   "args": [
+    "--nrv-off"
+   ],
+   "default": false,
+   "text": "Combine temporal 3DNR bypass (V16/V17, nrvoff_a6700_v1) with apply/putback or nr-off/nr-putback. Volatile RAM only; cold boot returns to stock. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Spatial NR off (CamNrs)",
+   "args": [
+    "--nrs-off"
+   ],
+   "default": false,
+   "text": "Combine spatial NR bypass (Y16/Y17 nrsoff_a6700_v1, or Z16/Z17 with --lim28-off) with apply/putback or nr-off/nr-putback. Volatile RAM only; cold boot returns to stock. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "High-ISO limiter off (LIM28)",
+   "args": [
+    "--lim28-off"
+   ],
+   "default": false,
+   "text": "Combine high-ISO LIM28 spatial clamping bypass (H16/H17 lim28off_a6700_v1, or Z16/Z17 with --nrs-off) with apply/putback or nr-off/nr-putback. Volatile RAM only; cold boot returns to stock. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
-  "--batt-pct"
+  "--batt-pct",
+  "--nr-off",
+  "--nrv-off",
+  "--nrs-off",
+  "--lim28-off"
  ],
  "modes": [
   {
@@ -222,6 +250,38 @@
     "battpct-check"
    ],
    "text": "Read-only (B36, battpct_a6700_v1): report whether the 14 battpct sites and 8 guards in appFw.so hold stock or applied bytes."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial)",
+   "args": [
+    "nr-off"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Disable temporal 3DNR (V16) and spatial NR (Y16) in cpapp-b.bin .text (< 0xc13000). Volatile RAM only; cold boot (battery out 10s) returns to stock."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial)",
+   "args": [
+    "nr-putback"
+   ],
+   "text": "Put temporal 3DNR and spatial NR back to stock (Y17, V17)."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial + LIM28)",
+   "args": [
+    "nr-off",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Disable temporal 3DNR (V16), spatial NR and high-ISO LIM28 limiter (Z16) in cpapp-b.bin .text (< 0xc13000). Volatile RAM only; cold boot (battery out 10s) returns to stock."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial + LIM28)",
+   "args": [
+    "nr-putback",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
   }
  ]
 }

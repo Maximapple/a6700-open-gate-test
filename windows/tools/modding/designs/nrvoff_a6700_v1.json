@@ -1,0 +1,32 @@
+{
+ "design": "nrvoff_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "kind": "ram_words",
+ "title": "Temporal 3DNR bypass (CamNrv mode 1) in video",
+ "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "generated_by": "windows/tools/modding/a6700/build_nroff_a6700.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE",
+ "persistence": "volatile RAM only; cold boot returns to stock",
+ "sites": [
+  {
+   "ram_address": "0x4b2a0c",
+   "old": "022a0ad0",
+   "new": "03e000bf",
+   "what": "ImageParam_Sync CamNrv bypass: cmp r2,#2; beq #0x4b2a26 -> b #0x4b2a16; nop (forces acm=0, dnr2=0, dnr3=0 -> CamNrv mode 1)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x4b29fc",
+   "bytes": "5844c0f2991292f8ad20032a08d0029e",
+   "what": "ImageParam_Sync pre-site guard reading [0x199eea0 + 0xad] debug flag and cmp r2,#3"
+  },
+  {
+   "ram_address": "0x4b2a10",
+   "bytes": "012a7ff4edae00251d70e6e601220025",
+   "what": "ImageParam_Sync post-site switch and zero-NR case 1 guard"
+  }
+ ],
+ "restore": "put back (V17), or cold boot (battery out for 10 seconds)"
+}

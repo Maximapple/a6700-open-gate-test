@@ -109,13 +109,31 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
          # Non-InfoLITHIUM battery % + caution bypass (battpct_a6700_v1; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
-         "battpct": ("B37",), "battpct-putback": ("B38",), "battpct-check": ("B36",)}
+         "battpct": ("B37",), "battpct-putback": ("B38",), "battpct-check": ("B36",),
+         # Video Noise Reduction Off suite (nroff_a6700_v1; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
+WHOLE = APPLY_SETS + PUTBACK_SETS
 BATTPCT = ("battpct", "battpct-putback", "battpct-check")
+NR_STATES = ("nr-off", "nr-putback")
 BATTPCT_NOTES = [
     "Non-InfoLITHIUM battery percentage display + caution bypass (14 sites + 8 guards in appFw.so; B37).",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only; cold boot (battery out 10s) returns to stock.",
 ]
+NR_NOTES = [
+    "Video NR Off levers in cpapp-b.bin .text (< 0xc13000): temporal 3DNR (V16/V17), spatial NR (Y16/Y17), LIM28 (H16/H17), spatial+LIM28 (Z16/Z17).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only; cold boot (battery out 10s) returns to stock.",
+]
+
+
+def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (16) or put-back (17, reversed) order; spatial + LIM28 share Z16/Z17."""
+    any_flag = nr_off or nrv_off or nrs_off or lim28_off
+    nrv = nrv_off or nr_off or (standalone and not any_flag)
+    nrs = nrs_off or nr_off or (standalone and not any_flag)
+    lim = lim28_off
+    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("H16",) if lim else ())
+    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -382,6 +400,10 @@ def main():
     ap.add_argument("--batt-pct", action="store_true", help="with an apply or putback set: add third-party battery % display & caution bypass (B37, battpct_a6700_v1); with putback: put it back first (B38)")
     ap.add_argument("--battpct-only", action="store_true", help="apply only the battery % step (B37; standalone or on top of an open-gate state)")
     ap.add_argument("--battpct-putback", action="store_true", help="put back only the battery % step (B38)")
+    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
+    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
+    ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial clamping (H16/H17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
     if a.battpct_only and a.battpct_putback:
         raise SystemExit("--battpct-only and --battpct-putback do not go together. Nothing was sent.")
@@ -393,8 +415,11 @@ def main():
         a.what = alone
     if a.what is None:
         ap.error("say what to run: one of %s, or --battpct-only / --battpct-putback" % ", ".join(sorted(STEPS)))
-    if a.batt_pct and a.what not in APPLY_SETS + PUTBACK_SETS + ("battpct", "battpct-putback"):
+    if a.batt_pct and a.what not in WHOLE + ("battpct", "battpct-putback"):
         raise SystemExit("--batt-pct goes with apply/apply* or putback/putback* (alone: battpct / battpct-putback). Nothing was sent.")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if any_nr and a.what not in WHOLE + NR_STATES:
+        raise SystemExit("NR flags (--nr-off/--nrv-off/--nrs-off/--lim28-off) go with apply/apply*, putback/putback*, nr-off or nr-putback. Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = STEPS[a.what]
@@ -409,8 +434,13 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    if a.batt_pct and a.what in APPLY_SETS + PUTBACK_SETS:
+    if a.batt_pct and a.what in WHOLE:
         steps = (steps + STEPS["battpct"]) if a.what in APPLY_SETS else (STEPS["battpct-putback"] + steps)
+    if a.what in NR_STATES:
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+    elif any_nr and a.what in WHOLE:
+        extra_nr = nr_steps(a.what in APPLY_SETS, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        steps = (steps + extra_nr) if a.what in APPLY_SETS else (extra_nr + steps)
     applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -484,10 +514,16 @@ def main():
         say("Puts back battpct_a6700_v1 (B38): restores stock battery % suppression and caution reads in appFw.so.")
     elif a.what == "battpct-check":
         say("This only READS: B36 reports what the 14 battpct sites and 8 guards in appFw.so hold now. Nothing is written.")
-    elif not applying and a.what not in BATTPCT:
+    elif a.what in NR_STATES:
+        for line in NR_NOTES:
+            say(line)
+    elif not applying and a.what not in BATTPCT + NR_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.what == "battpct" or (a.batt_pct and a.what in APPLY_SETS):
         for line in BATTPCT_NOTES:
+            say("  " + line)
+    if any_nr and a.what in APPLY_SETS:
+        for line in NR_NOTES:
             say("  " + line)
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -532,6 +568,12 @@ def main():
     if a.what == "battpct-check":
         f = step_outcome()[1] or {}
         say("The battery %% sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if any(k in steps for k in ("V16", "Y16", "H16", "Z16")):
+        say("Video NR Off (%s) is applied: volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+            % ", ".join(k for k in ("V16", "Y16", "H16", "Z16") if k in steps))
+    if any(k in steps for k in ("V17", "Y17", "H17", "Z17")):
+        say("Video NR Off (%s) is put back: stock cpapp-b.bin instructions restored."
+            % ", ".join(k for k in ("V17", "Y17", "H17", "Z17") if k in steps))
     if a.what in ("apply", "apply32", "applyfull", "apply50"):
         if a.no_meta:
             say("The files' MP4 headers say 3840x2160 (--no-meta): editors may open them squeezed; a remux to 3840x2560 fixes that.")

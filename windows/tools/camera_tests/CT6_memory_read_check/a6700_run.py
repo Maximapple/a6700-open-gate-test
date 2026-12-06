@@ -103,6 +103,24 @@ WRITE_STEPS = {
             "apply battpct_a6700_v1 (non-InfoLITHIUM battery % display + caution bypass in appFw.so; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
     "B38": ("libJit_a6700_B38.so", "fa7428045e629004813348f6fa99b2eb6e0c028ec41a055fcc13425c89479186",
             "put back battpct_a6700_v1 (restores stock battery % suppression and caution reads in appFw.so)"),
+    # Video Noise Reduction Off suite (nroff_a6700_v1; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    # All sites & guards strictly in cpapp-b.bin .text (< 0xc13000; never touches .rodata or BSS).
+    "V16": ("libJit_a6700_V16.so", "b866ed1147220c2831112a78dda97dda9df69661a06e5617de880af913781943",
+            "apply nrvoff_a6700_v1 (temporal 3DNR bypass -> CamNrv mode 1 at 0x4b2a0c in cpapp-b.bin .text; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "V17": ("libJit_a6700_V17.so", "4f1eea0157f79c16844fe3b084b4aae41d4e8fd65019b31ef4354f593873b886",
+            "put back nrvoff_a6700_v1"),
+    "Y16": ("libJit_a6700_Y16.so", "4847bd09e89dbe9e332cb79d977154509ebb61d968293cad365bdb1269e89e55",
+            "apply nrsoff_a6700_v1 (spatial NR bypass at 0x380da8 in cpapp-b.bin .text; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "Y17": ("libJit_a6700_Y17.so", "0ad1ac2ce0c7a595c5aa3ff2a0a4f73bedc938cdf80cc68e17c3470ae485e1e8",
+            "put back nrsoff_a6700_v1"),
+    "H16": ("libJit_a6700_H16.so", "0b40a4301458af113b327ba1969558d669cda6fb9bc4d525c92fbd21c9af4a78",
+            "apply lim28off_a6700_v1 (high-ISO LIM28 spatial clamping bypass at 0x38b1c0 in cpapp-b.bin .text; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "H17": ("libJit_a6700_H17.so", "1a5d9693b51ddfa9bf642cf78b36e10e8220e6daf3e6511942a440d953884b4f",
+            "put back lim28off_a6700_v1"),
+    "Z16": ("libJit_a6700_Z16.so", "aec7886e1a83e84399ef75275fe0e904b19705da645f52cb42b65af846423795",
+            "apply nrslim28off_a6700_v1 (spatial NR + high-ISO LIM28 bypass in cpapp-b.bin .text; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "Z17": ("libJit_a6700_Z17.so", "e1d584dae5375d317c4de8fb9eb0fe1bfdbb5f5a3d57670c8ccf8af4ffcdcd50",
+            "put back nrslim28off_a6700_v1"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -110,7 +128,7 @@ DESIGN_BUILD = {"B36": "b0d6d94e93cef4ef7923ae004f0e6920", "B37": "b0d6d94e93cef
 READ_ONLY_STEPS = ("B36",)                      # in WRITE_STEPS for the pins and the session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "B": 3900}[k[0]] + int(k[1:])
+                   "B": 3900, "V": 4100, "Y": 4200, "H": 4300, "Z": 4400}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
