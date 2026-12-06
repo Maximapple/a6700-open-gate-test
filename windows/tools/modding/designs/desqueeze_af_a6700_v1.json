@@ -1,0 +1,619 @@
+{
+ "schema_version": 1,
+ "design": "desqueeze_af_a6700_v1",
+ "build": "a6700_200",
+ "kind": "ram_words",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "title": "De-Squeeze AF & Tracking Box Fix + HDMI / Cinema OSD Bounds (volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical ILCE-6700 (2.00); volatile RAM only",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "generated_by": "windows/tools/modding/a6700/gen_a6700_desqueeze_osd.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "compatible_with": [
+  "ogsq_a6700_v1",
+  "ogsq32_a6700_v1",
+  "outsz2560_a6700_v1",
+  "ogfile2560_hs_s_a6700_v1",
+  "ogfile2560_hs_s_a6700_v2",
+  "ogfile2560_full_a6700_v1",
+  "lcdfill_a6700_v2",
+  "hdmi32_a6700_v1",
+  "hdmi32_pro_a6700_v1"
+ ],
+ "summary": {
+  "sites": 90,
+  "bytes": 360,
+  "guards": 6,
+  "cave_range": [
+   "0xc12e6c",
+   "0xc12f10"
+  ],
+  "cave_bytes": 164,
+  "af_range": [
+   "0x12854c",
+   "0x1285a4"
+  ],
+  "af_bytes": 88,
+  "trk_range": [
+   "0x1293bc",
+   "0x129428"
+  ],
+  "trk_bytes": 108
+ },
+ "sites": [
+  {
+   "ram_address": "0xc12e6c",
+   "old": "00000000",
+   "new": "30b5022e",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x0"
+  },
+  {
+   "ram_address": "0xc12e70",
+   "old": "00000000",
+   "new": "18d0b0f9",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x4"
+  },
+  {
+   "ram_address": "0xc12e74",
+   "old": "00000000",
+   "new": "00400c1b",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x8"
+  },
+  {
+   "ram_address": "0xc12e78",
+   "old": "00000000",
+   "new": "641d0a2c",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0xc"
+  },
+  {
+   "ram_address": "0xc12e7c",
+   "old": "00000000",
+   "new": "2ad8b0f9",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x10"
+  },
+  {
+   "ram_address": "0xc12e80",
+   "old": "00000000",
+   "new": "04401c1b",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x14"
+  },
+  {
+   "ram_address": "0xc12e84",
+   "old": "00000000",
+   "new": "641d0a2c",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x18"
+  },
+  {
+   "ram_address": "0xc12e88",
+   "old": "00000000",
+   "new": "24d812f1",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x1c"
+  },
+  {
+   "ram_address": "0xc12e8c",
+   "old": "00000000",
+   "new": "050f3ddb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x20"
+  },
+  {
+   "ram_address": "0xc12e90",
+   "old": "00000000",
+   "new": "bcf1a00f",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x24"
+  },
+  {
+   "ram_address": "0xc12e94",
+   "old": "00000000",
+   "new": "3adb02eb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x28"
+  },
+  {
+   "ram_address": "0xc12e98",
+   "old": "00000000",
+   "new": "0c0440f2",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x2c"
+  },
+  {
+   "ram_address": "0xc12e9c",
+   "old": "00000000",
+   "new": "e515ac42",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x30"
+  },
+  {
+   "ram_address": "0xc12ea0",
+   "old": "00000000",
+   "new": "32dd33e0",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x34"
+  },
+  {
+   "ram_address": "0xc12ea4",
+   "old": "00000000",
+   "new": "11f1050f",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x38"
+  },
+  {
+   "ram_address": "0xc12ea8",
+   "old": "00000000",
+   "new": "30db12f1",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x3c"
+  },
+  {
+   "ram_address": "0xc12eac",
+   "old": "00000000",
+   "new": "050f2ddb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x40"
+  },
+  {
+   "ram_address": "0xc12eb0",
+   "old": "00000000",
+   "new": "a02b2bdb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x44"
+  },
+  {
+   "ram_address": "0xc12eb4",
+   "old": "00000000",
+   "new": "bcf1a00f",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x48"
+  },
+  {
+   "ram_address": "0xc12eb8",
+   "old": "00000000",
+   "new": "28db01eb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x4c"
+  },
+  {
+   "ram_address": "0xc12ebc",
+   "old": "00000000",
+   "new": "030440f2",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x50"
+  },
+  {
+   "ram_address": "0xc12ec0",
+   "old": "00000000",
+   "new": "8525ac42",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x54"
+  },
+  {
+   "ram_address": "0xc12ec4",
+   "old": "00000000",
+   "new": "22dc02eb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x58"
+  },
+  {
+   "ram_address": "0xc12ec8",
+   "old": "00000000",
+   "new": "0c0440f2",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x5c"
+  },
+  {
+   "ram_address": "0xc12ecc",
+   "old": "00000000",
+   "new": "e515ac42",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x60"
+  },
+  {
+   "ram_address": "0xc12ed0",
+   "old": "00000000",
+   "new": "1add1be0",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x64"
+  },
+  {
+   "ram_address": "0xc12ed4",
+   "old": "00000000",
+   "new": "b1f13c04",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x68"
+  },
+  {
+   "ram_address": "0xc12ed8",
+   "old": "00000000",
+   "new": "3c2c17d8",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x6c"
+  },
+  {
+   "ram_address": "0xc12edc",
+   "old": "00000000",
+   "new": "40f2ae15",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x70"
+  },
+  {
+   "ram_address": "0xc12ee0",
+   "old": "00000000",
+   "new": "5c1b462c",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x74"
+  },
+  {
+   "ram_address": "0xc12ee4",
+   "old": "00000000",
+   "new": "12d803eb",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x78"
+  },
+  {
+   "ram_address": "0xc12ee8",
+   "old": "00000000",
+   "new": "4104a4f2",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x7c"
+  },
+  {
+   "ram_address": "0xc12eec",
+   "old": "00000000",
+   "new": "7824102c",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x80"
+  },
+  {
+   "ram_address": "0xc12ef0",
+   "old": "00000000",
+   "new": "0cd8642a",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x84"
+  },
+  {
+   "ram_address": "0xc12ef4",
+   "old": "00000000",
+   "new": "0adbbcf1",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x88"
+  },
+  {
+   "ram_address": "0xc12ef8",
+   "old": "00000000",
+   "new": "c80f07db",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x8c"
+  },
+  {
+   "ram_address": "0xc12efc",
+   "old": "00000000",
+   "new": "02eb0c04",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x90"
+  },
+  {
+   "ram_address": "0xc12f00",
+   "old": "00000000",
+   "new": "40f27c15",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x94"
+  },
+  {
+   "ram_address": "0xc12f04",
+   "old": "00000000",
+   "new": "ac4201dc",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x98"
+  },
+  {
+   "ram_address": "0xc12f08",
+   "old": "00000000",
+   "new": "012030bd",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0x9c"
+  },
+  {
+   "ram_address": "0xc12f0c",
+   "old": "00000000",
+   "new": "002030bd",
+   "note": "desqueeze_af_a6700_v1 d_check_bounds cave word +0xa0"
+  },
+  {
+   "ram_address": "0x128550",
+   "old": "c0f2e902",
+   "new": "49f63062",
+   "note": "cpActAfWindow inline bounds check +0x0"
+  },
+  {
+   "ram_address": "0x128554",
+   "old": "02eb4010",
+   "new": "c0f2e902",
+   "note": "cpActAfWindow inline bounds check +0x4"
+  },
+  {
+   "ram_address": "0x128558",
+   "old": "30f93120",
+   "new": "02eb4010",
+   "note": "cpActAfWindow inline bounds check +0x8"
+  },
+  {
+   "ram_address": "0x12855c",
+   "old": "04ee102a",
+   "new": "00ebc100",
+   "note": "cpActAfWindow inline bounds check +0xc"
+  },
+  {
+   "ram_address": "0x128560",
+   "old": "b8eec44b",
+   "new": "40f2e013",
+   "note": "cpActAfWindow inline bounds check +0x10"
+  },
+  {
+   "ram_address": "0x128564",
+   "old": "33ee446b",
+   "new": "07ee103a",
+   "note": "cpActAfWindow inline bounds check +0x14"
+  },
+  {
+   "ram_address": "0x128568",
+   "old": "b1ee044b",
+   "new": "b8eec77b",
+   "note": "cpActAfWindow inline bounds check +0x18"
+  },
+  {
+   "ram_address": "0x12856c",
+   "old": "b0eec66b",
+   "new": "87ee087b",
+   "note": "cpActAfWindow inline bounds check +0x1c"
+  },
+  {
+   "ram_address": "0x128570",
+   "old": "b4eec46b",
+   "new": "21ee003b",
+   "note": "cpActAfWindow inline bounds check +0x20"
+  },
+  {
+   "ram_address": "0x128574",
+   "old": "f1ee10fa",
+   "new": "27ee0a4b",
+   "note": "cpActAfWindow inline bounds check +0x24"
+  },
+  {
+   "ram_address": "0x128578",
+   "old": "42dc9fed",
+   "new": "27ee095b",
+   "note": "cpActAfWindow inline bounds check +0x28"
+  },
+  {
+   "ram_address": "0x12857c",
+   "old": "276b00eb",
+   "new": "bdee420b",
+   "note": "cpActAfWindow inline bounds check +0x2c"
+  },
+  {
+   "ram_address": "0x128580",
+   "old": "c10089ee",
+   "new": "bdee441b",
+   "note": "cpActAfWindow inline bounds check +0x30"
+  },
+  {
+   "ram_address": "0x128584",
+   "old": "087bb0f9",
+   "new": "bdee432b",
+   "note": "cpActAfWindow inline bounds check +0x34"
+  },
+  {
+   "ram_address": "0x128588",
+   "old": "021086ee",
+   "new": "bdee453b",
+   "note": "cpActAfWindow inline bounds check +0x38"
+  },
+  {
+   "ram_address": "0x12858c",
+   "old": "08bb2bee",
+   "new": "10ee101a",
+   "note": "cpActAfWindow inline bounds check +0x3c"
+  },
+  {
+   "ram_address": "0x128590",
+   "old": "0a8bb0ee",
+   "new": "11ee102a",
+   "note": "cpActAfWindow inline bounds check +0x40"
+  },
+  {
+   "ram_address": "0x128594",
+   "old": "489b07ee",
+   "new": "12ee103a",
+   "note": "cpActAfWindow inline bounds check +0x44"
+  },
+  {
+   "ram_address": "0x128598",
+   "old": "059b05ee",
+   "new": "13ee10ca",
+   "note": "cpActAfWindow inline bounds check +0x48"
+  },
+  {
+   "ram_address": "0x12859c",
+   "old": "101ab8ee",
+   "new": "eaf266dc",
+   "note": "cpActAfWindow inline bounds check +0x4c"
+  },
+  {
+   "ram_address": "0x1285a0",
+   "old": "c55b39ee",
+   "new": "00f031b8",
+   "note": "cpActAfWindow inline bounds check +0x50"
+  },
+  {
+   "ram_address": "0x12854c",
+   "old": "49f63062",
+   "new": "00bf00bf",
+   "note": "cpActAfWindow entry word: nop; nop into inline bounds check"
+  },
+  {
+   "ram_address": "0x1293c0",
+   "old": "9061c0f2",
+   "new": "a8f59a64",
+   "note": "cpActTrackingFrame inline bounds check +0x0"
+  },
+  {
+   "ram_address": "0x1293c4",
+   "old": "e90101eb",
+   "new": "e48b04f0",
+   "note": "cpActTrackingFrame inline bounds check +0x4"
+  },
+  {
+   "ram_address": "0x1293c8",
+   "old": "451131f9",
+   "new": "0b04082c",
+   "note": "cpActTrackingFrame inline bounds check +0x8"
+  },
+  {
+   "ram_address": "0x1293cc",
+   "old": "302000ee",
+   "new": "0cbf0226",
+   "note": "cpActTrackingFrame inline bounds check +0xc"
+  },
+  {
+   "ram_address": "0x1293d0",
+   "old": "102ab8ee",
+   "new": "002649f6",
+   "note": "cpActTrackingFrame inline bounds check +0x10"
+  },
+  {
+   "ram_address": "0x1293d4",
+   "old": "c00b3fee",
+   "new": "9062c0f2",
+   "note": "cpActTrackingFrame inline bounds check +0x14"
+  },
+  {
+   "ram_address": "0x1293d8",
+   "old": "401bb1ee",
+   "new": "e90202eb",
+   "note": "cpActTrackingFrame inline bounds check +0x18"
+  },
+  {
+   "ram_address": "0x1293dc",
+   "old": "040bb0ee",
+   "new": "451202eb",
+   "note": "cpActTrackingFrame inline bounds check +0x1c"
+  },
+  {
+   "ram_address": "0x1293e0",
+   "old": "c11bb4ee",
+   "new": "c00040f2",
+   "note": "cpActTrackingFrame inline bounds check +0x20"
+  },
+  {
+   "ram_address": "0x1293e4",
+   "old": "c01bf1ee",
+   "new": "e01307ee",
+   "note": "cpActTrackingFrame inline bounds check +0x24"
+  },
+  {
+   "ram_address": "0x1293e8",
+   "old": "10fa42dc",
+   "new": "103ab8ee",
+   "note": "cpActTrackingFrame inline bounds check +0x28"
+  },
+  {
+   "ram_address": "0x1293ec",
+   "old": "9fed261b",
+   "new": "c77b87ee",
+   "note": "cpActTrackingFrame inline bounds check +0x2c"
+  },
+  {
+   "ram_address": "0x1293f0",
+   "old": "01ebc000",
+   "new": "0b7b2aee",
+   "note": "cpActTrackingFrame inline bounds check +0x30"
+  },
+  {
+   "ram_address": "0x1293f4",
+   "old": "8eee0b4b",
+   "new": "083b27ee",
+   "note": "cpActTrackingFrame inline bounds check +0x34"
+  },
+  {
+   "ram_address": "0x1293f8",
+   "old": "b0f90210",
+   "new": "0c4b27ee",
+   "note": "cpActTrackingFrame inline bounds check +0x38"
+  },
+  {
+   "ram_address": "0x1293fc",
+   "old": "81ee0b2b",
+   "new": "0e5bbdee",
+   "note": "cpActTrackingFrame inline bounds check +0x3c"
+  },
+  {
+   "ram_address": "0x129400",
+   "old": "22ee0c2b",
+   "new": "4f0bbdee",
+   "note": "cpActTrackingFrame inline bounds check +0x40"
+  },
+  {
+   "ram_address": "0x129404",
+   "old": "05ee101a",
+   "new": "441bbdee",
+   "note": "cpActTrackingFrame inline bounds check +0x44"
+  },
+  {
+   "ram_address": "0x129408",
+   "old": "b0ee423b",
+   "new": "432bbdee",
+   "note": "cpActTrackingFrame inline bounds check +0x48"
+  },
+  {
+   "ram_address": "0x12940c",
+   "old": "b8eec55b",
+   "new": "453b10ee",
+   "note": "cpActTrackingFrame inline bounds check +0x4c"
+  },
+  {
+   "ram_address": "0x129410",
+   "old": "04ee0d3b",
+   "new": "101a11ee",
+   "note": "cpActTrackingFrame inline bounds check +0x50"
+  },
+  {
+   "ram_address": "0x129414",
+   "old": "33ee455b",
+   "new": "102a12ee",
+   "note": "cpActTrackingFrame inline bounds check +0x54"
+  },
+  {
+   "ram_address": "0x129418",
+   "old": "b0eec55b",
+   "new": "103a13ee",
+   "note": "cpActTrackingFrame inline bounds check +0x58"
+  },
+  {
+   "ram_address": "0x12941c",
+   "old": "b4eec05b",
+   "new": "10cae9f2",
+   "note": "cpActTrackingFrame inline bounds check +0x5c"
+  },
+  {
+   "ram_address": "0x129420",
+   "old": "f1ee10fa",
+   "new": "25dd00f0",
+   "note": "cpActTrackingFrame inline bounds check +0x60"
+  },
+  {
+   "ram_address": "0x129424",
+   "old": "25dcb0f9",
+   "new": "29b800bf",
+   "note": "cpActTrackingFrame inline bounds check +0x64"
+  },
+  {
+   "ram_address": "0x1293bc",
+   "old": "002049f6",
+   "new": "002000bf",
+   "note": "cpActTrackingFrame entry word: movs r0, #0; nop into inline bounds check"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xc12e5c",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero padding before d_check_bounds cave (shared boundary after hdmi32_pro)"
+  },
+  {
+   "ram_address": "0xc12f10",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero padding after d_check_bounds cave (disjoint from ddxbase)"
+  },
+  {
+   "ram_address": "0x12853c",
+   "bytes": "4ef68002c0f2ca0252f8211000e00021",
+   "note": "cpActAfWindow col lookup before 0x12854c entry"
+  },
+  {
+   "ram_address": "0x1285a4",
+   "bytes": "455bb0eec55bb4eec45bf1ee10fa25dc",
+   "note": "cpActAfWindow untouched stock bytes after inline check"
+  },
+  {
+   "ram_address": "0x1293ac",
+   "bytes": "06d84ef6c011c0f2ca0151f8200000e0",
+   "note": "cpActTrackingFrame col lookup before 0x1293bc entry"
+  },
+  {
+   "ram_address": "0x129428",
+   "bytes": "04100aee089b06ee101a39ee4f5bb8ee",
+   "note": "cpActTrackingFrame untouched stock bytes after inline check"
+  }
+ ]
+}

@@ -114,7 +114,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "cardspeed": ("W37",), "cardspeed-putback": ("W38",), "cardspeed-check": ("W36",),
          # Clean 3:2 HDMI & Cinema OSD (hdmi32_a6700_v1 / hdmi32_pro_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
          "hdmi32-check": ("J43",), "hdmi32": ("J44",), "hdmi32-putback": ("J45",),
-         "hdmi32-pro-check": ("O46",), "hdmi32-pro": ("O47",), "hdmi32-pro-putback": ("O48",)}
+         "hdmi32-pro-check": ("O46",), "hdmi32-pro": ("O47",), "hdmi32-pro-putback": ("O48",),
+         # De-squeeze AF & Tracking box fix (desqueeze_af_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
+         "desqueeze-af-check": ("U49",), "desqueeze-af": ("U50",), "desqueeze-af-putback": ("U51",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -355,7 +357,7 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) with the dial on %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0 and what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check"):
+        if written == 0 and what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check", "desqueeze-af-check"):
             say("The read-only check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % what)
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
@@ -387,6 +389,7 @@ def main():
     ap.add_argument("--cardspeed", action="store_true", help="with any apply/putback: also apply or put back card-speed check off (W37/W38)")
     ap.add_argument("--hdmi32", action="store_true", help="with any apply/putback or screen: also apply/put back clean 3:2 HDMI & uncropped anamorphic HDMI de-squeeze (J44/J45)")
     ap.add_argument("--hdmi32-pro", action="store_true", help="with any apply/putback or screen: also apply/put back HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (O47/O48)")
+    ap.add_argument("--desqueeze-af", action="store_true", help="with any apply/putback or screen: also apply/put back de-squeeze AF & Tracking box bounds fix (U50/U51)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -399,8 +402,8 @@ def main():
         raise SystemExit("--hbr goes with 4K open-gate apply/putback (not apply57/putback57). Nothing was sent.")
     if a.cardspeed and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--cardspeed goes with open-gate apply/putback. Nothing was sent.")
-    if (a.hdmi32 or a.hdmi32_pro) and a.what not in APPLY_SETS + PUTBACK_SETS + ("screen", "screen-putback"):
-        raise SystemExit("--hdmi32 / --hdmi32-pro go with open-gate or screen apply/putback. Nothing was sent.")
+    if (a.hdmi32 or a.hdmi32_pro or a.desqueeze_af) and a.what not in APPLY_SETS + PUTBACK_SETS + ("screen", "screen-putback"):
+        raise SystemExit("--hdmi32 / --hdmi32-pro / --desqueeze-af go with open-gate or screen apply/putback. Nothing was sent.")
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if not a.no_screen:
@@ -428,7 +431,12 @@ def main():
             steps = steps + STEPS["hdmi32-pro"]
         elif a.what in PUTBACK_SETS + ("screen-putback",):
             steps = STEPS["hdmi32-pro-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "hbr", "cardspeed", "hdmi32", "hdmi32-pro") + TESTS
+    if a.desqueeze_af:
+        if a.what in APPLY_SETS + ("screen",):
+            steps = steps + STEPS["desqueeze-af"]
+        elif a.what in PUTBACK_SETS + ("screen-putback",):
+            steps = STEPS["desqueeze-af-putback"] + steps
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "hbr", "cardspeed", "hdmi32", "hdmi32-pro", "desqueeze-af") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -509,12 +517,12 @@ def main():
         say("  Disjoint from cardspeed400; refuses cleanly if cardspeed400 is already applied. Unknown settings still keep 0x400 block.")
     elif a.what == "cardspeed-putback":
         say("Put back full card-speed check (W38, cardspeed_off_a6700_v1) to stock.")
-    elif a.what in ("hdmi32-check", "hdmi32-pro-check"):
+    elif a.what in ("hdmi32-check", "hdmi32-pro-check", "desqueeze-af-check"):
         say("Read-only check of %s in coprocessor RAM: writes nothing." % a.what.replace("-check", ""))
-    elif a.what in ("hdmi32", "hdmi32-pro"):
+    elif a.what in ("hdmi32", "hdmi32-pro", "desqueeze-af"):
         say("%s: volatile coprocessor RAM patch (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))." % a.what)
         say("  Cold boot (battery out 10s) or putback returns stock.")
-    elif a.what in ("hdmi32-putback", "hdmi32-pro-putback"):
+    elif a.what in ("hdmi32-putback", "hdmi32-pro-putback", "desqueeze-af-putback"):
         say("Put back %s to stock." % a.what.replace("-putback", ""))
     elif not applying:
         say("It has to follow the matching apply of this kit.")
@@ -577,6 +585,9 @@ def main():
             % ("applied" if applying else "put back to stock"))
     if any(k in ("J44", "J45", "O47", "O48") for k in steps):
         say("HDMI 3:2 monitoring / Cinema OSD (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)) %s in coprocessor RAM."
+            % ("applied" if applying else "put back to stock"))
+    if any(k in ("U50", "U51") for k in steps):
+        say("De-squeeze AF & Tracking box bounds fix (desqueeze_af_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)) %s in coprocessor RAM."
             % ("applied" if applying else "put back to stock"))
     if closing:
         if not movie:

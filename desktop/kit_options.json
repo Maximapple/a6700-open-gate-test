@@ -62,6 +62,14 @@
    ],
    "default": false,
    "text": "With open-gate or screen apply/putback: also apply/put back Cinema OSD 3:2 rect preservation on HDMI (O47/O48; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "De-squeeze AF & tracking fix",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also apply/put back de-squeeze AF & Tracking box bounds fix (U50/U51; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
   }
  ],
  "extra": [
@@ -70,7 +78,8 @@
   "--hbr",
   "--cardspeed",
   "--hdmi32",
-  "--hdmi32-pro"
+  "--hdmi32-pro",
+  "--desqueeze-af"
  ],
  "modes": [
   {
@@ -305,6 +314,27 @@
     "hdmi32-pro-putback"
    ],
    "text": "Put hdmi32_pro_a6700_v1 (O48) back to stock."
+  },
+  {
+   "name": "De-squeeze AF fix check (read-only)",
+   "args": [
+    "desqueeze-af-check"
+   ],
+   "text": "Read-only check of desqueeze_af_a6700_v1 (U49, cpapp-b.bin RAM): nothing is written."
+  },
+  {
+   "name": "De-squeeze AF fix apply (emulated, not run)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "Fix AF & Tracking box clipping during de-squeeze, HDMI 3:2, and Cinema OSD 2b (U50, 90 words in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)). Note: 1.7x/1.8x ratios do not apply to A6700 2.00 (only 1.3x/2.0x in appFw.so/cpapp)."
+  },
+  {
+   "name": "De-squeeze AF fix putback",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put desqueeze_af_a6700_v1 (U51) back to stock."
   }
  ]
 }

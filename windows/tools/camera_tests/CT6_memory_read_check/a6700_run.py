@@ -122,11 +122,17 @@ WRITE_STEPS = {
             "apply hdmi32_pro_a6700_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
     "O48": ("libJit_a6700_hdmi48.so", "8faede8755794946adf07950e6eb6a8cb2399dc292a5c6397d372065d0742125",
             "put back hdmi32_pro_a6700_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "U49": ("libJit_a6700_dsq49.so", "bf67dbd93c68a92b8b099f0b1a2288d4b6e6939347b37e29ef3c95d66f188912",
+            "read-only check for desqueeze_af_a6700_v1 (AF/Tracking box bounds; writes nothing)"),
+    "U50": ("libJit_a6700_dsq50.so", "ca90b8ef54926f5abb35149b5e108d9888867281aaae0680d82e67d5a5e4a009",
+            "apply desqueeze_af_a6700_v1 (de-squeeze AF/Tracking box fix + HDMI/Cinema bounds; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "U51": ("libJit_a6700_dsq51.so", "96669889699388fb37d36734a57ff879b474e1476654ac8c3c1a836e5e535502",
+            "put back desqueeze_af_a6700_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
 }
-READ_ONLY_STEPS = ("W36", "J43", "O46")
+READ_ONLY_STEPS = ("W36", "J43", "O46", "U49")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "G": 4500, "W": 4600, "J": 4700, "O": 4800}[k[0]] + int(k[1:])
+                   "G": 4500, "W": 4600, "J": 4700, "O": 4800, "U": 4900}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")

@@ -106,8 +106,8 @@
 #ifndef LEVEL
 #define LEVEL 1
 #endif
-#if (LEVEL < 1 || LEVEL > 35 || LEVEL == 11) && (LEVEL < 43 || LEVEL > 48)
-#error "LEVEL must be 1 to 10, 12 to 35, or 43 to 48"
+#if (LEVEL < 1 || LEVEL > 35 || LEVEL == 11) && (LEVEL < 43 || LEVEL > 51)
+#error "LEVEL must be 1 to 10, 12 to 35, or 43 to 51"
 #endif
 #if LEVEL >= 3 && defined(HOST_TEST)
 #error "levels 3 to 8 have no PC build: they call three functions of the camera's libsencore.so (see emu_built.py)"
@@ -202,7 +202,7 @@ static i64 sys_write(int fd, const void *b, u64 n) { return sc(NR_write, fd, (i6
 static i64 sys_close(int fd) { return sc(NR_close, fd, 0, 0, 0, 0, 0); }
 static i64 sys_getdents64(int fd, void *b, u64 n) { return sc(NR_getdents64, fd, (i64)b, (i64)n, 0, 0, 0); }
 static i64 sys_geteuid(void) { return sc(NR_geteuid, 0, 0, 0, 0, 0, 0); }
-#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 43 || LEVEL == 46  /* a level 1 build contains no mapping call at all */
+#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 43 || LEVEL == 46 || LEVEL == 49  /* a level 1 build contains no mapping call at all */
 static i64 sys_mmap_ro(int fd, u64 len, u64 off)
 {
     i64 r = sc(NR_mmap, 0, (i64)len, 1 /* PROT_READ */, 1 /* MAP_SHARED */, fd, (i64)off);
@@ -210,7 +210,7 @@ static i64 sys_mmap_ro(int fd, u64 len, u64 off)
 }
 #endif
 /* The only writable mapping call in this file (and levels 29 and 30's ad_map_code). Levels 4 to 6, 13, 14, 16 and 17 map their own transfer buffer to fill it; levels 19 and 20 map the pages of av-cam.bin's tables; levels 24 and 25 one page of a codec firmware copy at a time; levels 29 and 30 one page of av-cam.bin's data. */
-#if (LEVEL >= 4 && LEVEL <= 6) || LEVEL == 13 || LEVEL == 14 || LEVEL == 16 || LEVEL == 17 || LEVEL == 19 || LEVEL == 20 || LEVEL == 24 || LEVEL == 25 || LEVEL == 27 || LEVEL == 29 || LEVEL == 30 || LEVEL == 32 || LEVEL == 44 || LEVEL == 45 || LEVEL == 47 || LEVEL == 48
+#if (LEVEL >= 4 && LEVEL <= 6) || LEVEL == 13 || LEVEL == 14 || LEVEL == 16 || LEVEL == 17 || LEVEL == 19 || LEVEL == 20 || LEVEL == 24 || LEVEL == 25 || LEVEL == 27 || LEVEL == 29 || LEVEL == 30 || LEVEL == 32 || LEVEL == 44 || LEVEL == 45 || LEVEL == 47 || LEVEL == 48 || LEVEL == 50 || LEVEL == 51
 static i64 sys_mmap_rw(int fd, u64 len, u64 off)
 {
     i64 r = sc(NR_mmap, 0, (i64)len, 3 /* PROT_READ | PROT_WRITE */, 1 /* MAP_SHARED */, fd, (i64)off);
@@ -1596,11 +1596,11 @@ out:
 }
 #endif
 
-/* ------------------------------------------------------------------ levels 16, 17 and 43..48: words of a RAM table */
+/* ------------------------------------------------------------------ levels 16, 17 and 43..51: words of a RAM table */
 
-#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 48)
+#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 51)
 #ifndef WORDS_H
-#error "levels 16, 17 and 43 to 48 need -DWORDS_H with the header that `gen_expected.py --words <design>` writes"
+#error "levels 16, 17 and 43 to 51 need -DWORDS_H with the header that `gen_expected.py --words <design>` writes"
 #endif
 #include WORDS_H                           /* ram_words, ram_guards, WORDS_DESIGN */
 
@@ -1618,9 +1618,9 @@ extern u32 sen_dma_transfer(u32 dir, u64 src, u64 dst, u32 size);   /* dir 0: co
 #define CP_HI 0x10000000UL                 /* ... to 256 MB */
 #define N_WORDS (sizeof ram_words / sizeof ram_words[0])
 #define N_GUARDS (sizeof ram_guards / sizeof ram_guards[0])
-#define WORDS_IS_CHECK (LEVEL == 43 || LEVEL == 46)
-#define WORDS_IS_APPLY (LEVEL == 16 || LEVEL == 44 || LEVEL == 47)
-#define WORDS_IS_PUTBACK (LEVEL == 17 || LEVEL == 45 || LEVEL == 48)
+#define WORDS_IS_CHECK (LEVEL == 43 || LEVEL == 46 || LEVEL == 49)
+#define WORDS_IS_APPLY (LEVEL == 16 || LEVEL == 44 || LEVEL == 47 || LEVEL == 50)
+#define WORDS_IS_PUTBACK (LEVEL == 17 || LEVEL == 45 || LEVEL == 48 || LEVEL == 51)
 #if WORDS_IS_APPLY || WORDS_IS_CHECK
 #define FROM(s) ((s)->stock)               /* what a site must hold before */
 #define TO(s) ((s)->changed)               /* what it holds after */
@@ -3445,7 +3445,7 @@ static void run(void)
 #if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35
     level15();
 #endif
-#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 48)
+#if LEVEL == 16 || LEVEL == 17 || (LEVEL >= 43 && LEVEL <= 51)
     level16();
 #endif
 #if LEVEL == 18
