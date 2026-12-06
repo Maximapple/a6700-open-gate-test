@@ -137,7 +137,7 @@ def libusb_devices():
 
 
 def wait_for_service_device(session):
-    for _ in range(10):
+    for _ in range(40):                  # 20 s; 5 s was too short now and then on macOS (the step stopped before sending anything)
         time.sleep(0.5)
         try:
             _msc, senser = libusb_devices()
@@ -178,9 +178,9 @@ def connect(session):
         from pmca.usb.sony import isSonyMscCamera
         inner = libusb.MscContext().openDevice(msc[0])
         if sys.platform == "darwin":
-            take_over_from_macos(session, inner)
+            inner = take_over_from_macos(session, inner) or inner
         session.log("note", text="SCSI TEST UNIT READY and INQUIRY through PMCA-RE MscDevice")
-        info = MscDevice(inner).getDeviceInfo()
+        info = first_msc_contact(session, inner, MscDevice)
         session.results["msc_usb_id"] = "%04x:%04x" % (msc[0].idVendor, msc[0].idProduct)
         session.results["msc_inquiry"] = {"manufacturer": info.manufacturer, "model": info.model}
         session.say("%s %s is a camera in mass storage mode (%s)"
@@ -198,19 +198,55 @@ def connect(session):
                 raise c.StopTest("EXPECTED on a first run: the camera is in service mode (054C:0336) but that "
                                  "device has no libusb driver yet. Leave the camera connected and on, install "
                                  "libusb-win32 for it with Zadig, then run this command again")
-            raise c.StopTest("the camera did not come back as a service device within 5 seconds")
+            raise c.StopTest("the camera did not come back as a service device within 20 seconds")
     from pmca.usb.driver.generic import libusb
     session.results["service_interface_class"] = 255         # it was listed by interface class 255
     session.say("Found a camera in service mode")
     return libusb.VendorSpecificContext().openDevice(handle)
 
 
+def first_msc_contact(session, inner, msc_device, tries=3, pause=2.0):
+    """TEST UNIT READY + INQUIRY, the first packets to the camera. On macOS the first one can time out right after the
+    mass-storage driver is detached (seen on FX2s, issue 7: the run only went on after a second replug). On a timeout
+    this does the USB mass-storage reset recovery (Bulk-Only Mass Storage Reset, then clear-halt on both bulk
+    endpoints), waits and tries again. Both are standard mass-storage requests: nothing reaches the service side."""
+    from pmca.usb.driver.generic import GenericUsbException
+    for attempt in range(1, tries + 1):
+        try:
+            return msc_device(inner).getDeviceInfo()
+        except GenericUsbException:
+            if sys.platform != "darwin" or attempt == tries:
+                raise
+            session.log("note", text="first mass-storage command timed out (try %d of %d): reset recovery" % (attempt, tries))
+            session.say("The camera did not answer the first USB command; resetting the USB link and trying again (%d of %d)"
+                        % (attempt + 1, tries))
+            for step in (lambda: inner.backend.classInterfaceRequestOut(0xFF, 0, 0),
+                         lambda: inner.backend.clearHalt(inner.epIn[0]),
+                         lambda: inner.backend.clearHalt(inner.epOut[0])):
+                try:
+                    step()
+                except Exception as exc:         # the recovery is best effort; the retry below is the real test
+                    session.log("note", text="reset recovery step failed: %r" % exc)
+            time.sleep(pause)
+
+
+def _probe_release_interface(session, dev, usb_util, usb_error):
+    try:
+        usb_util.release_interface(dev, 0)
+    except usb_error as exc:
+        session.log("note", text="macOS interface 0 probe release returned %s: %s" % (type(exc).__name__, exc))
+
+
 def take_over_from_macos(session, inner):
     """macOS keeps its own mass-storage driver on the camera. libusb can talk to it only once that driver lets go,
-    which macOS allows only as root. The card is unmounted first; then PMCA-RE's UsbBackend.reset() detaches the
-    driver from interface 0. Nothing is sent to the camera here."""
+    which macOS allows only as root (and, on macOS 27.2, only when started from Terminal). The card is unmounted
+    first; then PMCA-RE's UsbBackend.reset() detaches the driver from interface 0, we verify interface 0 no longer
+    reports a kernel driver attached, and we probe claim_interface(0) + release_interface(0) because Darwin's
+    is_kernel_driver_active(0) can return False when IOUSBMassStorageDriver still holds exclusive ownership.
+    Nothing is sent to the camera here."""
     import os
     import usb.core
+    import usb.util
     if os.geteuid() != 0:
         raise c.StopTest("macOS holds the camera with its own mass-storage driver, and taking it over needs admin "
                          "rights. Run the launchers in the macos folder: they ask for your password")
@@ -218,9 +254,95 @@ def take_over_from_macos(session, inner):
     try:
         inner.reset()
     except usb.core.USBError as exc:
-        raise c.StopTest("macOS did not let go of the camera's mass-storage driver (%s)" % exc)
+        session.log("macos_detach_failed", interface=0, error="%s: %s" % (type(exc).__name__, exc))
+        raise c.StopTest("macOS did not let go of the camera's mass-storage driver (%s). "
+                         "Run the kit from Terminal (for example, the launchers in the macos folder). "
+                         "Nothing was sent" % exc)
+
+    dev = getattr(getattr(inner, "backend", None), "dev", None)
+    is_active = getattr(dev, "is_kernel_driver_active", None)
+    if callable(is_active):
+        try:
+            still_active = bool(is_active(0))
+        except NotImplementedError:
+            session.log("note", text="macOS detach verification skipped: backend does not implement is_kernel_driver_active")
+            still_active = False
+        except usb.core.USBError as exc:
+            session.log("macos_detach_check_failed", interface=0, error="%s: %s" % (type(exc).__name__, exc))
+            raise c.StopTest("macOS did not let go of the camera's mass-storage driver "
+                             "(checking interface 0 failed: %s). "
+                             "Run the kit from Terminal (for example, the launchers in the macos folder). "
+                             "Nothing was sent" % exc)
+        if still_active:
+            session.log("macos_detach_still_active", interface=0)
+            raise c.StopTest("macOS did not let go of the camera's mass-storage driver "
+                             "(interface 0 is still held by macOS). Even with admin rights, macOS can refuse to "
+                             "release USB mass-storage devices when started from a GUI app or launchd instead of "
+                             "Terminal. Run the kit from Terminal (for example, the launchers in the macos folder). "
+                             "Nothing was sent")
+
+    if dev is not None:
+        try:
+            usb.util.claim_interface(dev, 0)
+        except usb.core.USBError as exc:
+            is_transient = ("other error" in str(exc).lower() or getattr(exc, "backend_error_code", None) == -99)
+            if not is_transient:
+                session.log("macos_claim_failed", interface=0, error="%s: %s" % (type(exc).__name__, exc))
+                raise c.StopTest("macOS did not let go of the camera's mass-storage driver "
+                                 "(claiming interface 0 failed: %s). Even with admin rights, macOS can refuse to "
+                                 "release USB mass-storage devices when started from a GUI app or launchd instead of "
+                                 "Terminal. Run the kit from Terminal (for example, the launchers in the macos folder). "
+                                 "Nothing was sent" % exc)
+            deadline = time.monotonic() + 5.0
+            while time.monotonic() < deadline:
+                try:
+                    rows = c.ioreg_sony_devices()
+                except Exception:
+                    break
+                if not rows or not any("IOUSBMassStorage" in (row.get("service") or "") for row in rows):
+                    break
+                time.sleep(0.15)
+            time.sleep(0.15)
+            last_exc = exc
+            reopened = False
+            for attempt in range(1, 10):
+                time.sleep(0.3)
+                try:
+                    usb.util.claim_interface(dev, 0)
+                    last_exc = None
+                    break
+                except usb.core.USBError as retry_exc:
+                    last_exc = retry_exc
+                    if attempt == 3 and not reopened:
+                        reopened = True
+                        try:
+                            usb.util.dispose_resources(dev)
+                        except Exception:
+                            pass
+                        try:
+                            msc_new, _ = libusb_devices()
+                            if len(msc_new) == 1:
+                                from pmca.usb.driver.generic import libusb
+                                inner = libusb.MscContext().openDevice(msc_new[0])
+                                new_dev = getattr(getattr(inner, "backend", None), "dev", None)
+                                if new_dev is not None:
+                                    dev = new_dev
+                        except Exception:
+                            pass
+            if last_exc is not None:
+                session.log("macos_claim_failed", interface=0, error="%s: %s" % (type(last_exc).__name__, last_exc))
+                msg = "macOS did not let go of the camera interface (%s)" % last_exc
+                if "other error" in str(last_exc).lower() or getattr(last_exc, "backend_error_code", None) == -99:
+                    msg += (
+                        ". On macOS, USB Mass Storage access requires Removable Volumes permission "
+                        "(allow the prompt or check System Settings > Privacy & Security > Files & Folders)."
+                    )
+                raise c.StopTest(msg)
+        _probe_release_interface(session, dev, usb.util, usb.core.USBError)
+
     session.log("note", text="macOS mass-storage driver detached through PMCA-RE UsbBackend.reset")
     session.say("macOS let go of the camera")
+    return inner
 
 
 # ------------------------------------------------------------ dry run
