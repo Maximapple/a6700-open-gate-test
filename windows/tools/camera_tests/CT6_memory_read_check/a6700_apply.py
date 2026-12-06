@@ -109,7 +109,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
          # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a6700_v1 / og_highbitrate_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
-         "hbr": ("G19",), "hbr-putback": ("G20",)}
+         "hbr": ("G19",), "hbr-putback": ("G20",),
+         # Full card-speed check off (cardspeed_off_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
+         "cardspeed": ("W37",), "cardspeed-putback": ("W38",), "cardspeed-check": ("W36",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -262,6 +264,8 @@ def stop_hints(k, f):
         say("The states of apply, apply50 and apply57 cannot be mixed: put the other one back first, or cold boot.")
     if k == "G19" and "nothing is written" in text:
         say("G19 refuses if 5.76K (K19, 5760x3840) or a non-stock bitrate table is already applied: put K19 back first, or cold boot.")
+    if k == "W37" and "nothing is written" in text:
+        say("W37 refuses if Wave 1 cardspeed400 or a non-stock RateCheck::GetMediaTransferRateInh is applied: put it back first, or cold boot.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -348,7 +352,9 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) with the dial on %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0:
+        if written == 0 and what == "cardspeed-check":
+            say("The card-speed check (W36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+        elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
             say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
@@ -375,6 +381,7 @@ def main():
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
     ap.add_argument("--hbr", action="store_true", help="with 4K apply/putback (not apply57): also apply or put back higher bitrates (G19/G20, 200/300 Mbps 4K Long-GOP)")
+    ap.add_argument("--cardspeed", action="store_true", help="with any apply/putback: also apply or put back card-speed check off (W37/W38)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -385,6 +392,8 @@ def main():
         raise SystemExit("--no-meta goes with apply, apply32 or apply50 (the put back L20 puts back either encoder step). Nothing was sent.")
     if a.hbr and a.what not in ("apply", "putback", "apply32", "putback32", "applyfull", "putbackfull", "apply50", "putback50"):
         raise SystemExit("--hbr goes with 4K open-gate apply/putback (not apply57/putback57). Nothing was sent.")
+    if a.cardspeed and a.what not in APPLY_SETS + PUTBACK_SETS:
+        raise SystemExit("--cardspeed goes with open-gate apply/putback. Nothing was sent.")
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if not a.no_screen:
@@ -397,7 +406,12 @@ def main():
             steps = steps + STEPS["hbr"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["hbr-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "hbr") + TESTS
+    if a.cardspeed:
+        if a.what in APPLY_SETS:
+            steps = steps + STEPS["cardspeed"]
+        elif a.what in PUTBACK_SETS:
+            steps = STEPS["cardspeed-putback"] + steps
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "hbr", "cardspeed") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -470,6 +484,14 @@ def main():
         say("  Use a fast SD card (V60 / V90) for sustained ~300 Mbps writes.")
     elif a.what == "hbr-putback":
         say("Put back higher bitrates (G20, hbr_a6700_v1) to stock.")
+    elif a.what == "cardspeed-check":
+        say("Read-only check of card-speed check off (W36, cardspeed_off_a6700_v1): nothing is written.")
+    elif a.what == "cardspeed":
+        say("Full card-speed check off (W37, cardspeed_off_a6700_v1): disables card-speed class refusal in libmpr.so.")
+        say("  OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00). Volatile RAM only.")
+        say("  Disjoint from cardspeed400; refuses cleanly if cardspeed400 is already applied. Unknown settings still keep 0x400 block.")
+    elif a.what == "cardspeed-putback":
+        say("Put back full card-speed check (W38, cardspeed_off_a6700_v1) to stock.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -526,6 +548,9 @@ def main():
     if any(k in ("G19", "G20") for k in steps):
         say("Higher bitrates (hbr_a6700_v1, 200/300 Mbps 4K Long-GOP; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)) %s."
             % ("applied — use a V60/V90 SD card" if applying else "put back to stock"))
+    if any(k in ("W37", "W38") for k in steps):
+        say("Full card-speed check off (cardspeed_off_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)) %s."
+            % ("applied" if applying else "put back to stock"))
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

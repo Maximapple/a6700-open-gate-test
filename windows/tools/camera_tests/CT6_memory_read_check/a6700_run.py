@@ -100,10 +100,19 @@ WRITE_STEPS = {
             "apply higher bitrates hbr_a6700_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
     "G20": ("libJit_a6700_G20.so", "34e15932b86f01b369e4dd3c7baa1a7d9a1fa60b99df82abd8dd9d143a2cf584",
             "put back higher bitrates hbr_a6700_v1"),
+    # Full card-speed check off (cardspeed_off_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)):
+    # 2 inhibit-store sites (0xe404c, 0xe40e0) in libmpr.so RateCheck::GetMediaTransferRateInh; 0x400 unknown-setting block kept.
+    "W36": ("libJit_a6700_W36.so", "5390d5de9022c194f1c54672623a654cef3c23c50ccb4022d89c7a5f0e7fa1c5",
+            "check (read-only) cardspeed_off_a6700_v1 in libmpr.so; nothing is written (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "W37": ("libJit_a6700_W37.so", "346b8ef1c17ac06ceb118b932a31e6dc6fefeeb046dde16771e6542332951acf",
+            "apply cardspeed_off_a6700_v1 (disable card-speed check in libmpr.so; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))"),
+    "W38": ("libJit_a6700_W38.so", "53235ff4a487506b49fec7ec5b87a916d4e196f02db65dbaf0b9975c9a492159",
+            "put back cardspeed_off_a6700_v1 (restore stock card-speed check in libmpr.so)"),
 }
+READ_ONLY_STEPS = ("W36",)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "G": 4500}[k[0]] + int(k[1:])
+                   "G": 4500, "W": 4600}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
@@ -135,11 +144,15 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    if WHICH in READ_ONLY_STEPS:
+        outcome = verdict.split("verdict: ", 1)[1].split(":")[0] if verdict and "verdict: " in verdict else "UNKNOWN"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -422,6 +435,10 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
+        if WHICH in READ_ONLY_STEPS:
+            lv = WHICH[1:]
+            text = "readcheck 1 level %s\neuid 0\n== level %s: read-only check (canned)\n== level %s verdict: READY: canned\n== done, bytes written before this line: 0\n" % (lv, lv, lv)
+            return text.encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:
@@ -649,7 +666,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a6700_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -695,7 +712,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the A6700 is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

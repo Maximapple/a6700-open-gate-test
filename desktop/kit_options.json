@@ -38,12 +38,21 @@
    ],
    "default": false,
    "text": "With 4K open-gate apply or putback (not 5.76K): also apply or put back higher bitrates (G19/G20; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)). Use a V60/V90 SD card."
+  },
+  {
+   "name": "Card speed check off",
+   "args": [
+    "--cardspeed"
+   ],
+   "default": false,
+   "text": "With open-gate apply or putback: also disable or restore libmpr.so card-speed class check (W37/W38; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
-  "--hbr"
+  "--hbr",
+  "--cardspeed"
  ],
  "modes": [
   {
@@ -215,6 +224,27 @@
     "hbr-putback"
    ],
    "text": "Put higher bitrates (G20) back to stock."
+  },
+  {
+   "name": "Card speed check off check (read-only)",
+   "args": [
+    "cardspeed-check"
+   ],
+   "text": "Read-only check of card-speed check off (W36, libmpr.so): nothing is written."
+  },
+  {
+   "name": "Card speed check off apply (emulated, not run)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "Disable full card-speed class enforcement in libmpr.so RateCheck::GetMediaTransferRateInh (W37, cardspeed_off_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)). Disjoint from cardspeed400; 0x400 unknown-setting block kept."
+  },
+  {
+   "name": "Card speed check off putback",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put full card-speed check (W38) back to stock."
   }
  ]
 }

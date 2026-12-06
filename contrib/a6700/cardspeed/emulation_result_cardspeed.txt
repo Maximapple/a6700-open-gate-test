@@ -1,0 +1,10 @@
+=== Emulation of cardspeed_off_a6700_v1 (W36/W37/W38) — OFFLINE-EMULATED ONLY ===
+PASS C1: W36 check on stock -> READY (0 writes)
+PASS C2: W37 apply -> 2 NOP sites in order, re-apply -> NOTHING TO DO
+PASS C3: W36 check while applied -> APPLIED
+PASS C4: W38 putback reverse order -> exact stock restore, re-putback -> NOTHING TO DO
+PASS C5: all 8 guard/env/cardspeed400 conflict refusals -> 0 writes
+PASS C6: pwrite64 failure on site 2 -> bit-exact rollback to stock
+PASS C7: partial state handled cleanly (W36 NOT READY, W37 completes remaining site)
+PASS C8: end-to-end RateCheck::GetMediaTransferRateInh on W37-applied libmpr.so (V10..VPG400 pass, missing setting -> 0x400)
+ALL PASS
