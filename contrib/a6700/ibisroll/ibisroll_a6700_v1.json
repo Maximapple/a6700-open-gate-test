@@ -1,0 +1,80 @@
+{
+ "design": "ibisroll_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "kind": "ram_words",
+ "title": "4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y)",
+ "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "generated_by": "contrib/a6700/ibisroll/gen_a6700_ibisroll.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0xa9e68c",
+   "old": "5ed04ef6",
+   "new": "00bf4ef6",
+   "what": "0x00a9e68c: beq #0xa9e74c (5ed0) -> nop (00bf); force Roll IBIS filter to run its reset block"
+  },
+  {
+   "ram_address": "0xa9f1b4",
+   "old": "12880280",
+   "new": "00220280",
+   "what": "0x00a9f1b4: ldrh r2,[r2] (1288) -> movs r2,#0 (0022) in get_roll_xy (0x01a0ee68)"
+  },
+  {
+   "ram_address": "0xa9f1c0",
+   "old": "00880880",
+   "new": "00200880",
+   "what": "0x00a9f1c0: ldrh r0,[r0] (0088) -> movs r0,#0 (0020) in get_roll_xy (0x01a0ee6a)"
+  },
+  {
+   "ram_address": "0xa9f1cc",
+   "old": "a010b0f9",
+   "new": "a0100020",
+   "what": "0x00a9f1ce: b0f9 (hi16 of ldrsh.w r0,[r0]) -> 0020 (movs r0,#0) before 0000; bx lr in get_roll_angle_1"
+  },
+  {
+   "ram_address": "0xa9f1dc",
+   "old": "b0f90000",
+   "new": "4ff00000",
+   "what": "0x00a9f1dc: ldrsh.w r0,[r0] (b0f90000) -> mov.w r0,#0 (4ff00000) in get_roll_angle_2"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa9e67c",
+   "bytes": "2de9000f89b00d46044606f02df80028",
+   "what": "16-byte prologue guard before 0x00a9e68c (push.w/sub/mov/bl 0xaa46e4/cmp r0,#0)"
+  },
+  {
+   "ram_address": "0xa9e690",
+   "bytes": "6861002044f2d802c0f2a011c0f29512",
+   "what": "16-byte reset-block guard after 0x00a9e68c"
+  },
+  {
+   "ram_address": "0xa9f1a4",
+   "bytes": "c0f2a611087070474ef66862c0f2a012",
+   "what": "16-byte guard before 0x00a9f1b4"
+  },
+  {
+   "ram_address": "0xa9f1b8",
+   "bytes": "4ef66a60c0f2a010",
+   "what": "8-byte guard between 0x00a9f1b4 and 0x00a9f1c0"
+  },
+  {
+   "ram_address": "0xa9f1c4",
+   "bytes": "70474ef66c60c0f2",
+   "what": "8-byte guard between 0x00a9f1c0 and 0x00a9f1cc"
+  },
+  {
+   "ram_address": "0xa9f1d0",
+   "bytes": "000070474ef66c60c0f2a010",
+   "what": "12-byte guard between 0x00a9f1cc and 0x00a9f1dc"
+  },
+  {
+   "ram_address": "0xa9f1e0",
+   "bytes": "704745f20f01c0f2a6110870",
+   "what": "12-byte epilogue guard after 0x00a9f1dc"
+  }
+ ],
+ "restore": "put back all 5 words to stock (B17 / ibis-roll-lock-putback), or cold boot (battery out for 10 seconds)"
+}

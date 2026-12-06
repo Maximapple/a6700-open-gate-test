@@ -192,6 +192,20 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "IBIS Roll Lock apply",
+   "args": [
+    "ibis-roll-lock"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. ibisroll_a6700_v1: 4-Axis Anamorphic IBIS Roll Lock in cpapp-b.bin RAM (B16; disables Roll axis compensation, keeps Pitch/Yaw/X/Y)."
+  },
+  {
+   "name": "IBIS Roll Lock putback",
+   "args": [
+    "ibis-roll-lock-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ibisroll_a6700_v1 in cpapp-b.bin (B17; restores stock 5-axis IBIS)."
   }
  ]
 }
