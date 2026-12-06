@@ -1,0 +1,11 @@
+xml3x2_a6700_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+CAVE: 0x645b8..0x64618 (84 B used / 96 B window), COMB_ROW0: 0x27e594, AVC: 0x1ebdb0, HOOK: 0x21b5ac
+  [1/6] X19 apply: 8 sites written (cave -> 0x1ebdb0 -> hook 0x21b5ac LAST)
+  [2/6] Unicorn ARM64 NrtMetaWrapper::Init (15 modes) & CalcCodecLevel (21 cases) PASS
+  [3/6] idempotency: re-running X19 writes 0 bytes
+  [4/6] X20 putback: hook 0x21b5ac restored FIRST, bit-exact stock restored
+  [5/6] guard/site refusals: 52/52 refused with 0 writes
+  [6/6] readback-failure rollbacks: 16/16 restored bit-exact
+  X19  libJit_a6700_xml19.so   13080 B  sha256=05bfd2c4ab3ee1bd81ce930a473823a1cd62e643fd7d27d4b5d1f02c20d38e3d
+  X20  libJit_a6700_xml20.so   13048 B  sha256=3445c56edbe8369e3e9926ef74f836f42f36357eea2c078d5554ee726afd6cad
+6 checks passed, 0 failed

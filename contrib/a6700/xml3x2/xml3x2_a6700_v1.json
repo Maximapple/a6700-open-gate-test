@@ -1,0 +1,102 @@
+{
+ "design": "xml3x2_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700, firmware 2.00",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "artifact_sha256": {
+  "libmpr.so": "95756ae25a7ca0fbf226918cba37409e0b8c619d28fba8a11e3c73c4800eb99d"
+ },
+ "window": [
+  "0x645b8",
+  "0x64618"
+ ],
+ "hooks": [
+  "0x21b5ac"
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x645b8",
+   "va": "0x645b8",
+   "old": "08e22a00000000000101000095090000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x645c8",
+   "va": "0x645c8",
+   "old": "000000000000000020e22a0000000000",
+   "new": "88ba40791f013c7141010054ca1000d0",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x645d8",
+   "va": "0x645d8",
+   "old": "01010000740700000000000000000000",
+   "new": "489545b90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x645e8",
+   "va": "0x645e8",
+   "old": "38e22a000000000001010000510d0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x645f8",
+   "va": "0x645f8",
+   "old": "0000000000000000d851310000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x64608",
+   "va": "0x64608",
+   "old": "01010000",
+   "new": "efdb0614",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x1ebdb0",
+   "va": "0x1ebdb0",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x21b5ac",
+   "va": "0x21b5ac",
+   "old": "80be4079",
+   "new": "0324f917",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x645b8 (COMMIT LAST)"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

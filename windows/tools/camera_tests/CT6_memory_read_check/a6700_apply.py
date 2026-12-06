@@ -107,7 +107,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -276,7 +277,8 @@ def check_ready(facts):
 
 def one_session_plan(steps, applying):
     """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
-    return (("check",) if applying else ()) + tuple(steps)
+    # Standalone X19 (xml3x2) validates its own guards in libmpr.so so it can run even after open-gate apply.
+    return (("check",) if applying and tuple(steps) != ("X19",) else ()) + tuple(steps)
 
 
 def kit_adapter(plan):
@@ -370,6 +372,7 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
+    ap.add_argument("--xml3x2", action="store_true", help="with apply/putback forms: also apply or put back xml3x2_a6700_v1 (X19/X20)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -378,6 +381,8 @@ def main():
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in ("apply", "apply32", "apply50"):
         raise SystemExit("--no-meta goes with apply, apply32 or apply50 (the put back L20 puts back either encoder step). Nothing was sent.")
+    if a.xml3x2 and a.what not in APPLY_SETS + PUTBACK_SETS:
+        raise SystemExit("--xml3x2 goes with apply/putback open-gate forms (or run xml3x2 / xml3x2-putback directly). Nothing was sent.")
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if not a.no_screen:
@@ -385,7 +390,12 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    if a.xml3x2:
+        if a.what in APPLY_SETS:
+            steps = steps + ("X19",)
+        elif a.what in PUTBACK_SETS:
+            steps = ("X20",) + steps
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "xml3x2") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -396,7 +406,7 @@ def main():
     plan = one_session_plan(steps, applying)
     say("A6700 2.00, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
                                            "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
-    if not a.replug and applying:
+    if not a.replug and applying and plan[0] == "check":
         say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it says VERDICT READY", a6700_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, a6700_run.WRITE_STEPS[k][2], a6700_run.WRITE_STEPS[k][1][:16]))
@@ -451,6 +461,8 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what == "xml3x2":
+        say("xml3x2_a6700_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): scoped M01.XML 3:2 VideoLayout + Long-GOP AVC level fix in libmpr.so (X19).")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")

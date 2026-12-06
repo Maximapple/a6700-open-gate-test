@@ -192,6 +192,20 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "XML 3:2 apply",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. xml3x2_a6700_v1: scoped M01.XML 3:2 sidecar (NrtMetaWrapper::Init hook + 84B .rela.dyn cave) and Long-GOP AVC level fix in libmpr.so (X19)."
+  },
+  {
+   "name": "XML 3:2 putback",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back xml3x2_a6700_v1 in libmpr.so (X20)."
   }
  ]
 }
