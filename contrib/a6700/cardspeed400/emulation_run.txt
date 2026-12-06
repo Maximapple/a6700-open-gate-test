@@ -1,0 +1,33 @@
+PASS  check (c36) on stock: READY, no writes, only kit syscalls, a6700_run CHECK READY
+PASS  check opens /proc/self/mem read-only
+PASS  apply (c37) on stock: DONE, a6700_run DONE
+PASS  apply opens /proc/self/mem read-write
+PASS  apply writes all 10 sites (2 code 4B, then 8 data 1B) in order
+PASS  after apply every written page equals stock plus only the 10 sites
+PASS  check (c36) on applied: APPLIED, no writes, a6700_run CHECK APPLIED
+PASS  apply (c37) again: NOTHING TO DO
+PASS  put back (c38): DONE, all 10 sites written in reverse order (data first, then code)
+PASS  after put back every written page equals stock
+PASS  put back (c38) again: NOTHING TO DO
+PASS  apply and put back refuse when ANY 1 byte of ELF header, code guard, or data guards differs (1824 runs): []
+PASS  site 0 (0xe40c0) holding unexpected bytes: apply & put back write nothing
+PASS  site 1 (0xe40d0) holding unexpected bytes: apply & put back write nothing
+PASS  site 2 (0x2b5c39) holding unexpected bytes: apply & put back write nothing
+PASS  site 3 (0x2b5c51) holding unexpected bytes: apply & put back write nothing
+PASS  site 4 (0x2b5c69) holding unexpected bytes: apply & put back write nothing
+PASS  site 5 (0x2b5e91) holding unexpected bytes: apply & put back write nothing
+PASS  site 6 (0x2b5ea9) holding unexpected bytes: apply & put back write nothing
+PASS  site 7 (0x2b5ec1) holding unexpected bytes: apply & put back write nothing
+PASS  site 8 (0x2b5ed9) holding unexpected bytes: apply & put back write nothing
+PASS  site 9 (0x2b5ef1) holding unexpected bytes: apply & put back write nothing
+PASS  write failures (fail/unseen/short x 10 writes x apply & put back = 60 runs) all roll back cleanly
+PASS  partial states across all 10 sites: c36 -> NOT READY, c37 completes, c38 restores stock
+PASS  /proc/self/mem cannot be opened: nothing written
+PASS  libmpr.so missing from maps: nothing written
+PASS  libmpr.so text mapped at wrong file offset: nothing written
+PASS  libmpr.so data mapped at wrong file offset: nothing written
+PASS  libmpr.so data mapping missing: nothing written
+PASS  result file already exists: library does nothing at all
+cardspeed400_a6700_v1: 30 ELF checks, 0 failed
+PASS  c37-applied and c38-restored libmpr.so verified end-to-end in Unicorn (13 functional cases + exact byte restore)
+cardspeed400_a6700_v1: all checks passed (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)

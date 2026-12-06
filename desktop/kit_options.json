@@ -192,6 +192,27 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Card speed 400M check",
+   "args": [
+    "cardspeed400-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Read-only check (c36) of cardspeed400_a6700_v1 in libmpr.so."
+  },
+  {
+   "name": "Card speed 400M apply",
+   "args": [
+    "cardspeed400"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. cardspeed400_a6700_v1: allow <= 400 Mbps recording (incl. S-I 4K 24/25/30p) on V30/V60 cards; >= 500 Mbps stays blocked."
+  },
+  {
+   "name": "Card speed 400M putback",
+   "args": [
+    "cardspeed400-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back cardspeed400_a6700_v1 in libmpr.so (c38)."
   }
  ]
 }
