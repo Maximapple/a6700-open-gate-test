@@ -30,11 +30,20 @@
    ],
    "default": false,
    "text": "After an apply: one more read-only session on MOVIE (unplug, set the dial to Movie, plug in again): the sensor's window and the rear panel's type, for the report. The two diagnostics always end with it. Nothing is written in it."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps (4K Long-GOP)",
+   "args": [
+    "--hbr"
+   ],
+   "default": false,
+   "text": "With 4K open-gate apply or putback (not 5.76K): also apply or put back higher bitrates (G19/G20; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)). Use a V60/V90 SD card."
   }
  ],
  "extra": [
   "--no-screen",
-  "--no-meta"
+  "--no-meta",
+  "--hbr"
  ],
  "modes": [
   {
@@ -192,6 +201,20 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps apply (emulated, not run)",
+   "args": [
+    "hbr"
+   ],
+   "text": "Raise 40 4K Long-GOP movie profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200/300 Mbps (G19, 160 av-cam.bin data sites, 0 code sites; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00); ported from hardware-proven ZV-E1 PR #38). Works standalone or with 3840x2560 open gate; refuses cleanly if 5.76K is applied."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps putback",
+   "args": [
+    "hbr-putback"
+   ],
+   "text": "Put higher bitrates (G20) back to stock."
   }
  ]
 }

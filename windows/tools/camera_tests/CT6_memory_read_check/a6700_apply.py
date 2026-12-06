@@ -107,7 +107,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a6700_v1 / og_highbitrate_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))
+         "hbr": ("G19",), "hbr-putback": ("G20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -258,6 +260,8 @@ def stop_hints(k, f):
         say("L5 (the contributed window) and T5 (the exact 3:2 test window) change the same places: put the other one back first, or cold boot.")
     if k in ("K16", "K19", "L16", "L19", "N19", "M19") and "nothing is written" in text:
         say("The states of apply, apply50 and apply57 cannot be mixed: put the other one back first, or cold boot.")
+    if k == "G19" and "nothing is written" in text:
+        say("G19 refuses if 5.76K (K19, 5760x3840) or a non-stock bitrate table is already applied: put K19 back first, or cold boot.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -370,6 +374,7 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
+    ap.add_argument("--hbr", action="store_true", help="with 4K apply/putback (not apply57): also apply or put back higher bitrates (G19/G20, 200/300 Mbps 4K Long-GOP)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -378,6 +383,8 @@ def main():
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in ("apply", "apply32", "apply50"):
         raise SystemExit("--no-meta goes with apply, apply32 or apply50 (the put back L20 puts back either encoder step). Nothing was sent.")
+    if a.hbr and a.what not in ("apply", "putback", "apply32", "putback32", "applyfull", "putbackfull", "apply50", "putback50"):
+        raise SystemExit("--hbr goes with 4K open-gate apply/putback (not apply57/putback57). Nothing was sent.")
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if not a.no_screen:
@@ -385,7 +392,12 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    if a.hbr:
+        if a.what in APPLY_SETS:
+            steps = steps + STEPS["hbr"]
+        elif a.what in PUTBACK_SETS:
+            steps = STEPS["hbr-putback"] + steps
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "hbr") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -451,6 +463,13 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what == "hbr":
+        say("Higher bitrates (G19, hbr_a6700_v1): 200/300 Mbps for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p).")
+        say("  OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00) (ported from hardware-proven ZV-E1 PR #38).")
+        say("  Works standalone on stock firmware or stacked with 3840x2560 open gate (L19/N19/I19/M19). Refuses cleanly if 5.76K (K19) is applied.")
+        say("  Use a fast SD card (V60 / V90) for sustained ~300 Mbps writes.")
+    elif a.what == "hbr-putback":
+        say("Put back higher bitrates (G20, hbr_a6700_v1) to stock.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -504,6 +523,9 @@ def main():
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")
         say("  Please report whether the focus and tracking frames sit on the subject, and what the viewfinder shows.")
+    if any(k in ("G19", "G20") for k in steps):
+        say("Higher bitrates (hbr_a6700_v1, 200/300 Mbps 4K Long-GOP; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00)) %s."
+            % ("applied — use a V60/V90 SD card" if applying else "put back to stock"))
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

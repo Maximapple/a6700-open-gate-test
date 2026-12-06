@@ -1,0 +1,8 @@
+=== Emulation of og_highbitrate_a6700_v1 (hbr_a6700_v1: libJit_a6700_G19.so / libJit_a6700_G20.so) — OFFLINE-EMULATED ONLY ===
+PASS A1 profile check: 40 4K Long-GOP profiles (16 high 300M, 24 mid/low 200M; 23.98p, 25p, 29.97p), 160 av-cam.bin data sites (0 code sites)
+PASS B1 (stock): G19 apply (160 sites, 0 libmpr writes), G19 re-apply no-op, G20 putback bit-exact, G20 re-putback no-op
+PASS B1 (L19+I19): G19 apply (160 sites, 0 libmpr writes), G19 re-apply no-op, G20 putback bit-exact, G20 re-putback no-op
+PASS B1 (M19): G19 apply (160 sites, 0 libmpr writes), G19 re-apply no-op, G20 putback bit-exact, G20 re-putback no-op
+PASS B2 refusals: K19 (5760x3840) conflict + all 204/204 guard/site 1-bit flips refused with 0 writes
+PASS B3 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact (apply & putback)
+ALL PASS
