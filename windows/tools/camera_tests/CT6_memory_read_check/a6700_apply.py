@@ -107,8 +107,15 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # Non-InfoLITHIUM battery % + caution bypass (battpct_a6700_v1; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "battpct": ("B37",), "battpct-putback": ("B38",), "battpct-check": ("B36",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
+BATTPCT = ("battpct", "battpct-putback", "battpct-check")
+BATTPCT_NOTES = [
+    "Non-InfoLITHIUM battery percentage display + caution bypass (14 sites + 8 guards in appFw.so; B37).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only; cold boot (battery out 10s) returns to stock.",
+]
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -344,7 +351,9 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) with the dial on %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0:
+        if written == 0 and what == "battpct-check":
+            say("The battery %% check (B36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+        elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
             say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
@@ -361,7 +370,7 @@ def one_session_apply(what, plan, shown, applying):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("what", nargs="?", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with an apply or putback: without the screen step")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
@@ -370,7 +379,22 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
+    ap.add_argument("--batt-pct", action="store_true", help="with an apply or putback set: add third-party battery % display & caution bypass (B37, battpct_a6700_v1); with putback: put it back first (B38)")
+    ap.add_argument("--battpct-only", action="store_true", help="apply only the battery % step (B37; standalone or on top of an open-gate state)")
+    ap.add_argument("--battpct-putback", action="store_true", help="put back only the battery % step (B38)")
     a = ap.parse_args()
+    if a.battpct_only and a.battpct_putback:
+        raise SystemExit("--battpct-only and --battpct-putback do not go together. Nothing was sent.")
+    if a.battpct_only or a.battpct_putback:
+        alone = "battpct" if a.battpct_only else "battpct-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the battery %% step alone: it does not go with %s (use --batt-pct with apply or putback). Nothing was sent."
+                             % ("battpct-only" if a.battpct_only else "battpct-putback", a.what))
+        a.what = alone
+    if a.what is None:
+        ap.error("say what to run: one of %s, or --battpct-only / --battpct-putback" % ", ".join(sorted(STEPS)))
+    if a.batt_pct and a.what not in APPLY_SETS + PUTBACK_SETS + ("battpct", "battpct-putback"):
+        raise SystemExit("--batt-pct goes with apply/apply* or putback/putback* (alone: battpct / battpct-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = STEPS[a.what]
@@ -385,6 +409,8 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
+    if a.batt_pct and a.what in APPLY_SETS + PUTBACK_SETS:
+        steps = (steps + STEPS["battpct"]) if a.what in APPLY_SETS else (STEPS["battpct-putback"] + steps)
     applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -451,8 +477,18 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
-    elif not applying:
+    elif a.what == "battpct":
+        for line in BATTPCT_NOTES:
+            say(line)
+    elif a.what == "battpct-putback":
+        say("Puts back battpct_a6700_v1 (B38): restores stock battery % suppression and caution reads in appFw.so.")
+    elif a.what == "battpct-check":
+        say("This only READS: B36 reports what the 14 battpct sites and 8 guards in appFw.so hold now. Nothing is written.")
+    elif not applying and a.what not in BATTPCT:
         say("It has to follow the matching apply of this kit.")
+    if a.what == "battpct" or (a.batt_pct and a.what in APPLY_SETS):
+        for line in BATTPCT_NOTES:
+            say("  " + line)
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
@@ -464,7 +500,7 @@ def main():
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what == "battpct-check" else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)
@@ -489,6 +525,13 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)." % (len(steps), a.what))
+    if "B37" in steps:
+        say("The battery %% step (B37, battpct_a6700_v1) is applied: volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.")
+    if "B38" in steps:
+        say("The battery %% step (B38, battpct_a6700_v1) is put back: stock battery %% suppression and caution reads restored.")
+    if a.what == "battpct-check":
+        f = step_outcome()[1] or {}
+        say("The battery %% sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "apply32", "applyfull", "apply50"):
         if a.no_meta:
             say("The files' MP4 headers say 3840x2160 (--no-meta): editors may open them squeezed; a remux to 3840x2560 fixes that.")

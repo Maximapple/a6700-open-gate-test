@@ -95,9 +95,22 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # Non-InfoLITHIUM battery percentage + caution bypass (battpct_a6700_v1; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    # 10 percentage suppression reads + 4 accepted-caution reads in appFw.so PT_LOAD[0] (8 guards).
+    "B36": ("libJit_a6700_B36.so", "5a0772eced69b605fbbff2b959b8cb35a63d78ce16f45a0a87f82702fb4e37c7",
+            "check (read-only) battpct_a6700_v1: 14 sites + 8 guards in appFw.so; nothing is written (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "B37": ("libJit_a6700_B37.so", "5f04f6d1ff9e771eeff6f361f79301300408cffc0bbfd9103cc415a997430dac",
+            "apply battpct_a6700_v1 (non-InfoLITHIUM battery % display + caution bypass in appFw.so; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "B38": ("libJit_a6700_B38.so", "fa7428045e629004813348f6fa99b2eb6e0c028ec41a055fcc13425c89479186",
+            "put back battpct_a6700_v1 (restores stock battery % suppression and caution reads in appFw.so)"),
 }
+# The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
+# this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
+DESIGN_BUILD = {"B36": "b0d6d94e93cef4ef7923ae004f0e6920", "B37": "b0d6d94e93cef4ef7923ae004f0e6920", "B38": "b0d6d94e93cef4ef7923ae004f0e6920"}
+READ_ONLY_STEPS = ("B36",)                      # in WRITE_STEPS for the pins and the session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                   "B": 3900}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
@@ -129,11 +142,21 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = pick("== level 36 verdict: ")
+    if WHICH in READ_ONLY_STEPS:                    # level 36: its verdict line is the outcome (READY: stock; APPLIED: the design's bytes)
+        outcome = verdict.split(": ")[1] if verdict else "UNKNOWN"
+    want_build = DESIGN_BUILD.get(WHICH)
+    if want_build:                                   # a level 36/37/38 library prints its design's build id after its first lines
+        got = next((ln[6:] for ln in lines if ln.startswith("build ") and len(ln) == 38), None)
+        if got != want_build:
+            problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
+            outcome = "NOT DONE (not this kit's library)"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -416,6 +439,14 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
+        if WHICH in DESIGN_BUILD:
+            dname, dlib = {"B": ("battpct_a6700_v1", "appFw.so")}[WHICH[0]]
+            verb = {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in %s\nbuild %s\n" % (
+                WHICH[1:], WHICH[1:], verb, dname, dlib, DESIGN_BUILD[WHICH])
+            tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+            return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:

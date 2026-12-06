@@ -689,6 +689,9 @@ DESIGN_LIBS["dsqmenu_v4"] = {36: ("libJit_level36_dsqmenu_v4.so", "471f527886d12
 DESIGN_LIBS["dsqmenu_v5"] = {36: ("libJit_level36_dsqmenu_v5.so", "5497d99c80c054d28371244fb9490feb8fbf8b0bf83d6292820652f044795070"),
                              37: ("libJit_level37_dsqmenu_v5.so", "f9dd42ef433700dbbe78151f0deb513418cd6a771be6fdd124d369de92661dbf"),
                              38: ("libJit_level38_dsqmenu_v5.so", "d98c03b06e962eb5b57e81d948229f45b7039e0e268811584542463b3d0f4538")}
+# The build id each level 36/37/38 library of a design prints after its first line. A library that ran and printed another id,
+# or none, is not the one this kit pins: its result is reported as a problem.
+DESIGN_BUILD = {"battpct_a6700_v1": "b0d6d94e93cef4ef7923ae004f0e6920"}
 LEVEL = 1
 LIB = HERE / "helper" / LIBS[1][0]
 LIB_SHA256 = LIBS[1][1]
@@ -1307,6 +1310,7 @@ def check_result(data):
                         rb"(?: label (\d+) id (0x[0-9a-f]+))?)?", part, re.M)
         where = re.search(rb"^(\S+) mapped at (0x[0-9a-f]+)-(0x[0-9a-f]+) (\S+)$", part, re.M)
         verdict = re.search(rb"^== level 36 verdict: (READY|APPLIED|PARTLY APPLIED|NOT READY): ", part, re.M)
+        build = re.search(rb"^build ([0-9a-f]{32})$", part, re.M)
         tally = lambda kind: {w.lower(): sum(1 for e in ents if e[1] == kind and e[4] == w.encode()) for w in (("STOCK", "TARGET", "OTHER") if kind == b"site" else ("SAME", "DIFFERS"))}
         facts["level3638"] = {"verb": head.group(1).decode() if head else None, "design": head.group(2).decode() if head else None,
                               "library": head.group(3).decode() if head else None,
@@ -1331,7 +1335,12 @@ def check_result(data):
                               "not_stock": [b" ".join(e).decode() for e in ents if e[4] in (b"DIFFERS", b"TARGET", b"OTHER")]
                                            + [b" ".join(q).decode() for q in ptrs if not q[2].startswith(b"STOCK")]
                                            + ["label " + b" ".join(q).decode() for q in labels if q[2] != b"FILE"],
-                              "problems": [m.decode().strip() for m in re.findall(rb"^.*!! .*$", part, re.M)]}
+                              "problems": [m.decode().strip() for m in re.findall(rb"^.*!! .*$", part, re.M)],
+                              "build": build.group(1).decode() if build else None}
+        want_build = DESIGN_BUILD.get(facts["level3638"]["design"] or "")
+        if want_build and facts["level3638"]["build"] != want_build:
+            facts["level3638"]["problems"].append("the library reports build %s, not %s: it is not the library this kit pins"
+                                                  % (facts["level3638"]["build"] or "(none)", want_build))
     if LEVEL == 23:
         head = re.search(rb"^== level 23: the codec firmware sites of (\S+), read-only$", data, re.M)
         part = data[head.start():] if head else b""

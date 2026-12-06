@@ -30,11 +30,20 @@
    ],
    "default": false,
    "text": "After an apply: one more read-only session on MOVIE (unplug, set the dial to Movie, plug in again): the sensor's window and the rear panel's type, for the report. The two diagnostics always end with it. Nothing is written in it."
+  },
+  {
+   "name": "Third-party battery % display",
+   "args": [
+    "--batt-pct"
+   ],
+   "default": false,
+   "text": "With apply: add B37 (battpct_a6700_v1), showing battery percentage and skipping repeated caution #0x3e7/#0x2fc for non-InfoLITHIUM batteries (14 sites in appFw.so). With putback: put back B38 first. Volatile RAM only; cold boot returns to stock. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
   "--no-screen",
-  "--no-meta"
+  "--no-meta",
+  "--batt-pct"
  ],
  "modes": [
   {
@@ -192,6 +201,27 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Third-party battery % (offline-emulated)",
+   "args": [
+    "battpct"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Standalone RAM-only step B37 (battpct_a6700_v1): unlocks percentage display and skips repeated caution for non-InfoLITHIUM batteries (14 sites + 8 guards in appFw.so). Volatile RAM only; cold boot (battery out 10s) returns to stock."
+  },
+  {
+   "name": "Put back third-party battery %",
+   "args": [
+    "battpct-putback"
+   ],
+   "text": "Put back battpct_a6700_v1 (B38): restores stock battery % suppression and caution reads in appFw.so."
+  },
+  {
+   "name": "Third-party battery % check",
+   "args": [
+    "battpct-check"
+   ],
+   "text": "Read-only (B36, battpct_a6700_v1): report whether the 14 battpct sites and 8 guards in appFw.so hold stock or applied bytes."
   }
  ]
 }
