@@ -15,7 +15,8 @@
 # N19 = the encoder side without the heights (--no-meta; put back by L20); I19/I20 = XAVC S-I 4K on top of L19; M19/M20 = the contributed
 # encoder design, complete (24/25/50p, HS / S / S-I), in L19's place; Q5/Q6 = the 50p sensor side (PAL); S16/S17 = the screen words;
 # K16/K17 and K19/K20 = the 5.76K coprocessor words and encoder side; P29/P30, A29/A30, F29/F30 = the three playback code pages;
-# R19/R20 = the playback resolution compare in libmpr.so.
+# R19/R20 = the playback resolution compare in libmpr.so;
+# D36/D37/D38 = De-Squeeze Display native menu check / apply / put back (dsqmenu_a6700_v1, appFw.so).
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
 SEN="$H/../../../work/extracted/a6700_200/0700_part_image/dev/nflasha15/lib/libsencore.so"
@@ -55,7 +56,14 @@ for L in 29 30; do
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbaspect_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_A$L.so"
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbformat_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_F$L.so"
 done
+DSQ_BUILD="b90a559ae7c0d9415342f0597314d8e0"
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_a6700_v1.h"' -DPB_BUILD="\"$DSQ_BUILD\"" readcheck.c -o "$H/libJit_a6700_dsqmenu$L.so"
+done
 cd "$H"
 for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30; do
   echo "$(sha256sum libJit_a6700_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a6700_$N.so) $N"
+done
+for L in 36 37 38; do
+  echo "$(sha256sum libJit_a6700_dsqmenu$L.so | cut -d' ' -f1) $(stat -c %s libJit_a6700_dsqmenu$L.so) D$L"
 done

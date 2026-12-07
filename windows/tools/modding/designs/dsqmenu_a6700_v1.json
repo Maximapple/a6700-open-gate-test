@@ -1,0 +1,1118 @@
+{
+ "design": "dsqmenu_a6700_v1",
+ "title": "A6700 2.00: De-Squeeze Display preview menu (9 ratios, movie & stills, Setup -> Finder/Monitor)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (zero flash/NVRAM/Backup writes).",
+ "library": "appFw.so",
+ "rw_delta": "0x10000",
+ "artifact_sha256": {
+  "appFw.so": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3",
+  "libObj.so": "a8103e850d638df2939536fb1a2fcc041320920aa3c024f7db48bc4b5b07b8a9",
+  "cpapp-b.bin": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559"
+ },
+ "native_apply_rule": "Sony's native apply path (setter 0x2365ea0, commit 0x23705fc, 0x2d0d52c, 0x2d0c930, 0x2d553e4) is NEVER referenced or called; SONY_GET (0x234f770) is called read-only.",
+ "steps": {
+  "check": "D36",
+  "apply": "D37",
+  "putback": "D38"
+ },
+ "filenames": {
+  "D36": "libJit_a6700_dsqmenu36.so",
+  "D37": "libJit_a6700_dsqmenu37.so",
+  "D38": "libJit_a6700_dsqmenu38.so"
+ },
+ "goes_with": [
+  "S16 lcdfill_a6700_v2 (line A=0 and movie T0/T1=(0,0,640,480) in 3:2 state: movie lines require S16; stills lines work standalone)"
+ ],
+ "entries": {
+  "avail": "0x40",
+  "get": "0xa0",
+  "set": "0x430",
+  "commit": "0x47c",
+  "rows": "0x1038",
+  "nrows": 9
+ },
+ "block_bytes": 5592,
+ "block_sha256": "b90a559ae7c0d9415342f0597314d8e042267c6af1ba0b3e96ce3955cf0eea37",
+ "block": "4453514d010000000000000000000000000000000000000040000000a0000000300400007c040000381000000900000000000000000000000000000000000000fe4fbfa908000090130940f9681240b9a800003528018052681200b95b010094601200b90800009009579952080540f9095fa0720801098b00013fd6c00000b4080040b908791f121f090071e0079f1a0200001420008052fe4fc1a8c0035fd6fe0f1ef8f44f01a908000090130940f9140940f9881240b9a800003528018052881200b941010094801200b9680240b9690640b929050011690600b9680000340005005106000014200c8052070000941f240071600e00b900309f1af44f41a9fe0742f8c0035fd6ff0303d1fe3300f9fc6f07a9fa6708a9f85f09a9f6570aa9f44f0ba919000090097a9652f403002a280740f9c92ea0720100009021103091e0031faa1601098bc0023fd6f50300aa0100009021503091e0031faac0023fd6f30300aa0100009021843091e0031faac0023fd6770c8052e02700f9751100b4531100b4201100b4e1b3019100008252ff6f00b9a0023fd6e02b00f9400600b408044091aa00c0d2e90300aafb031f2a1f010aeb770c8052680d005428fd62d3280d00b428154092e80c00b5600c8092420082520100009021e03091080780520202a072010000d42004f8b72a157a92e8ff8352f50300aae40300aae0031faa5a01080b25cd749241077492c81b80526200805223008052010000d4fb031f2a1f0440b1a2090054f60300aa082c4092480900b5c8020aaa09579952e82f00f9095fa072280740f90801098b00013fd6200100b4080040b91f0d0071fc179f1a06000014770c805250000014fb031f2a3d000014fc031f2ae023019121008052420c8052630c805258010094f803002ae0230191c1008052420c8052630c8052520100949f860171f703002aa10000549f030071fb031f2a1413971a220000141f270071a80100541f03146b81000054fb031f2af8031f2a0a000014e0230191e1031f2ae203182ae303142a3f0100941f8c0171c1060054fb031f2a38008052ff220071a8000054ff02146ba10000547c0100350c0000143c01003709000014e0230191e103172ae203142a980100941f0000717b079f1afc05003658000036740c8052e00316aa41077492e81a8052010000d4f703142ae00315aa28078052010000d4e06f40b960023fd6fb010034e8031faae92300913f6928b8081100911f0101f1a1ffff54280740f989788852e02300912969a0720801098be923009121c1009100013fd6e003172af44f4ba9f6574aa9fe3340f9f85f49a9fa6748a9fc6f47a9ff030391c0035fd6e023019121008052e203182ae303142a38008052020100941f8c0171c1000054fb031f2ac4ffff171f04007141faff54d2ffff1758008052e0230191e103182a420c8052e303142af5000094180700111f13007121ffff54f8031f2a3b008052b5ffff17fe57bea9f44f01a914000090f303002a950a40f9a81240b9a800003528018052a81200b95d000094a01200b97f22007188000054880a40f969060011090100b9f44f41a9fe57c2a8c0035fd6fe57bea9f44f01a908000090f403002a150940f9130940f9681240b9a800003528018052681200b949000094601200b9e8031faa730c80521f2003d5c93100102a7968b85f01146b1301931a080500911f2500f161ffff54bf0200b97f220071a80a40b908050011a80a00b9280300540800009009579952080540f9095fa0720801098b00013fd6400200b4080040b908791f121f090071c1010054130000941f040071a01a00b981000054a81e40b908050011a81e00b9e003132af4feff971f00136ba00e00b9e0179f1a0400001488008052e0031f2aa81a00b9f44f41a9fe57c2a8c0035fd6fe0f1ff8090000900aee9e52e8031faa2b0540f98a46a0720c0000b08c6100916b010a8b6d6968b88e6968b8bf010e6b41010054081100911f8100f141ffff54280540f908010a8b00013fd61f000071e0079f1a0200001440008052fe0741f8c0035fd6fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a90800009008210091097a9652170540f9080140f9c92ea0720100009021502c91e0031faa0801098b00013fd6082c40921f313ff1210c0054e8031faa0900009029612d910a6868b82b6968b85f010b6b410b0054081100911f7100f141ffff54094041d1e8031faa381115d11f2003d5694d00100a6b68b82b6968b85f010b6bc1090054081100911f8100f141ffff54887884524803a072086868f8e80900b4131140f9b30900b40800009008f12d91c9008052190000902a0740f90b357f294a010b8b4b0540b94a0d40b96c7d18539f05007164114d7a410800544b7d18530c8541b87f05007144114c7aa1070054290500f121feff54600c80920100009021202d910807805242008052010000d4c006f8b7f40300aaf58200911a00809216000090d6022e91e00313aae10316aae20315aa00033fd6087c18531f050071c10500545f0700b141000054e01600b9e00f00b9e00314aae1330091280740f9c9425fb8820080520901098b8808805223110091010000d41f1000f1a1030054e00314aa233100918808805282008052010000d41f1000f1c10200545a070091b5420091d66200915f1700f1e3fbff54290080521200001449008052f44f44a9e003092af65743a9f85f42a9fa6741a9fe0745f8c0035fd669008052f8ffff1789008052f6ffff17a9008052f4ffff17a90080520200001469008052e00314aa28078052010000d4edffff17fe0f1af8fc6f01a9fa6702a9f85f03a9f65704a9f44f05a98801805209000090291131913924a89b180840f9f303032af40300aaf603022a350340b93a1340793b1740793c134039371f4039e10315aaa300009420010034600c8052f44f45a9f65744a9f85f43a9fa6742a9fc6f41a9fe0746f8c0035fd6291740390800009008f132910a091a8b08091b8b180b1c8b3f05007129859f1a4a1100914bc19fb80b7b6bb84c8540b87f010c6b61fdff54290500f141ffff54ff0600712b1b4039ec7e7ed3ea031faae9869f1aed03162a6e0c8052ef0308aadf8a0171f10309aaf20318aa44114dfae0030faaf0179f1a414640b8024440b83f00026b10029f1a310600f161ffff541f020071ef010c8bc0018a1a4a0500911f8c017142014bfac3fdff547f8e0171a0f9ff541f8c017160f9ff546a7e171b16492a8be80318aaea0316aa4b4540b8290500f10b4500b8a1ffff54880640a920008052e20315aa0308805200013fd680f7ff35e00314aae10315aa5a00009400f7ff35ff060071e8869f1a094740b8ca4640b83f010a6b41f6ff54080500f161ffff54e003132aafffff17fe5fbda9f65701a9f44f02a9f303022af503012af40300aa96008052570c8052df1a0071e00314aae103162aa202971a630c80528affff971f8c0171c0010054d6060011df220071c1feff5473000034f6031f2a0b000014e00314aae1008052420c8052e3031f2a7dffff971f8c017161000054f6031f2a2900001456008052e00314aa81008052420c8052e303132a73ffff971f8c017120040054e00314aaa1008052420c8052e303132a6cffff971f8c017120030054e00314aac1008052e203152ae303132a65ffff971f8c01714002005415018052e00314aae103152a420c8052e303132a5dffff97b5060011bf2a007121ffff54d3010034e00314aae1008052420c8052e303132a54ffff971f8c0171e100005456008052e003162af44f42a9f65741a9fe5fc3a8c0035fd636008052faffff17090840f9e8031faaeaeb03322a6928b8081100911f0101f1a1ffff54040840a9e0031f2a0308805280001fd65c0a00005d0a0000760a0000770a0000780a0000790a00007a0a00007b0a00007c0a00005f5a4e327578367265736d677231355265736f757263654d616e6167657231357379735f676574496e7374616e636545760000002f70726f632f73656c662f6d656d0000000d00f000c841f91f0000f1000d00f000600e9100109f9ac0035fd68099bb049c6b1c025f6c1c02322e32353a31000000000000c09abb04546b1c025f6c1c02322e35353a31000000000000609bbb04a3621c025f6c1c02312e33335600000000000000009cbb0451691c025f6c1c02312e35560000000000000000a09cbb049a621c025f6c1c02312e36560000000000000000409dbb04d8e60402cc621c02312e375600000000000000005f5a39646d6d5f616c6c6f636a506a005f5a38646d6d5f667265656a0073656e5f646d615f7472616e73666572000000000000002f6465762f6d656d00000000805f1f0007040a010000080080611f0009040a0212001a00409ee9000a040a022e003600c09ee90002040a024a003600405f1f000304090152005a00805f1f000c04090363006b0080611f000e03090286008c0080611f00010309019e00a400409ee90004040902ad00b500809ee9000c040902c700b500010000000000000002000000000000000300000000000000040000000200000000000000030000000300000003000000030000000200000002000000020000000200000003000000fbffffff032014e0fcfffffff8684ff0fdffffff640e10f0feffffff01004ff04ff0090e08bf10204ff0010e08bf02204ff0040e08bf09204ff0050e08bf0c204ff0140e08bf33204ff0080e08bf09204ff0010e08bf01204ff0100e08bf0f204ff0110e08bf0f204ff0090e08bf1020f6ffffff6a000000f7ffffffac01ac01f8ffffff00003c00f9ffffff80026801000000008002e00100003c0080026801000050008002400100005a0080022c010000630080021a0150000000e001e0016b000000aa01e001780000009001e001840000007701e00100002600800294010200000000001a00030000008002ac010400000023001a00050000003a02ac01010000007047002002000000052918d803000000dfe801f00400000003100a1601d1002001e0002001e0002001e0002001e0002001e0002001e0002001e0002001e00020f6ffffff02207047f7ffffff0020032af8ffffff38bf0320f9ffffff704700bf030000000000000002000000030000000300000003000000030000000300000003000000030000000300000003000000030000000300000003000000020000000200000002000000020000000200000002000000020000000200000002000000020000000200000002000000fdffffff07e00120feffffff4ff0010effffffff03e04ff0870e4ff48070bb68010e4ff00200bb68040e4ff00900bb68050e4ff00c00bb68140e4ff03300bb68080e4ff00900bb68010e4ff00100bb68100e4ff00f00bb68110e4ff00f00bb68ffffffff0420dfe80100000007143418020000004ff0020e03f01c0303f01c1803f01c1803f01c1803f01c1803f01c1803f01c1803f01c1803f01c180200000024000000030000003802e001040000006b00000005000000aa01e001000000008002e00100003c0080026801000050008002400100005a0080022c010000630080021a0150000000e001e0016b000000aa01e001780000009001e001840000007701e001fcffffff6a000000fdffffffac01ac01feffffff00003c00ffffffff80026801fd7bbba9fd030091f35301a9f40300aae00301aaf55b02a9f50301aaf60302aafd7bbda9fd030091f35301a9b3a30091e00313aa83a03794adb03094140040b95c0a0000f8e40402fffffffff8e40402ffffffff2b0400000101000001000100000000000000000001000000000001006e2600026f260002ffffffffffffffff58183502000000000000000084060000442900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bcf33002000000000000000000000000442900000000000000000000000000005d0a000035681c02ffffffff35681c02ffffffff2b0400000101000001000100000000000000000001000000000001006c2600026d260002ffffffffffffffff5818350200000000010000008406000044290000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000084f3300200000000000000000000000044290000000000000000000000000000760a00009c6b1c02ffffffff5f6c1c02ffffffff2b040000010100000100010000000000000000000000000000000100ffffffffffffffffffffffffffffffff5818350200000000020000008406000044290000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044e7300200000000000000000000000044290000000000000000000000000000770a0000ee6e1c02ffffffffee6e1c02ffffffff2b040000010100000100010000000000000000000000000000000100ffffffffffffffffffffffffffffffff581835020000000003000000840600004429000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ce7300200000000000000000000000044290000000000000000000000000000780a0000546b1c02ffffffff5f6c1c02ffffffff2b040000010100000100010000000000000000000000000000000100ffffffffffffffffffffffffffffffff58183502000000000400000084060000442900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d4e6300200000000000000000000000044290000000000000000000000000000790a0000a3621c02ffffffff5f6c1c02ffffffff2b040000010100000100010000000000000000000000000000000100ffffffffffffffffffffffffffffffff581835020000000005000000840600004429000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009ce63002000000000000000000000000442900000000000000000000000000007a0a000051691c02ffffffff5f6c1c02ffffffff2b040000010100000000000000000000000000000000000000000100ffffffffffffffffffffffffffffffff5818350200000000060000008406000044290000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064e63002000000000000000000000000442900000000000000000000000000007b0a00009a621c02ffffffff5f6c1c02ffffffff2b040000010100000000000000000000000000000000000000000100ffffffffffffffffffffffffffffffff581835020000000007000000840600004429000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002ce63002000000000000000000000000442900000000000000000000000000007c0a0000d8e60402ffffffffcc621c02ffffffff2b040000010100000100010000000000000000000000000000000100ffffffffffffffffffffffffffffffff58183502000000000800000084060000442900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4e5300200000000000000000000000044290000000000000000000000000000",
+ "coprocessor_layout": {
+  "rear_lcd_aspect": "3:2 (panel code 1, 720x480 physical / 640x480 AF widget grid)",
+  "evf_aspect": "4:3 (panel code 0, 640x480)",
+  "hdmi_aspect": "16:9 (panel code 2, 1920x1080)",
+  "movie_lines": [
+   "A (0x1f5f9c)",
+   "B (0x1f61a4)",
+   "T0 (0xe99e68)",
+   "T1 (0xe99ec8)"
+  ],
+  "stills_lines": [
+   "SS (0x1f5f4c)",
+   "SF (0x1f5fb0..0x1f5fb8)",
+   "SK (0x1f61b8)",
+   "SJ (0x1f6184)",
+   "ST0 (0xe99e50)",
+   "ST1 (0xe99eb0)"
+  ],
+  "stills_stock": [
+   0,
+   0,
+   640,
+   480
+  ]
+ },
+ "relocation_bounds": {
+  "seg0_end": "0x4488eed",
+  "relro_range": [
+   "0x4499aa0",
+   "0x4f1f000"
+  ],
+  "bss_range": [
+   "0x54f6da8",
+   "0x148e8bc0"
+  ],
+  "non_reloc_sites_checked": 50,
+  "relative_ptrs_checked": 14
+ },
+ "s0_patches": [
+  {
+   "kind": "guard",
+   "va": "0x0",
+   "file_off": "0x0",
+   "len": 16,
+   "stock": "7f454c46020101030000000000000000",
+   "note": "appFw.so ELF64 header guard"
+  }
+ ],
+ "label_slots": [
+  {
+   "kind": "label",
+   "va": "0x4bb9984",
+   "file_off": "0x4ba9984",
+   "len": 4,
+   "old": "9c6b1c02",
+   "text": "2.25:1",
+   "note": "option 2678 +0x4 (text) -> runtime text '2.25:1'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb998c",
+   "file_off": "0x4ba998c",
+   "len": 4,
+   "old": "5f6c1c02",
+   "text": "2.25:1",
+   "note": "option 2678 +0xc (help) -> runtime text '2.25:1'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9ac4",
+   "file_off": "0x4ba9ac4",
+   "len": 4,
+   "old": "546b1c02",
+   "text": "2.55:1",
+   "note": "option 2680 +0x4 (text) -> runtime text '2.55:1'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9acc",
+   "file_off": "0x4ba9acc",
+   "len": 4,
+   "old": "5f6c1c02",
+   "text": "2.55:1",
+   "note": "option 2680 +0xc (help) -> runtime text '2.55:1'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9b64",
+   "file_off": "0x4ba9b64",
+   "len": 4,
+   "old": "a3621c02",
+   "text": "1.33V",
+   "note": "option 2681 +0x4 (text) -> runtime text '1.33V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9b6c",
+   "file_off": "0x4ba9b6c",
+   "len": 4,
+   "old": "5f6c1c02",
+   "text": "1.33V",
+   "note": "option 2681 +0xc (help) -> runtime text '1.33V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9c04",
+   "file_off": "0x4ba9c04",
+   "len": 4,
+   "old": "51691c02",
+   "text": "1.5V",
+   "note": "option 2682 +0x4 (text) -> runtime text '1.5V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9c0c",
+   "file_off": "0x4ba9c0c",
+   "len": 4,
+   "old": "5f6c1c02",
+   "text": "1.5V",
+   "note": "option 2682 +0xc (help) -> runtime text '1.5V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9ca4",
+   "file_off": "0x4ba9ca4",
+   "len": 4,
+   "old": "9a621c02",
+   "text": "1.6V",
+   "note": "option 2683 +0x4 (text) -> runtime text '1.6V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9cac",
+   "file_off": "0x4ba9cac",
+   "len": 4,
+   "old": "5f6c1c02",
+   "text": "1.6V",
+   "note": "option 2683 +0xc (help) -> runtime text '1.6V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9d44",
+   "file_off": "0x4ba9d44",
+   "len": 4,
+   "old": "d8e60402",
+   "text": "1.7V",
+   "note": "option 2684 +0x4 (text) -> runtime text '1.7V'"
+  },
+  {
+   "kind": "label",
+   "va": "0x4bb9d4c",
+   "file_off": "0x4ba9d4c",
+   "len": 4,
+   "old": "cc621c02",
+   "text": "1.7V",
+   "note": "option 2684 +0xc (help) -> runtime text '1.7V'"
+  }
+ ],
+ "ds_patches": [
+  {
+   "kind": "guard",
+   "va": "0x4babf78",
+   "file_off": "0x4b9bf78",
+   "len": 4,
+   "stock": "5c0a0000",
+   "note": "option 2652 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4babf7c",
+   "file_off": "0x4b9bf7c",
+   "len": 4,
+   "old": "3be70402",
+   "new": "f8e40402",
+   "note": "option 2652 +0x4 text -> 0x204e4f8"
+  },
+  {
+   "kind": "site",
+   "va": "0x4babf84",
+   "file_off": "0x4b9bf84",
+   "len": 4,
+   "old": "16601c02",
+   "new": "f8e40402",
+   "note": "option 2652 +0xc help -> 0x204e4f8"
+  },
+  {
+   "kind": "site",
+   "va": "0x4babfa6",
+   "file_off": "0x4b9bfa6",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2652 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bac018",
+   "file_off": "0x4b9c018",
+   "len": 4,
+   "stock": "5d0a0000",
+   "note": "option 2653 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bac01c",
+   "file_off": "0x4b9c01c",
+   "len": 4,
+   "old": "7d691c02",
+   "new": "35681c02",
+   "note": "option 2653 +0x4 text -> 0x21c6835"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bac024",
+   "file_off": "0x4b9c024",
+   "len": 4,
+   "old": "ec611c02",
+   "new": "35681c02",
+   "note": "option 2653 +0xc help -> 0x21c6835"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bac046",
+   "file_off": "0x4b9c046",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2653 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9980",
+   "file_off": "0x4ba9980",
+   "len": 4,
+   "stock": "760a0000",
+   "note": "option 2678 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb99c8",
+   "file_off": "0x4ba99c8",
+   "len": 8,
+   "old": "000000008d060000",
+   "new": "0200000084060000",
+   "note": "option 2678 +0x48: value->2, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb99ae",
+   "file_off": "0x4ba99ae",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2678 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9a20",
+   "file_off": "0x4ba9a20",
+   "len": 4,
+   "stock": "770a0000",
+   "note": "option 2679 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9a68",
+   "file_off": "0x4ba9a68",
+   "len": 8,
+   "old": "010000008d060000",
+   "new": "0300000084060000",
+   "note": "option 2679 +0x48: value->3, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9a24",
+   "file_off": "0x4ba9a24",
+   "len": 4,
+   "old": "88621c02",
+   "new": "ee6e1c02",
+   "note": "option 2679 +0x4 text -> 0x21c6eee"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9a2c",
+   "file_off": "0x4ba9a2c",
+   "len": 4,
+   "old": "5f6c1c02",
+   "new": "ee6e1c02",
+   "note": "option 2679 +0xc help -> 0x21c6eee"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9a4e",
+   "file_off": "0x4ba9a4e",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2679 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9ac0",
+   "file_off": "0x4ba9ac0",
+   "len": 4,
+   "stock": "780a0000",
+   "note": "option 2680 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9b08",
+   "file_off": "0x4ba9b08",
+   "len": 8,
+   "old": "020000008d060000",
+   "new": "0400000084060000",
+   "note": "option 2680 +0x48: value->4, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9aee",
+   "file_off": "0x4ba9aee",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2680 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9b60",
+   "file_off": "0x4ba9b60",
+   "len": 4,
+   "stock": "790a0000",
+   "note": "option 2681 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9ba8",
+   "file_off": "0x4ba9ba8",
+   "len": 8,
+   "old": "030000008d060000",
+   "new": "0500000084060000",
+   "note": "option 2681 +0x48: value->5, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9b8e",
+   "file_off": "0x4ba9b8e",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2681 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9c00",
+   "file_off": "0x4ba9c00",
+   "len": 4,
+   "stock": "7a0a0000",
+   "note": "option 2682 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9c48",
+   "file_off": "0x4ba9c48",
+   "len": 8,
+   "old": "040000008d060000",
+   "new": "0600000084060000",
+   "note": "option 2682 +0x48: value->6, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9c2e",
+   "file_off": "0x4ba9c2e",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2682 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9ca0",
+   "file_off": "0x4ba9ca0",
+   "len": 4,
+   "stock": "7b0a0000",
+   "note": "option 2683 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9ce8",
+   "file_off": "0x4ba9ce8",
+   "len": 8,
+   "old": "050000008d060000",
+   "new": "0700000084060000",
+   "note": "option 2683 +0x48: value->7, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9cce",
+   "file_off": "0x4ba9cce",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2683 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4bb9d40",
+   "file_off": "0x4ba9d40",
+   "len": 4,
+   "stock": "7c0a0000",
+   "note": "option 2684 +0x00 guard (alias)"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9d88",
+   "file_off": "0x4ba9d88",
+   "len": 8,
+   "old": "060000008d060000",
+   "new": "0800000084060000",
+   "note": "option 2684 +0x48: value->8, setting->0x684"
+  },
+  {
+   "kind": "site",
+   "va": "0x4bb9d6e",
+   "file_off": "0x4ba9d6e",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "option 2684 +0x2e: col-9 flag on"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4ba4c28",
+   "file_off": "0x4b94c28",
+   "len": 16,
+   "stock": "ffffffff200800008c0016028d001602",
+   "note": "leaf 897 +0x10..+0x20 guard"
+  },
+  {
+   "kind": "guard",
+   "va": "0x4ba4c68",
+   "file_off": "0x4b94c68",
+   "len": 12,
+   "stock": "7026000284060000f7240000",
+   "note": "leaf 897 +0x50..+0x5c guard"
+  },
+  {
+   "kind": "site",
+   "va": "0x4ba4c18",
+   "file_off": "0x4b94c18",
+   "len": 4,
+   "old": "84e00402",
+   "new": "ec6d1c02",
+   "note": "leaf 897 +0x00 title -> De-Squeeze Display"
+  },
+  {
+   "kind": "site",
+   "va": "0x4ba4c24",
+   "file_off": "0x4b94c24",
+   "len": 4,
+   "old": "536c1c02",
+   "new": "236e1c02",
+   "note": "leaf 897 +0x0c help -> De-Squeeze Display help"
+  },
+  {
+   "kind": "site",
+   "va": "0x4ba4c56",
+   "file_off": "0x4b94c56",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "note": "leaf 897 +0x3e col-9 flag 0 -> 1"
+  },
+  {
+   "kind": "site",
+   "va": "0x4ba4c58",
+   "file_off": "0x4b94c58",
+   "len": 4,
+   "old": "02000000",
+   "new": "09000000",
+   "note": "leaf 897 +0x40 count 2 -> 9 (written last)"
+  }
+ ],
+ "ptrs": [
+  {
+   "va": "0x4ba4c60",
+   "file_off": "0x4b94c60",
+   "old_target": "0x4babf78",
+   "new_off": "0x1038",
+   "note": "leaf 897 +0x48 rows -> block 9-row table"
+  },
+  {
+   "va": "0x4ba4c80",
+   "file_off": "0x4b94c80",
+   "old_target": "0x230f3f4",
+   "new_off": "0xa0",
+   "note": "leaf 897 +0x68 getter -> dsq_get"
+  },
+  {
+   "va": "0x4ba4c88",
+   "file_off": "0x4b94c88",
+   "old_target": "0x2362994",
+   "new_off": "0x430",
+   "note": "leaf 897 +0x70 setter -> dsq_set"
+  },
+  {
+   "va": "0x4ba4c90",
+   "file_off": "0x4b94c90",
+   "old_target": "0x236f3c4",
+   "new_off": "0x47c",
+   "note": "leaf 897 +0x78 commit -> dsq_commit"
+  },
+  {
+   "va": "0x4ba4cb0",
+   "file_off": "0x4b94cb0",
+   "old_target": "0x230f34c",
+   "new_off": "0x40",
+   "note": "leaf 897 +0x98 avail -> dsq_avail"
+  },
+  {
+   "va": "0x4babff8",
+   "file_off": "0x4b9bff8",
+   "old_target": "0x230f3bc",
+   "new_off": "0x40",
+   "note": "option 2652 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bac098",
+   "file_off": "0x4b9c098",
+   "old_target": "0x230f384",
+   "new_off": "0x40",
+   "note": "option 2653 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9a00",
+   "file_off": "0x4ba9a00",
+   "old_target": "0x230e744",
+   "new_off": "0x40",
+   "note": "option 2678 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9aa0",
+   "file_off": "0x4ba9aa0",
+   "old_target": "0x230e70c",
+   "new_off": "0x40",
+   "note": "option 2679 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9b40",
+   "file_off": "0x4ba9b40",
+   "old_target": "0x230e6d4",
+   "new_off": "0x40",
+   "note": "option 2680 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9be0",
+   "file_off": "0x4ba9be0",
+   "old_target": "0x230e69c",
+   "new_off": "0x40",
+   "note": "option 2681 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9c80",
+   "file_off": "0x4ba9c80",
+   "old_target": "0x230e664",
+   "new_off": "0x40",
+   "note": "option 2682 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9d20",
+   "file_off": "0x4ba9d20",
+   "old_target": "0x230e62c",
+   "new_off": "0x40",
+   "note": "option 2683 +0x80 inhibit -> dsq_avail"
+  },
+  {
+   "va": "0x4bb9dc0",
+   "file_off": "0x4ba9dc0",
+   "old_target": "0x230e5f4",
+   "new_off": "0x40",
+   "note": "option 2684 +0x80 inhibit -> dsq_avail"
+  }
+ ],
+ "trees": [
+  {
+   "va": "0x8394b80",
+   "key": 2678,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2678] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2679,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2679] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2680,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2680] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2681,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2681] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2682,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2682] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2683,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2683] 909 -> 897"
+  },
+  {
+   "va": "0x8394b80",
+   "key": 2684,
+   "old": 909,
+   "new": 897,
+   "note": "GROUP_CONTAINER[2684] 909 -> 897"
+  }
+ ],
+ "cp_descriptors": [
+  {
+   "name": "A",
+   "line": "0x1f5f80",
+   "first_word": "0x1f5f9c",
+   "base": 7,
+   "nw": 1,
+   "guards": [
+    "0x1f5fa0",
+    "0x1f5fa4",
+    "0x1f5fa8",
+    "0x1f5fac"
+   ],
+   "ncand": 10
+  },
+  {
+   "name": "B",
+   "line": "0x1f6180",
+   "first_word": "0x1f61a4",
+   "base": 9,
+   "nw": 2,
+   "guards": [
+    "0x1f6190",
+    "0x1f6194",
+    "0x1f6198",
+    "0x1f619c"
+   ],
+   "ncand": 10
+  },
+  {
+   "name": "T0",
+   "line": "0xe99e40",
+   "first_word": "0xe99e68",
+   "base": 10,
+   "nw": 2,
+   "guards": [
+    "0xe99e40",
+    "0xe99e44",
+    "0xe99e48",
+    "0xe99e4c"
+   ],
+   "ncand": 10
+  },
+  {
+   "name": "T1",
+   "line": "0xe99ec0",
+   "first_word": "0xe99ec8",
+   "base": 2,
+   "nw": 2,
+   "guards": [
+    "0xe99ed0",
+    "0xe99ed4",
+    "0xe99ed8",
+    "0xe99edc"
+   ],
+   "ncand": 10
+  },
+  {
+   "name": "SS",
+   "line": "0x1f5f40",
+   "first_word": "0x1f5f4c",
+   "base": 3,
+   "nw": 1,
+   "guards": [
+    "0x1f5f50",
+    "0x1f5f54",
+    "0x1f5f58",
+    "0x1f5f5c"
+   ],
+   "ncand": 9
+  },
+  {
+   "name": "SF",
+   "line": "0x1f5f80",
+   "first_word": "0x1f5fb0",
+   "base": 12,
+   "nw": 3,
+   "guards": [
+    "0x1f5f88",
+    "0x1f5f8c",
+    "0x1f5f90",
+    "0x1f5f94"
+   ],
+   "ncand": 9
+  },
+  {
+   "name": "SK",
+   "line": "0x1f6180",
+   "first_word": "0x1f61b8",
+   "base": 14,
+   "nw": 2,
+   "guards": [
+    "0x1f61ac",
+    "0x1f61b0",
+    "0x1f61b4"
+   ],
+   "ncand": 9
+  },
+  {
+   "name": "SJ",
+   "line": "0x1f6180",
+   "first_word": "0x1f6184",
+   "base": 1,
+   "nw": 1,
+   "guards": [
+    "0x1f6180",
+    "0x1f6188",
+    "0x1f618c"
+   ],
+   "ncand": 9
+  },
+  {
+   "name": "ST0",
+   "line": "0xe99e40",
+   "first_word": "0xe99e50",
+   "base": 4,
+   "nw": 2,
+   "guards": [
+    "0xe99e58",
+    "0xe99e5c",
+    "0xe99e60",
+    "0xe99e64"
+   ],
+   "ncand": 9
+  },
+  {
+   "name": "ST1",
+   "line": "0xe99e80",
+   "first_word": "0xe99eb0",
+   "base": 12,
+   "nw": 2,
+   "guards": [
+    "0xe99ea0",
+    "0xe99ea4",
+    "0xe99ea8",
+    "0xe99eac"
+   ],
+   "ncand": 9
+  }
+ ],
+ "states": {
+  "0": {
+   "name": "3:2",
+   "lens": "normal lens",
+   "fit": 0,
+   "line_b_n_d": [
+    9,
+    16
+   ],
+   "frame_rect": [
+    0,
+    0,
+    640,
+    480
+   ],
+   "panel_rect_3x2": [
+    0,
+    0,
+    720,
+    480
+   ],
+   "evf_rect_4x3": [
+    0,
+    26,
+    640,
+    428
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2652
+  },
+  "1": {
+   "name": "2:1",
+   "lens": "1.33x anamorphic",
+   "fit": 3,
+   "line_b_n_d": [
+    1,
+    2
+   ],
+   "frame_rect": [
+    0,
+    60,
+    640,
+    360
+   ],
+   "panel_rect_3x2": [
+    0,
+    60,
+    720,
+    360
+   ],
+   "evf_rect_4x3": [
+    0,
+    80,
+    640,
+    320
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2653
+  },
+  "2": {
+   "name": "2.25:1",
+   "lens": "1.5x anamorphic",
+   "fit": 3,
+   "line_b_n_d": [
+    4,
+    9
+   ],
+   "frame_rect": [
+    0,
+    80,
+    640,
+    320
+   ],
+   "panel_rect_3x2": [
+    0,
+    80,
+    720,
+    320
+   ],
+   "evf_rect_4x3": [
+    0,
+    98,
+    640,
+    284
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2678
+  },
+  "3": {
+   "name": "2.39:1",
+   "lens": "1.6x anamorphic",
+   "fit": 3,
+   "line_b_n_d": [
+    5,
+    12
+   ],
+   "frame_rect": [
+    0,
+    90,
+    640,
+    300
+   ],
+   "panel_rect_3x2": [
+    0,
+    90,
+    720,
+    300
+   ],
+   "evf_rect_4x3": [
+    0,
+    107,
+    640,
+    266
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2679
+  },
+  "4": {
+   "name": "2.55:1",
+   "lens": "1.7x anamorphic",
+   "fit": 3,
+   "line_b_n_d": [
+    20,
+    51
+   ],
+   "frame_rect": [
+    0,
+    99,
+    640,
+    282
+   ],
+   "panel_rect_3x2": [
+    0,
+    99,
+    720,
+    282
+   ],
+   "evf_rect_4x3": [
+    0,
+    115,
+    640,
+    250
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2680
+  },
+  "5": {
+   "name": "9:8 (1.33x turned)",
+   "lens": "1.33x anamorphic turned 90 degrees",
+   "fit": 2,
+   "line_b_n_d": [
+    8,
+    9
+   ],
+   "frame_rect": [
+    80,
+    0,
+    480,
+    480
+   ],
+   "panel_rect_3x2": [
+    90,
+    0,
+    540,
+    480
+   ],
+   "evf_rect_4x3": [
+    50,
+    0,
+    540,
+    480
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2681
+  },
+  "6": {
+   "name": "1:1 (1.5x turned)",
+   "lens": "1.5x anamorphic turned 90 degrees",
+   "fit": 2,
+   "line_b_n_d": [
+    1,
+    1
+   ],
+   "frame_rect": [
+    107,
+    0,
+    426,
+    480
+   ],
+   "panel_rect_3x2": [
+    120,
+    0,
+    480,
+    480
+   ],
+   "evf_rect_4x3": [
+    80,
+    0,
+    480,
+    480
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2682
+  },
+  "7": {
+   "name": "15:16 (1.6x turned)",
+   "lens": "1.6x anamorphic turned 90 degrees",
+   "fit": 2,
+   "line_b_n_d": [
+    16,
+    15
+   ],
+   "frame_rect": [
+    120,
+    0,
+    400,
+    480
+   ],
+   "panel_rect_3x2": [
+    135,
+    0,
+    450,
+    480
+   ],
+   "evf_rect_4x3": [
+    95,
+    0,
+    450,
+    480
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2683
+  },
+  "8": {
+   "name": "15:17 (1.7x turned)",
+   "lens": "1.7x anamorphic turned 90 degrees",
+   "fit": 2,
+   "line_b_n_d": [
+    17,
+    15
+   ],
+   "frame_rect": [
+    132,
+    0,
+    375,
+    480
+   ],
+   "panel_rect_3x2": [
+    149,
+    0,
+    422,
+    480
+   ],
+   "evf_rect_4x3": [
+    109,
+    0,
+    422,
+    480
+   ],
+   "hdmi_rect_16x9": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "alias": 2684
+  }
+ }
+}

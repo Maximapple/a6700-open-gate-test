@@ -192,6 +192,27 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "De-Squeeze Display menu check (dsqmenu)",
+   "args": [
+    "dsqmenu-check"
+   ],
+   "text": "Read-only check D36 for dsqmenu_a6700_v1 (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE): checks all appFw.so sites, guards, label slots, relocated pointers, RB-trees and 5592-byte code+rows block."
+  },
+  {
+   "name": "De-Squeeze Display menu apply (dsqmenu)",
+   "args": [
+    "dsqmenu"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only (D37, dsqmenu_a6700_v1): adds the 9-ratio De-Squeeze Display item (3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V) in Setup -> Finder/Monitor, movie & stills, assignable to a custom key. Movie preview lines require S16 (open_gate_apply)."
+  },
+  {
+   "name": "De-Squeeze Display menu putback (dsqmenu)",
+   "args": [
+    "dsqmenu-putback"
+   ],
+   "text": "Put back dsqmenu_a6700_v1 (D38; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only): removes the De-Squeeze Display menu hooks and restores appFw.so sites, label slots, pointers and RB-trees."
   }
  ]
 }

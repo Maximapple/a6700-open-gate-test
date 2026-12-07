@@ -95,9 +95,22 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # 9-ratio De-Squeeze Display native menu (dsqmenu_a6700_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only):
+    # appFw.so host leaf 897 / donor leaf 909 (rows 2652-2653 / 2678-2684), 5592-byte anonymous RX code+rows block + RW data page.
+    "D36": ("libJit_a6700_dsqmenu36.so", "bff7ca329696531d4e910a6649037fa08b3f677db088f50aaf62cca99d208986",
+            "check (read-only) dsqmenu_a6700_v1 in appFw.so: guards, sites, relocated pointers and RB-tree nodes (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "D37": ("libJit_a6700_dsqmenu37.so", "a11212cfca37f544993f87e8a0f0031f26bd99a3c91ba2d133820e4ed70e85f5",
+            "apply dsqmenu_a6700_v1 (9-ratio De-Squeeze Display native menu in appFw.so; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "D38": ("libJit_a6700_dsqmenu38.so", "2b9f29be70f7f8613446344ab2c3a6967c0f8b10edf6fcce9ffd8b1206314dfe",
+            "put back dsqmenu_a6700_v1 (removes De-Squeeze Display menu hooks and restores appFw.so sites, pointers and RB-trees)"),
 }
+# The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
+# this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
+DESIGN_BUILD = {"D36": "b90a559ae7c0d9415342f0597314d8e0", "D37": "b90a559ae7c0d9415342f0597314d8e0", "D38": "b90a559ae7c0d9415342f0597314d8e0"}
+READ_ONLY_STEPS = ("D36",)                      # in WRITE_STEPS for pins and session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                   "D": 5000}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
@@ -129,11 +142,21 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = pick("== level 36 verdict: ")
+    if WHICH in READ_ONLY_STEPS:                    # level 36: its verdict line is the outcome (READY: stock; APPLIED: the design's bytes)
+        outcome = verdict.split(": ")[1] if verdict else "UNKNOWN"
+    want_build = DESIGN_BUILD.get(WHICH)
+    if want_build:                                   # a level 36/37/38 library prints its design's build id after its first lines
+        got = next((ln[6:] for ln in lines if ln.startswith("build ") and len(ln) == 38), None)
+        if got != want_build:
+            problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
+            outcome = "NOT DONE (not this kit's library)"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -415,7 +438,15 @@ def known_answer(session, camera):
 
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
-    if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
+    if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py or pytest Unicorn harnesses; here only the session flow is simulated
+        if WHICH in DESIGN_BUILD:
+            dname, dlib = {"D": ("dsqmenu_a6700_v1", "appFw.so")}[WHICH[0]]
+            verb = {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in %s\nbuild %s\n" % (
+                WHICH[1:], WHICH[1:], verb, dname, dlib, DESIGN_BUILD[WHICH])
+            tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+            return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:
@@ -643,7 +674,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a6700_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -689,7 +720,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the A6700 is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

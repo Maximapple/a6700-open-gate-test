@@ -107,8 +107,16 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # 9-ratio De-Squeeze Display native menu (dsqmenu_a6700_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only)
+         "dsqmenu": ("D36", "D37"), "dsqmenu-putback": ("D38",), "dsqmenu-check": ("D36",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
+DSQ_STATES = ("dsqmenu", "dsqmenu-putback", "dsqmenu-check")
+DSQ_NOTES = [
+    "9-ratio De-Squeeze Display native menu in Setup -> Finder/Monitor, movie & stills (3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
+    "Movie de-squeeze preview lines require S16 (open_gate_apply); stills lines work standalone.",
+]
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -258,6 +266,8 @@ def stop_hints(k, f):
         say("L5 (the contributed window) and T5 (the exact 3:2 test window) change the same places: put the other one back first, or cold boot.")
     if k in ("K16", "K19", "L16", "L19", "N19", "M19") and "nothing is written" in text:
         say("The states of apply, apply50 and apply57 cannot be mixed: put the other one back first, or cold boot.")
+    if k in ("D37", "D38") and "nothing is written" in text:
+        say("D37 / D38 inspect appFw.so guards, rows 2652-2653 / 2678-2684, relocated pointers and RB-trees before writing; cold boot to return to stock.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -344,7 +354,9 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) with the dial on %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0:
+        if written == 0 and what == "dsqmenu-check":
+            say("The De-Squeeze menu check (D36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+        elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
             say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
@@ -425,10 +437,17 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
                          % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    say("NOT YET RUN ON AN A6700 by this project. The kit carries a contributor's port, whose author reports that it works on an A6700 2.00;")
-    say("  every site was compared with the 2.00 update's files and each step was emulated, but these libraries have not run on a camera.")
-    say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if a.what == "dsqmenu-check":
+        say("This only READS: D36 reports what the dsqmenu_a6700_v1 guards, sites, pointers and RB-trees in appFw.so hold now. Nothing is written.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        if a.what in DSQ_STATES:
+            for line in DSQ_NOTES:
+                say("  " + line)
+        else:
+            say("NOT YET RUN ON AN A6700 by this project. The kit carries a contributor's port, whose author reports that it works on an A6700 2.00;")
+            say("  every site was compared with the 2.00 update's files and each step was emulated, but these libraries have not run on a camera.")
+            say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
@@ -451,7 +470,9 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
-    elif not applying:
+    elif a.what == "dsqmenu-putback":
+        say("Puts back dsqmenu_a6700_v1 (D38): removes the De-Squeeze Display menu hooks and restores appFw.so sites, pointers and RB-trees.")
+    elif not applying and a.what not in DSQ_STATES:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -464,7 +485,7 @@ def main():
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what == "dsqmenu-check" else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)
@@ -474,7 +495,10 @@ def main():
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, a6700_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go"]
+        if k not in a6700_run.READ_ONLY_STEPS:
+            cmd.append("--writes-memory")
+        cmd += ["--firmware-shown", FIRMWARE]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
@@ -489,6 +513,13 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)." % (len(steps), a.what))
+    if "D37" in steps:
+        say("The De-Squeeze Display menu step (D37, dsqmenu_a6700_v1) is applied: OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE (volatile RAM only).")
+    if "D38" in steps:
+        say("The De-Squeeze Display menu step (D38, dsqmenu_a6700_v1) is put back: appFw.so menu sites, pointers and RB-trees restored.")
+    if a.what == "dsqmenu-check":
+        f = step_outcome()[1] or {}
+        say("The De-Squeeze Display menu sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "apply32", "applyfull", "apply50"):
         if a.no_meta:
             say("The files' MP4 headers say 3840x2160 (--no-meta): editors may open them squeezed; a remux to 3840x2560 fixes that.")
