@@ -58,8 +58,13 @@ for L in 29 30; do
 done
 for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_shutterangle3_a6700_v1.h"' readcheck.c -o "$H/libJit_a6700_shutterangle3_$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_bkclamp3_a6700_v1.h"' readcheck.c -o "$H/libJit_a6700_bkclamp3_$L.so"
+done
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L "$H/../../../../contrib/a6700/cineei/ceiiso/a6700_ceiiso.c" -o "$H/libJit_a6700_ceiiso_$L.so"
+  "${CC[@]}" -DLEVEL=$L "$H/../../../../contrib/a6700/cineei/cineei2/a6700_cineei2.c" -o "$H/libJit_a6700_cineei2_$L.so"
 done
 cd "$H"
-for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30 shutterangle3_36 shutterangle3_37 shutterangle3_38; do
+for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30 shutterangle3_36 shutterangle3_37 shutterangle3_38 bkclamp3_36 bkclamp3_37 bkclamp3_38 ceiiso_36 ceiiso_37 ceiiso_38 cineei2_36 cineei2_37 cineei2_38; do
   echo "$(sha256sum libJit_a6700_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a6700_$N.so) $N"
 done

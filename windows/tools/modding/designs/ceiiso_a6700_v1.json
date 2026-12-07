@@ -1,0 +1,68 @@
+{
+ "design": "ceiiso_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only (zero flash/NVRAM/Backup writes).",
+ "title": "Cine EI forces Base ISO (800/2500): LS slot 0x051bff38 := LAX slot 0x051bff40 (lo + 0x04585258); putback zeroes 0x051bff38",
+ "source": "own design ported from zve1/pr50-cineei ceiiso_zv_v1 & a7cii ceiiso_c2_v1",
+ "artifact_sha256": {
+  "appFw.so": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "D-ptr",
+   "file_off": "0x51aff38",
+   "va": "0x51bff38",
+   "old": "0000000000000000",
+   "new": "lo+0x4585258",
+   "code": false,
+   "note": "LS (0) slot in class map 0x051bff38 := LAX (1) 800/2500 rule pointer"
+  }
+ ],
+ "guards": [
+  {
+   "va": "0x51bff40",
+   "kind": 1,
+   "val": "0x4585258"
+  },
+  {
+   "va": "0x51bff48",
+   "kind": 1,
+   "val": "0x4589848"
+  },
+  {
+   "va": "0x51bff50",
+   "kind": 0,
+   "val": "0x0"
+  },
+  {
+   "va": "0x51bff80",
+   "kind": 0,
+   "val": "0x0"
+  },
+  {
+   "va": "0x51bff88",
+   "kind": 1,
+   "val": "0x4587fb8"
+  },
+  {
+   "va": "0x51bff90",
+   "kind": 0,
+   "val": "0x0"
+  },
+  {
+   "va": "0x45414d8",
+   "kind": 1,
+   "val": "0x51bff38"
+  },
+  {
+   "va": "0x45414e0",
+   "kind": 0,
+   "val": "0x5e000002bd"
+  }
+ ],
+ "not_checked": [
+  "on physical A6700 hardware (OFFLINE-EMULATED ONLY)"
+ ]
+}

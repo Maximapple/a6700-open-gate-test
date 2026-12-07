@@ -213,6 +213,28 @@
     "shutterangle3-putback"
    ],
    "text": "put back True Shutter Angle 3.0 (C38): remove the 14 appFw.so hooks and zero the RX cave."
+  },
+  {
+   "name": "Cine EI check",
+   "args": [
+    "cineei-check"
+   ],
+   "text": "READ-ONLY check (E36, i36, k36): verify cineei2_a6700_v1, ceiiso_a6700_v1, and bkclamp3_a6700_v1 in appFw.so. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Cine EI apply",
+   "args": [
+    "--cineei-only"
+   ],
+   "text": "apply the Cine EI bundle (E37, i37, k37): Log Shooting Setting (Cine EI / Cine EI Quick / LUT / Base ISO 800/2500 / EI) with Backup_write flash-safety clamp. 100% volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Cine EI putback",
+   "args": [
+    "--cineei-only",
+    "--putback"
+   ],
+   "text": "put back the Cine EI bundle (k38 -> i38 -> E38): clamp live Log Shooting <= 1 and restore Backup_write, LS class slot, hooks, cells, counters, Base ISO High, and UI bytes."
   }
  ]
 }
