@@ -95,9 +95,19 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # True Shutter Angle 3.0 (shutterangle3_a6700_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only):
+    # appFw.so 19 angles (360..5.6 deg, default 180 deg), Movie/S&Q/Flex-TV auto-sync + dual-plane OSD + C1 toggle; RX cave 0x01720000..0x01722000, RW state 0x148e8c00.
+    "C36": ("libJit_a6700_shutterangle3_36.so", "e074eb91a8f9eeac521ff3456e075fb3216ad5b2d4ea5b17f7b355cd688c8471",
+            "check (read-only) shutterangle3_a6700_v1 in appFw.so: guards and 176 sites (14 hooks + RX cave) (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "C37": ("libJit_a6700_shutterangle3_37.so", "09dcb8d932bdf6d61ab5f335c126e47b8018a89f3354134ab768dc145417cf4b",
+            "apply shutterangle3_a6700_v1 (True Shutter Angle 3.0 in appFw.so; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
+    "C38": ("libJit_a6700_shutterangle3_38.so", "cbec9a868dc63f74106a1c9ebba2ff9cd1c679c2c1216c1b0d10b8a832eabae0",
+            "put back shutterangle3_a6700_v1 (removes 14 hooks and zeroes RX cave in appFw.so)"),
 }
+READ_ONLY_STEPS = ("C36",)                      # in WRITE_STEPS for pins and session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                   "C": 5100}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
@@ -129,11 +139,15 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = pick("== level 36 verdict: ")
+    if WHICH in READ_ONLY_STEPS:
+        outcome = verdict.split(": ")[1] if verdict and ": " in verdict else "UNKNOWN"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -415,7 +429,12 @@ def known_answer(session, camera):
 
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
-    if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
+    if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py or pytest Unicorn harnesses; here only the session flow is simulated
+        if WHICH in READ_ONLY_STEPS:
+            text = ("readcheck 1 level %s\neuid 0\n== level %s: check (read-only)\n"
+                    "== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n"
+                    "== done, bytes written before this line: 0\n") % (WHICH[1:], WHICH[1:])
+            return text.encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:
@@ -643,7 +662,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a6700_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -689,7 +708,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the A6700 is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")
