@@ -243,8 +243,25 @@ def build_hdmi32_a6700_v1(img: bytes):
         ],
     )
     check_no_straddling_32bit(new_pict, 0x1F61E4)
-    # Write targets/trampolines before 0x1f61f0 (`bne`) and 0x1f61ec (entry `0x1f61ee`) last
-    pict_order = [0x1F61E4, 0x1F61E8, 0x1F61F8, 0x1F61F4, 0x1F61F0, 0x1F61EC]
+    # Two-phase chained write at 0x1f61e8 and 0x1f61ec so every intermediate state is valid:
+    # Phase 1 replaces stock `strh.w r1, [ip, #4]` at 0x1f61e8 (which would write x=1080 after 0x1f61e4 writes lsrs r0,r1,#16)
+    # with `lsrs r0, r1, #0x10; b #0x1f622e` (cleanly writes full 0,0,w,h via 0x1f622e) BEFORE 0x1f61e4 runs.
+    # Phase 1 guard at 0x1f61ec (`b #0x1f624a; b #0x1f61e6`) isolates 0x1f61f0..0x1f61fc while those words are patched.
+    # Phase 2 arms 0x1f61e8 with final `b #0x1f622e; movs r0, #3` and atomically commits 0x1f61ec (`b #0x1f61c8; cmp r2, #2`).
+    phase1_0x1f61e8 = bytes.fromhex("080c") + encode_thumb_b(0x1F61EA, 0x1F622E)
+    assert_disasm_full(phase1_0x1f61e8, 0x1F61E8, ["lsrs r0, r1, #0x10", "b #0x1f622e"])
+    phase1_0x1f61ec = stock_pict[8:10] + encode_thumb_b(0x1F61EE, 0x1F61E6)
+    assert_disasm_full(phase1_0x1f61ec, 0x1F61EC, ["b #0x1f624a", "b #0x1f61e6"])
+    pict_entries = [
+        (0x1F61E8, stock_pict[4:8], phase1_0x1f61e8, "phase-1 safe fallback (full frame via 0x1f622e) before 0x1f61e4"),
+        (0x1F61E4, stock_pict[0:4], new_pict[0:4], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1F61EC, stock_pict[8:12], phase1_0x1f61ec, "phase-1 guard (0x1f61ee -> 0x1f61e6 full frame) isolating 0x1f61f0..0x1f61fc"),
+        (0x1F61F8, stock_pict[20:24], new_pict[20:24], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1F61F4, stock_pict[16:20], new_pict[16:20], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1F61F0, stock_pict[12:16], new_pict[12:16], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1F61E8, phase1_0x1f61e8, new_pict[4:8], "phase-2 arm (b #0x1f622e; movs r0, #3) before atomic commit"),
+        (0x1F61EC, phase1_0x1f61ec, new_pict[8:12], "phase-2 commit (b #0x1f61c8; cmp r2, #2)"),
+    ]
 
     # 2. hdmi_desqueeze_ratio (0x1f6564) — A6700 supports 1.3x (r0==1) and 2.0x (r0==2):
     #    2.0x (code 2): 0x1f6584..0x1f658c (3/8 -> 1/3 for 3:2 x 2.0x = 3:1 whole frame)
@@ -274,14 +291,6 @@ def build_hdmi32_a6700_v1(img: bytes):
     assert_disasm_full(new_crop, 0x6BBF54, ["b #0x6bc052", "ldrb r0, [r4, #0x1e]"])
 
     sites = []
-    for a in pict_order:
-        off = a - 0x1F61E4
-        sites.append({
-            "ram_address": hex(a),
-            "old": stock_pict[off : off + 4].hex(),
-            "new": new_pict[off : off + 4].hex(),
-            "note": f"picture_ratio 3:2 HDMI pillarbox word @ {a:#x} (4B aligned, 0x1f61ec last)",
-        })
     for base, stock_b, new_b, label in (
         (0x1F6584, stock_hd20, new_hd20, "hdmi_desqueeze_ratio 2.0x (code 2): 3/8 -> 1/3 (3:1 whole frame)"),
         (0x1F6598, stock_hd13a, new_hd13a, "hdmi_desqueeze_ratio 1.3x (code 1): 45/104 -> 20/39"),
@@ -296,6 +305,13 @@ def build_hdmi32_a6700_v1(img: bytes):
                 "new": new_b[off : off + 4].hex(),
                 "note": f"{label} @ {a:#x}",
             })
+    for a, old_b, new_b, label in pict_entries:
+        sites.append({
+            "ram_address": hex(a),
+            "old": old_b.hex(),
+            "new": new_b.hex(),
+            "note": f"{label} @ {a:#x} (4B aligned)",
+        })
 
     guard_specs = [
         (0x1F61D4, 16, "picture_ratio rounding before 0x1f61e4"),
@@ -571,12 +587,19 @@ def write_expected_header(design: dict, out_path: Path):
         "",
         "static const struct ram_word ram_words[] = {",
     ]
+    first_val, seen_tail = {}, {}
     for s in sites:
         a = int(s["ram_address"], 16)
         old_b = bytes.fromhex(s["old"])
         new_b = bytes.fromhex(s["new"])
-        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4
+        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4 and old_b != new_b
+        if a in seen_tail:
+            assert old_b == seen_tail[a], f"broken chain at {a:#x}: expected old={seen_tail[a].hex()}, got {old_b.hex()}"
+        else:
+            first_val[a] = old_b
+        seen_tail[a] = new_b
         lines.append(f"    {{ 0x{a:08x}U, {{ {hx(old_b)} }}, {{ {hx(new_b)} }} }}, /* {s['note']} */")
+    assert all(first_val[a] != seen_tail[a] for a in first_val), "chained writes cancel out"
     lines += ["};", "", "static const struct ram_guard ram_guards[] = {"]
     for g in guards:
         a = int(g["ram_address"], 16)

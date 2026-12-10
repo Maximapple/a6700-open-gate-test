@@ -24,49 +24,13 @@
   "desqueeze_af_a6700_v1"
  ],
  "summary": {
-  "sites": 13,
-  "bytes": 52,
+  "sites": 15,
+  "bytes": 60,
   "guards": 8,
   "all_words_4byte_aligned": true,
   "zero_torn_thumb2_halfwords": true
  },
  "sites": [
-  {
-   "ram_address": "0x1f61e4",
-   "old": "2dd20020",
-   "new": "2dd2080c",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61e4 (4B aligned, 0x1f61ec last)"
-  },
-  {
-   "ram_address": "0x1f61e8",
-   "old": "acf80410",
-   "new": "21e00320",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61e8 (4B aligned, 0x1f61ec last)"
-  },
-  {
-   "ram_address": "0x1f61f8",
-   "old": "080c1de0",
-   "new": "f7d0f4e7",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f8 (4B aligned, 0x1f61ec last)"
-  },
-  {
-   "ram_address": "0x1f61f4",
-   "old": "acf80200",
-   "new": "4ff0020e",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f4 (4B aligned, 0x1f61ec last)"
-  },
-  {
-   "ram_address": "0x1f61f0",
-   "old": "acf80000",
-   "new": "f9d1002b",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f0 (4B aligned, 0x1f61ec last)"
-  },
-  {
-   "ram_address": "0x1f61ec",
-   "old": "2de00020",
-   "new": "ece7022a",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61ec (4B aligned, 0x1f61ec last)"
-  },
   {
    "ram_address": "0x1f6584",
    "old": "50d10324",
@@ -108,6 +72,54 @@
    "old": "7dd1a07f",
    "new": "7de0a07f",
    "note": "desqueeze 2.0x 4:3 HDMI centre crop disabled (0x6bbf54 bne->b) @ 0x6bbf54"
+  },
+  {
+   "ram_address": "0x1f61e8",
+   "old": "acf80410",
+   "new": "080c20e0",
+   "note": "phase-1 safe fallback (full frame via 0x1f622e) before 0x1f61e4 @ 0x1f61e8 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61e4",
+   "old": "2dd20020",
+   "new": "2dd2080c",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61e4 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61ec",
+   "old": "2de00020",
+   "new": "2de0fae7",
+   "note": "phase-1 guard (0x1f61ee -> 0x1f61e6 full frame) isolating 0x1f61f0..0x1f61fc @ 0x1f61ec (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61f8",
+   "old": "080c1de0",
+   "new": "f7d0f4e7",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f8 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61f4",
+   "old": "acf80200",
+   "new": "4ff0020e",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f4 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61f0",
+   "old": "acf80000",
+   "new": "f9d1002b",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f61f0 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61e8",
+   "old": "080c20e0",
+   "new": "21e00320",
+   "note": "phase-2 arm (b #0x1f622e; movs r0, #3) before atomic commit @ 0x1f61e8 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f61ec",
+   "old": "2de0fae7",
+   "new": "ece7022a",
+   "note": "phase-2 commit (b #0x1f61c8; cmp r2, #2) @ 0x1f61ec (4B aligned)"
   }
  ],
  "guards": [

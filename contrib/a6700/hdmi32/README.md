@@ -6,8 +6,8 @@
 
 ## Components
 
-1. **`hdmi32_a6700_v1`** (`J43` check, `J44` apply, `J45` putback; `libJit_a6700_hdmi43..45.so`, 13 aligned 4-byte sites, 8 guards, `WORDS_ORDERED 1`):
-   - `picture_ratio` (`0x1f61e4..0x1f61fc`, keeping `0x1f61e4` `bhs`, writing entry `0x1f61ec` last): adds clean 3:2 pillarboxed HDMI (`1620x1080` on 1080p, `3240x2160` on 4K) when De-Squeeze Display is Off.
+1. **`hdmi32_a6700_v1`** (`J43` check, `J44` apply, `J45` putback; `libJit_a6700_hdmi43..45.so`, 13 unique aligned 4-byte sites / 15 ordered writes with two-phase `picture_ratio` chaining, 8 guards, `WORDS_ORDERED 1`):
+   - `picture_ratio` (`0x1f61e4..0x1f61fc`, two-phase chained write at `0x1f61e8`/`0x1f61ec` with `0x1f61ec` committed last): adds clean 3:2 pillarboxed HDMI (`1620x1080` on 1080p, `3240x2160` on 4K) when De-Squeeze Display is Off.
    - `hdmi_desqueeze_ratio` (`0x1f6584..0x1f658c`, `0x1f6598..0x1f65a0`, `0x1f662c..0x1f6634`): adjusts A6700's two anamorphic de-squeeze modes (`1.3x` `45/104 -> 20/39`, `2.0x` `3/8 -> 1/3`) for uncropped 3:2 framing. (A6700 2.00 has no `1.5x`/`1.65x` modes.)
    - `2.0x` 4:3 HDMI centre crop disable (`0x6bbf54`: `7dd1 -> 7de0`, `bne #0x6bc052 -> b #0x6bc052` on HDMI path `r6 == 1` only).
 2. **`hdmi32_pro_a6700_v1`** (`O46` check, `O47` apply, `O48` putback; `libJit_a6700_hdmi46..48.so`, 59 aligned 4-byte sites, 8 guards, `WORDS_ORDERED 1`):
