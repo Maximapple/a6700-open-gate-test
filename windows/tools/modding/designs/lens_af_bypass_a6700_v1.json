@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "design": "lens_af_bypass_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "kind": "ram_words",
+ "title": "Erlla Method 05 lens AF bypass (cpapp-b.bin single getter word 0xa7d2d8 -> movs r0, #0)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "persistent_writes": false,
+ "emulated_image_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "load_base": "0x108000",
+ "apply_order": [
+  "0xa7d2d8"
+ ],
+ "putback_order": [
+  "0xa7d2d8"
+ ],
+ "sites": [
+  {
+   "ram_address": "0xa7d2d8",
+   "file_off": "0x9752d8",
+   "old": "a6100078",
+   "new": "a6100020",
+   "what": "Erlla Method 05 filter getter 0xa7d2d2: keep movt high half (a610), ldrb r0,[r0] -> movs r0,#0"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa7d2c8",
+   "file_off": "0x9752c8",
+   "len": 16,
+   "bytes": "184000e001200870704744f21b50c0f2",
+   "what": "Erlla Method 05 setter tail + getter movw/movt prefix before 0xa7d2d8"
+  },
+  {
+   "ram_address": "0xa7d2dc",
+   "file_off": "0x9752dc",
+   "len": 16,
+   "bytes": "7047014611f8012f4b7842ea032240f2",
+   "what": "Erlla Method 05 getter bx lr + next helper prologue after 0xa7d2d8"
+  }
+ ]
+}
