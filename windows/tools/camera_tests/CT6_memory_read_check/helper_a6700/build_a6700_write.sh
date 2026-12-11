@@ -55,7 +55,20 @@ for L in 29 30; do
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbaspect_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_A$L.so"
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbformat_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_F$L.so"
 done
+"${CC[@]}" -I"$H" -I"$HELPER" '-DCHECK_H="expected_awb_check_a6700_v1.h"' '-DCHECK_DESIGN="awb_fx2_a6700_v1"' "$H/cp_words_check_a6700.c" "$SEN" -o "$H/libJit_a6700_awb15.so"
+"${CC[@]}" -I"$H" -I"$HELPER" '-DCHECK_H="expected_laf_check_a6700_v1.h"' '-DCHECK_DESIGN="lens_af_bypass_a6700_v1"' "$H/cp_words_check_a6700.c" "$SEN" -o "$H/libJit_a6700_laf15.so"
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awb_fx2_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_awb$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lens_af_bypass_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_laf$L.so"
+done
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesih2560_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_sih$L.so"
+done
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_nrmenu_a6700_v1.h"' readcheck.c -o "$H/libJit_a6700_nrmenu$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_pal25_hevc_422_a6700_v1.h"' pal25_hevc_422.c -o "$H/libJit_a6700_pal25hevc$L.so"
+done
 cd "$H"
-for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30; do
+for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30 awb15 awb16 awb17 laf15 laf16 laf17 sih19 sih20 nrmenu36 nrmenu37 nrmenu38 pal25hevc36 pal25hevc37 pal25hevc38; do
   echo "$(sha256sum libJit_a6700_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a6700_$N.so) $N"
 done

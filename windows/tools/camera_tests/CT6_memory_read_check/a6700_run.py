@@ -95,10 +95,30 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # Wave 5 (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 2.00; volatile RAM only):
+    "AWB15": ("libJit_a6700_awb15.so", "4b407d9f45a8d63aca260412b39f94242d9d25d0e9730798c1d3f4ff0b00f882", "read-only check of awb_fx2_a6700_v1 (FX2 AWB Priority White +97 / Ambience -1, 3 words in cpapp-b.bin)"),
+    "AWB16": ("libJit_a6700_awb16.so", "dbb798994c860c68ff466353fb64af28b8ced58613bf6b3b8d3e8a77a8effd56", "apply awb_fx2_a6700_v1 (FX2-style AWB Priority White +97, Ambience -1 in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "AWB17": ("libJit_a6700_awb17.so", "7e11940734401fae300991f3d30954f5785dcfc6070cdc8bae8ee53d8c0fa900", "put back awb_fx2_a6700_v1"),
+    "LAF15": ("libJit_a6700_laf15.so", "03835c5fe66697e3e29a04c5b814301aaa4230a49fdbdc92bd1b56948d65254f", "read-only check of lens_af_bypass_a6700_v1 (Erlla Method 05 lens AF filter getter 0xa7d2d8 in cpapp-b.bin)"),
+    "LAF16": ("libJit_a6700_laf16.so", "4696aae16b45585048330b630a610d72f620346d6f47f1f771fc182d629d3d00", "apply lens_af_bypass_a6700_v1 (Erlla Method 05 AF capability bypass in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "LAF17": ("libJit_a6700_laf17.so", "50840fce5424ace21e94e4716ad9ab32d36f711ae93072957f68c05f92c2b74b", "put back lens_af_bypass_a6700_v1"),
+    "NR36":  ("libJit_a6700_nrmenu36.so", "553b8540d5a41d24307e021c7ce88520de8362e52d5dc46334fc433b692210e3", "read-only check of nrmenu_a6700_v1 (Video NR Custom Key menu + 2560p classifiers in appFw.so)"),
+    "NR37":  ("libJit_a6700_nrmenu37.so", "76849f91d6a19ee2c17b51a663848fa51c483c8a4a4646edd9f6e5b2406d634d", "apply nrmenu_a6700_v1 (v2 async Video NR Custom Key Shooting slot 5 + 2560p playback classifiers; OFFLINE-EMULATED ONLY)"),
+    "NR38":  ("libJit_a6700_nrmenu38.so", "7c9cc184103dc24e604ba4efec42391815b7bc0cedaac3e1606a97daaa774da3", "put back nrmenu_a6700_v1"),
+    "HEV36": ("libJit_a6700_pal25hevc36.so", "419d0f73e0ea8e13035fe0849ac684073f0afed937e9efc87d750698e64bce3a", "read-only check of pal25_hevc_422_a6700_v1 (PAL 25p XAVC S 4K 4:2:2 HEVC sites in appFw.so)"),
+    "HEV37": ("libJit_a6700_pal25hevc37.so", "0ccf411cb5fe6ce799038c44bb0445dce0161089869efa68aaa91e98b775fb60", "apply pal25_hevc_422_a6700_v1 (PAL 25p 4:2:2 HEVC VPC 2->7 in appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HEV38": ("libJit_a6700_pal25hevc38.so", "9d94134d6f2d59b3e907400f89feefd759b913f2cc1161c1f62538a9b83b46aa", "put back pal25_hevc_422_a6700_v1"),
+    "SIH19": ("libJit_a6700_sih19.so", "462be7fb16caf5e184928cd05fc629429c6335995fa4a8f7fc72e188defa483a", "apply ogfilesih2560_a6700_v1 (XAVC S-I 4K HEVC 4:2:2 10-bit 3840x2560 on top of L19; OFFLINE-EMULATED ONLY)"),
+    "SIH20": ("libJit_a6700_sih20.so", "8d3edb2f546747dc7740b644ff409c6b8164427a895e273b2e1d94634a81c31f", "put back ogfilesih2560_a6700_v1"),
 }
+READ_ONLY_STEPS = ("AWB15", "LAF15", "NR36", "HEV36")
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+               "AWB": 5500, "LAF": 5600, "NR": 5700, "HEV": 5800, "SIH": 5900}
+def _step_parts(k):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", k)
+    return (m.group(1), m.group(2)) if m else (k, "0")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -125,15 +145,27 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    lvl = _step_parts(WHICH)[1]
+    if WHICH in READ_ONLY_STEPS:
+        verdict = pick("== level 15 verdict: ") or pick("== level 36 verdict: ")
+        outcome = ("READY" if verdict and "READY:" in verdict and "NOT READY" not in verdict else
+                   "APPLIED" if verdict and "APPLIED:" in verdict else
+                   "PARTLY APPLIED" if verdict and "PARTLY APPLIED:" in verdict else
+                   "NOT READY" if verdict else "UNKNOWN")
+        ok = outcome in ("READY", "APPLIED")
+        outcome_line = verdict
+    else:
+        outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+                   "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+        ok = outcome in ("DONE", "NOTHING TO DO")
+        outcome_line = pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": ok,
+                   "outcome_line": outcome_line,
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -416,7 +448,11 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        if WHICH in READ_ONLY_STEPS:
+            text = "readcheck 1 level %s\n== level %s: check (read-only)\n== level %s verdict: READY: all guards and sites stock (canned)\n== done\n" % (lvl, lvl, lvl)
+        else:
+            text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700
@@ -643,7 +679,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a6700_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -689,7 +725,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the A6700 is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

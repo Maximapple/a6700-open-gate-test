@@ -192,6 +192,76 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "AWB FX2 tuning apply (emulated, not run)",
+   "args": [
+    "awb-fx2"
+   ],
+   "text": "FX2-style AWB Priority tuning (White +97, Ambience -1; AWB16, 3 words in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "AWB FX2 tuning putback",
+   "args": [
+    "awb-fx2-putback"
+   ],
+   "text": "Put awb_fx2_a6700_v1 (AWB17) back to stock."
+  },
+  {
+   "name": "Lens AF bypass apply (emulated, not run)",
+   "args": [
+    "lens-af-bypass"
+   ],
+   "text": "Erlla Method 05 lens AF capability filter bypass (LAF16, 1 word in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "Lens AF bypass putback",
+   "args": [
+    "lens-af-bypass-putback"
+   ],
+   "text": "Put lens_af_bypass_a6700_v1 (LAF17) back to stock."
+  },
+  {
+   "name": "Video NR Custom Key menu apply (emulated, not run)",
+   "args": [
+    "nrmenu"
+   ],
+   "text": "v2 async Video NR Custom Key Shooting menu (leaf 927, slot 5) + 2560p classifiers in appFw.so (NR37; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "Video NR Custom Key menu putback",
+   "args": [
+    "nrmenu-putback"
+   ],
+   "text": "Put nrmenu_a6700_v1 (NR38) back to stock."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 apply (emulated, not run)",
+   "args": [
+    "pal25-hevc422"
+   ],
+   "text": "PAL 25p HEVC 4:2:2 10-bit via XAVC S 4K 4:2:2 10-bit 140M in appFw.so PT_LOAD[0] (HEV37; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "PAL 25p HEVC 4:2:2 putback",
+   "args": [
+    "pal25-hevc422-putback"
+   ],
+   "text": "Put pal25_hevc_422_a6700_v1 (HEV38) back to stock."
+  },
+  {
+   "name": "XAVC S-I 4K HEVC apply (emulated, not run)",
+   "args": [
+    "xavc-sih"
+   ],
+   "text": "OPTIONAL after open_gate_apply (replaces xavc_si): XAVC S-I 4K 3840x2560 HEVC 4:2:2 10-bit All-I via dormant 100901/101000 profiles + hvc1 (SIH19; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-6700 (2.00))."
+  },
+  {
+   "name": "XAVC S-I 4K HEVC putback",
+   "args": [
+    "xavc-sih-putback"
+   ],
+   "text": "Put ogfilesih2560_a6700_v1 (SIH20) back to stock (before open_gate_putback)."
   }
  ]
 }
