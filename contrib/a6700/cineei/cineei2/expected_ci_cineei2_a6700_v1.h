@@ -13,7 +13,7 @@
 #define CI_RX_END 0x4488eedu
 #define CI_CTR_MAX_OLD 3u
 #define CI_NHOOK 4u
-#define CI_NUI 71u
+#define CI_NUI 59u
 #define CI_NPRED 0u
 #define CI_NCTR 113u
 #define CI_NSPAN 6u
@@ -21,7 +21,7 @@
 #define CI_FLAG_STOCK 1u
 #define CI_FLAG_TARGET 0u
 #define CI_NGUARD 23u
-#define CI_JMAX 346u
+#define CI_JMAX 334u
 #define CI_UNDO_MASK_AT 48u
 #define CI_UNDO_FLAG_AT 64u
 #define CI_UNDO_BYTES 80u
@@ -65,77 +65,65 @@ static const struct ci_hook ci_hooks[CI_NHOOK] = {
     { 0x3304cacu, 0xb901d260u, 0x17912cf1u }, /* step8_seq_2 -> 0x1750070 */
 };
 static const struct ci_ui ci_ui[CI_NUI] = {
-    { 0x4c0bf64u, 0u, 1u }, /* Log Shooting Setting submenu c9 */
-    { 0x4b62956u, 0u, 1u }, /* leaf 0x467 c9 */
-    { 0x4c1a3beu, 0u, 1u }, /* row 0x467[0] c9 */
-    { 0x4c1a45eu, 0u, 1u }, /* row 0x467[1] c9 */
-    { 0x4c1a59eu, 0u, 1u }, /* row 0x467[3] c9 */
-    { 0x4c1a63eu, 0u, 1u }, /* row 0x467[4] c9 */
-    { 0x4b51f1eu, 0u, 1u }, /* leaf 0x468 c9 */
-    { 0x4bebdaeu, 0u, 1u }, /* row 0x468[0] c9 */
-    { 0x4bebe4eu, 0u, 1u }, /* row 0x468[1] c9 */
-    { 0x4bebeeeu, 0u, 1u }, /* row 0x468[2] c9 */
-    { 0x4b71696u, 0u, 1u }, /* leaf 0x469 c9 */
-    { 0x4c2509eu, 0u, 1u }, /* row 0x469[0] c9 */
-    { 0x4c2513eu, 0u, 1u }, /* row 0x469[1] c9 */
-    { 0x4c251deu, 0u, 1u }, /* row 0x469[2] c9 */
-    { 0x4b53866u, 0u, 1u }, /* leaf 0x506 c9 */
-    { 0x4b53f06u, 0u, 1u }, /* row 0x506[0] c9 */
-    { 0x4b53fa6u, 0u, 1u }, /* row 0x506[1] c9 */
-    { 0x4b540e6u, 0u, 1u }, /* row 0x506[3] c9 */
-    { 0x4ba3c86u, 0u, 1u }, /* leaf 0x507 c9 */
-    { 0x4ba5d86u, 0u, 1u }, /* row 0x507[0] c9 */
-    { 0x4ba5e26u, 0u, 1u }, /* row 0x507[1] c9 */
-    { 0x4ba5ec6u, 0u, 1u }, /* row 0x507[2] c9 */
-    { 0x4ba5f66u, 0u, 1u }, /* row 0x507[3] c9 */
-    { 0x4ba6006u, 0u, 1u }, /* row 0x507[4] c9 */
-    { 0x4bee13eu, 0u, 1u }, /* leaf 0x508 c9 */
-    { 0x4bf1df6u, 0u, 1u }, /* row 0x508[1] c9 */
-    { 0x4bf1e96u, 0u, 1u }, /* row 0x508[2] c9 */
-    { 0x4bf1f36u, 0u, 1u }, /* row 0x508[3] c9 */
-    { 0x4bf1fd6u, 0u, 1u }, /* row 0x508[4] c9 */
-    { 0x4bf2076u, 0u, 1u }, /* row 0x508[5] c9 */
-    { 0x4bf2116u, 0u, 1u }, /* row 0x508[6] c9 */
-    { 0x4bf21b6u, 0u, 1u }, /* row 0x508[7] c9 */
-    { 0x4bf2256u, 0u, 1u }, /* row 0x508[8] c9 */
-    { 0x4bf22f6u, 0u, 1u }, /* row 0x508[9] c9 */
-    { 0x4bf2396u, 0u, 1u }, /* row 0x508[10] c9 */
-    { 0x4bf2436u, 0u, 1u }, /* row 0x508[11] c9 */
-    { 0x4bf24d6u, 0u, 1u }, /* row 0x508[12] c9 */
-    { 0x4bf2576u, 0u, 1u }, /* row 0x508[13] c9 */
-    { 0x4bf2616u, 0u, 1u }, /* row 0x508[14] c9 */
-    { 0x4bf26b6u, 0u, 1u }, /* row 0x508[15] c9 */
-    { 0x4bf2756u, 0u, 1u }, /* row 0x508[16] c9 */
-    { 0x4bf27f6u, 0u, 1u }, /* row 0x508[17] c9 */
-    { 0x4bf2896u, 0u, 1u }, /* row 0x508[18] c9 */
-    { 0x4be5cd6u, 0u, 1u }, /* leaf 0x509 c9 */
-    { 0x4beaeaeu, 0u, 1u }, /* row 0x509[1] c9 */
-    { 0x4beaf4eu, 0u, 1u }, /* row 0x509[2] c9 */
-    { 0x4beafeeu, 0u, 1u }, /* row 0x509[3] c9 */
-    { 0x4beb08eu, 0u, 1u }, /* row 0x509[4] c9 */
-    { 0x4beb12eu, 0u, 1u }, /* row 0x509[5] c9 */
-    { 0x4beb1ceu, 0u, 1u }, /* row 0x509[6] c9 */
-    { 0x4beb26eu, 0u, 1u }, /* row 0x509[7] c9 */
-    { 0x4beb30eu, 0u, 1u }, /* row 0x509[8] c9 */
-    { 0x4beb3aeu, 0u, 1u }, /* row 0x509[9] c9 */
-    { 0x4beb44eu, 0u, 1u }, /* row 0x509[10] c9 */
-    { 0x4beb4eeu, 0u, 1u }, /* row 0x509[11] c9 */
-    { 0x4beb58eu, 0u, 1u }, /* row 0x509[12] c9 */
-    { 0x4beb62eu, 0u, 1u }, /* row 0x509[13] c9 */
-    { 0x4bee1eeu, 0u, 1u }, /* leaf 0x50a c9 */
-    { 0x4bf2d96u, 0u, 1u }, /* row 0x50a[0] c9 */
-    { 0x4bf2e36u, 0u, 1u }, /* row 0x50a[1] c9 */
-    { 0x4bf2ed6u, 0u, 1u }, /* row 0x50a[2] c9 */
-    { 0x4bf2f76u, 0u, 1u }, /* row 0x50a[3] c9 */
-    { 0x4bf3016u, 0u, 1u }, /* row 0x50a[4] c9 */
-    { 0x4bf30b6u, 0u, 1u }, /* row 0x50a[5] c9 */
-    { 0x4bf3156u, 0u, 1u }, /* row 0x50a[6] c9 */
-    { 0x4bf31f6u, 0u, 1u }, /* row 0x50a[7] c9 */
-    { 0x4bf3296u, 0u, 1u }, /* row 0x50a[8] c9 */
-    { 0x4bf3336u, 0u, 1u }, /* row 0x50a[9] c9 */
-    { 0x4bf33d6u, 0u, 1u }, /* row 0x50a[10] c9 */
-    { 0x4bf3476u, 0u, 1u }, /* row 0x50a[11] c9 */
-    { 0x4bf3516u, 0u, 1u }, /* row 0x50a[12] c9 */
+    { 0x4c1a592u, 0u, 1u }, /* row 0x467[3] c3 */
+    { 0x4c1a632u, 0u, 1u }, /* row 0x467[4] c3 */
+    { 0x4b5385au, 0u, 1u }, /* leaf 0x506 c3 */
+    { 0x4b53efau, 0u, 1u }, /* row 0x506[0] c3 */
+    { 0x4b53f9au, 0u, 1u }, /* row 0x506[1] c3 */
+    { 0x4b540dau, 0u, 1u }, /* row 0x506[3] c3 */
+    { 0x4ba3c7au, 0u, 1u }, /* leaf 0x507 c3 */
+    { 0x4ba5d7au, 0u, 1u }, /* row 0x507[0] c3 */
+    { 0x4ba5e1au, 0u, 1u }, /* row 0x507[1] c3 */
+    { 0x4ba5ebau, 0u, 1u }, /* row 0x507[2] c3 */
+    { 0x4ba5f5au, 0u, 1u }, /* row 0x507[3] c3 */
+    { 0x4ba5ffau, 0u, 1u }, /* row 0x507[4] c3 */
+    { 0x4bee132u, 0u, 1u }, /* leaf 0x508 c3 */
+    { 0x4bf1deau, 0u, 1u }, /* row 0x508[1] c3 */
+    { 0x4bf1e8au, 0u, 1u }, /* row 0x508[2] c3 */
+    { 0x4bf1f2au, 0u, 1u }, /* row 0x508[3] c3 */
+    { 0x4bf1fcau, 0u, 1u }, /* row 0x508[4] c3 */
+    { 0x4bf206au, 0u, 1u }, /* row 0x508[5] c3 */
+    { 0x4bf210au, 0u, 1u }, /* row 0x508[6] c3 */
+    { 0x4bf21aau, 0u, 1u }, /* row 0x508[7] c3 */
+    { 0x4bf224au, 0u, 1u }, /* row 0x508[8] c3 */
+    { 0x4bf22eau, 0u, 1u }, /* row 0x508[9] c3 */
+    { 0x4bf238au, 0u, 1u }, /* row 0x508[10] c3 */
+    { 0x4bf242au, 0u, 1u }, /* row 0x508[11] c3 */
+    { 0x4bf24cau, 0u, 1u }, /* row 0x508[12] c3 */
+    { 0x4bf256au, 0u, 1u }, /* row 0x508[13] c3 */
+    { 0x4bf260au, 0u, 1u }, /* row 0x508[14] c3 */
+    { 0x4bf26aau, 0u, 1u }, /* row 0x508[15] c3 */
+    { 0x4bf274au, 0u, 1u }, /* row 0x508[16] c3 */
+    { 0x4bf27eau, 0u, 1u }, /* row 0x508[17] c3 */
+    { 0x4bf288au, 0u, 1u }, /* row 0x508[18] c3 */
+    { 0x4be5ccau, 0u, 1u }, /* leaf 0x509 c3 */
+    { 0x4beaea2u, 0u, 1u }, /* row 0x509[1] c3 */
+    { 0x4beaf42u, 0u, 1u }, /* row 0x509[2] c3 */
+    { 0x4beafe2u, 0u, 1u }, /* row 0x509[3] c3 */
+    { 0x4beb082u, 0u, 1u }, /* row 0x509[4] c3 */
+    { 0x4beb122u, 0u, 1u }, /* row 0x509[5] c3 */
+    { 0x4beb1c2u, 0u, 1u }, /* row 0x509[6] c3 */
+    { 0x4beb262u, 0u, 1u }, /* row 0x509[7] c3 */
+    { 0x4beb302u, 0u, 1u }, /* row 0x509[8] c3 */
+    { 0x4beb3a2u, 0u, 1u }, /* row 0x509[9] c3 */
+    { 0x4beb442u, 0u, 1u }, /* row 0x509[10] c3 */
+    { 0x4beb4e2u, 0u, 1u }, /* row 0x509[11] c3 */
+    { 0x4beb582u, 0u, 1u }, /* row 0x509[12] c3 */
+    { 0x4beb622u, 0u, 1u }, /* row 0x509[13] c3 */
+    { 0x4bee1e2u, 0u, 1u }, /* leaf 0x50a c3 */
+    { 0x4bf2d8au, 0u, 1u }, /* row 0x50a[0] c3 */
+    { 0x4bf2e2au, 0u, 1u }, /* row 0x50a[1] c3 */
+    { 0x4bf2ecau, 0u, 1u }, /* row 0x50a[2] c3 */
+    { 0x4bf2f6au, 0u, 1u }, /* row 0x50a[3] c3 */
+    { 0x4bf300au, 0u, 1u }, /* row 0x50a[4] c3 */
+    { 0x4bf30aau, 0u, 1u }, /* row 0x50a[5] c3 */
+    { 0x4bf314au, 0u, 1u }, /* row 0x50a[6] c3 */
+    { 0x4bf31eau, 0u, 1u }, /* row 0x50a[7] c3 */
+    { 0x4bf328au, 0u, 1u }, /* row 0x50a[8] c3 */
+    { 0x4bf332au, 0u, 1u }, /* row 0x50a[9] c3 */
+    { 0x4bf33cau, 0u, 1u }, /* row 0x50a[10] c3 */
+    { 0x4bf346au, 0u, 1u }, /* row 0x50a[11] c3 */
+    { 0x4bf350au, 0u, 1u }, /* row 0x50a[12] c3 */
 };
 static const struct ci_ctr ci_ctrs[CI_NCTR] = {
     { 0x8cf6bacu, 699u },   /* PRM_setting_base_iso */

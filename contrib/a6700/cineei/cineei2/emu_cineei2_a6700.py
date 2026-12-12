@@ -9,7 +9,8 @@ Proves against real relocated A6700 2.00 appFw.so:
      and mid-apply pwrite rollback + UNDO INCOMPLETE.
   2. Real-binary execution of all 4 hook islands + Support + UI visibility + Base ISO 2500 checks:
      - Support check (0x03615a34) returns 1 for all {0x467, 0x506..0x50a, 0x1574..0x1576};
-     - col 9 resolver (0x022d4bec) returns 9 and all 71 UI col-9 bytes become 1;
+     - col 3 resolver (0x022d4bec with A6700 product index [0x04f21310] == 4) returns 3, stock leaves
+       hide Cine EI / Base ISO, and all 59 applied UI col-3 bytes make MenuUtility return visible=1;
      - step8_seq_1 (0x03300c90) and step8_seq_2 (0x03304cac) force ISO index 0xe (800) or 0x13
        (2500) from RAM_BASE_ISO_VA (0x08d37994) when RAM_LOG_VA in {2,3}, and preserve stock w0
        when RAM_LOG_VA in {0,1};
@@ -57,11 +58,17 @@ def run_hook_suite(z: bytes, applied_proc: E.SparseProcess, check):
     uc.mem_write(0x0, z[0:0x04488EED])
     uc.mem_write(0x04499AA0, z[0x04489AA0:0x04489AA0 + 0x0105D308])
 
-    # Overlay applied cave, 4 hooks, and live BIH from SparseProcess
+    # Overlay applied cave, 4 hooks, live BIH, and all 59 D-ui col-3 bytes from SparseProcess
     uc.mem_write(CAVE_VA, applied_proc.read(E.BASE + CAVE_VA, CAVE_SIZE))
     for va in (0x03616D00, 0x03616DA0, 0x03300C90, 0x03304CAC):
         uc.mem_write(va, applied_proc.read(E.BASE + va, 4))
     uc.mem_write(RAM_BASE_ISO_HIGH_VA, applied_proc.read(E.BASE + RAM_BASE_ISO_HIGH_VA, 4))
+    des_ui = json.loads((HERE / "cineei2_a6700_v1.json").read_text())
+    ui_patches = [p for p in des_ui["patches"] if p["kind"] == "D-ui"]
+    check(len(ui_patches) == 59, f"cineei2 json has 59 D-ui patches, got {len(ui_patches)}")
+    for p in ui_patches:
+        pva = int(p["va"], 16)
+        uc.mem_write(pva, applied_proc.read(E.BASE + pva, 1))
 
     STACK = 0x18028000
     STOP = 0x18030000
@@ -77,10 +84,23 @@ def run_hook_suite(z: bytes, applied_proc: E.SparseProcess, check):
         uc.emu_start(fn, STOP, count=2000)
         return uc.reg_read(UC_ARM64_REG_W0)
 
-    # 1. Support check (0x03615a34) and col 9 resolver (0x022d4bec)
+    # 1. Support check (0x03615a34) and real A6700 col 3 resolver (0x022d4bec with [0x04f21310] = 4)
     for pid in (0x467, 0x506, 0x507, 0x508, 0x509, 0x50A, 0x1574, 0x1575, 0x1576):
         check(call(0x03615A34, pid) == 1, f"Support({pid:#x}) == 1")
-    check(call(0x022D4BEC) == 9, "col resolver (0x022d4bec) == 9 (LS)")
+    check(call(0x022D4BEC) == 9, "col resolver with uninitialized .bss [0x04f21310]=0 returns fallback 9")
+    uc.mem_write(0x04F21310, struct.pack("<I", 4))
+    check(call(0x022D4BEC) == 3, "col resolver (0x022d4bec) with A6700 [0x04f21310]=4 == 3")
+    check(call(0x022E40E0, 0x04C0BF18) == 1, "MenuUtility submenu 0x4c0bf18 col 3 == 1")
+    check(call(0x022E41F0, 0x04B62918) == 1, "MenuUtility leaf 0x467 (Log Shooting) col 3 == 1")
+    check(call(0x022E41F0, 0x04B53828) == 1, "MenuUtility leaf 0x506 (Base ISO) col 3 == 1 (was 0 at stock)")
+    r0_467 = struct.unpack_from("<Q", z, 0x04B62918 - 0x10000 + 0x48)[0]
+    rows_467_applied = [struct.unpack("<H", uc.mem_read(r0_467 + r * 0xA0 + 0x1C + 6, 2))[0] for r in range(5)]
+    rows_467_stock = [struct.unpack_from("<H", z, (r0_467 - 0x10000) + r * 0xA0 + 0x1C + 6)[0] for r in range(5)]
+    check(rows_467_stock == [1, 1, 0, 0, 0] and rows_467_applied == [1, 1, 0, 1, 1],
+          f"leaf 0x467 col 3 rows: stock={rows_467_stock} applied={rows_467_applied}")
+    # Regression proof: stock col 9 on leaf 0x506/rows 0x467[3,4] fails when [0x04f21310] == 4
+    check(struct.unpack_from("<H", z, 0x04B53828 - 0x10000 + 0x2C + 6)[0] == 0,
+          "regression guard: stock leaf 0x506 col 3 was 0 before fix")
 
     # 2. Base ISO High formatter (0x022d6008) with applied 0x8d915e8 == 0x13 -> sid 0x589 ("2500")
     FAKE_OBJ = 0x18012000

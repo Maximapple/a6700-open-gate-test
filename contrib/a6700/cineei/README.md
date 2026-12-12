@@ -1,6 +1,6 @@
 # A6700 (`ILCE-6700`, firmware `2.00`) Cine EI Bundle (`cineei2 + ceiiso + bkclamp3`)
 
-> **OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.**
+> **OFFLINE-EMULATED ONLY — updated for `@antodellarte` re-test on physical hardware.**
 >
 > 100% volatile RAM-only port of ZV-E1 PR #50 (`cineei2` + `ceiiso` + `bkclamp3`) / A7C II `cineei-c2`
 > onto Sony A6700 (`ILCE-6700`, firmware `2.00`) `appFw.so` (`e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3`).
@@ -15,12 +15,12 @@
      - `0x03616d00` (`bk4_clamp_1`), `0x03616da0` (`bk4_clamp_2`): clamp `0x467` (Log Shooting) backup payload `> 1 -> 1` in `0x03616ca0` when `w23 == 0x467`, leaving `[x25]` live mirror intact.
      - `0x03300c90` (`step8_seq_1`), `0x03304cac` (`step8_seq_2`): force ISO speed index `0xe` (`800`) or `0x13` (`2500`) from `RAM_BASE_ISO_VA` (`0x08d37994`) when `RAM_LOG_VA` (`0x08d36d58`) is `2` (`Cine EI Quick`) or `3` (`Cine EI`).
    - Support table (`0x04980718 + 24*pid`) already holds `word0 == 0` for `{0x467, 0x506..0x50a, 0x1574..0x1576}` (`0x03615a34` guarded; `CI_NPRED = 0`).
-   - 71 column-9 (`LS`) UI visibility bytes in `.data.rel.ro` (`PT_GNU_RELRO`), copied from column `8` (`LAX`, FX30 IMX671 dual base ISO `800 / 2500`): `Log Shooting Setting` submenu (`0x4c0bf18`), `Log Shooting` (`0x467` Off / Flex ISO / Cine EI / Cine EI Quick), `Select LUT` (`0x468`), `Embed LUT File` (`0x469`), `Base ISO` (`0x506` `800 / 2500`), `Switch EI` (`0x507`), `EI Auto/Low/High` (`0x508..0x50a`).
+   - 59 column-3 (`A6700`, `0x022d4bec == 3` when `[0x04f21310] == 4`) UI visibility bytes in `.data.rel.ro` (`PT_GNU_RELRO`), copied from column `8` (`LAX`, FX30 IMX671 dual base ISO `800 / 2500`): `Log Shooting Setting` submenu (`0x4c0bf18` col `3` already `1`), `Log Shooting` (`0x467` Off / Flex ISO / Cine EI / Cine EI Quick), `Select LUT` (`0x468`), `Embed LUT File` (`0x469`), `Base ISO` (`0x506` `800 / 2500`), `Switch EI` (`0x507`), `EI Auto/Low/High` (`0x508..0x50a`).
    - Live `Base ISO High` (`0x08d915e8`, `pid 0x1575`) updated from `0x1a` (`12800`) to `0x13` (`2500`) so `0x022d6008` resolves string `0x589` (`"2500"`) and `0x02d4ec18` EI LUT aligns cleanly; original value is saved in `UNDO` and restored on putback.
    - 113 HAITA inhibit counters (`0x08cf60c0 + 4*id`) and 6 cell flag spans (`117` bytes across `{0x467, 0x506..0x50a}` from `CELL_TABLE 0x047eebd0 + 16*pid + 8`).
 
 2. **`ceiiso_a6700_v1`** (`contrib/a6700/cineei/ceiiso/`)
-   - Single 8-byte data pointer write at `0x051bff38` (`LS` `[0]` class-map slot in writable `.data`, rule object `0x045414d8`), populated live from `0x051bff40` (`LAX` `[1]`, dual base ISO `800 / 2500`, `lo + 0x04585258`), verified against 8 guards.
+   - Single 8-byte data pointer write at `0x051bff68` (`A6700` `tbl[6]` class-map slot in writable `.data`, `0x190af4c() == 6`, rule object `0x045414d8`), populated live from `0x051bff40` (`LAX` `tbl[1]`, dual base ISO `800 / 2500`, `lo + 0x04585258`), verified against 8 guards.
 
 3. **`bkclamp3_a6700_v1`** (`contrib/a6700/cineei/bkclamp3/`)
    - Built from `windows/tools/camera_tests/CT6_memory_read_check/helper/readcheck.c` (levels 36/37/38, `PB_H="expected_pb_bkclamp3_a6700_v1.h"`).
@@ -38,12 +38,12 @@
 
 | Step | Design | SHA-256 |
 |---|---|---|
-| `E36` | `cineei2_a6700_v1` | `37e5e5efaabc460274a8492575f7988c8ad2f8a5824cf675573b6d21e7f223f3` |
-| `E37` | `cineei2_a6700_v1` | `720c5d869a13718d9994eef3079e9a0ae62001f924b4a046a8749f90d06ee38d` |
-| `E38` | `cineei2_a6700_v1` | `504fd0032f7a64c2937e5de4322f0d9f24a6caa9ebd1937a98d2a37597f007bf` |
-| `i36` | `ceiiso_a6700_v1` | `3fa12615a74279095da3697e1c880e8a300235e2a4a24ca1223a4afedb5679b7` |
-| `i37` | `ceiiso_a6700_v1` | `eba66a39a6ec845fe1c2c0ac5ada49a64a872f4efa2a0efe99a15f13e0fdecac` |
-| `i38` | `ceiiso_a6700_v1` | `04388fac4c69ee1c96b4b9e1a1ea6e59a5895f221dd162af9bb3c5f54872aa99` |
+| `E36` | `cineei2_a6700_v1` | `8c3edc722987de445113562d03ea034f2feda70a9d01f05db07eae8d1a181ad1` |
+| `E37` | `cineei2_a6700_v1` | `c8e9bff61cea2da3d3fa0a3851a816a508a45819d802f2b68f8d3327fd12d827` |
+| `E38` | `cineei2_a6700_v1` | `bca55286359b88eec1e781d7f9cf9f1ae2f92867f46cde39c42825f65c831b13` |
+| `i36` | `ceiiso_a6700_v1` | `3a3fde68624a8e9a28960fc2871bd93390804b5db541362ae3ee0c060bcffcd1` |
+| `i37` | `ceiiso_a6700_v1` | `6b7e159a55b285fb400e40e7f8223051fcb22f59eea15edf8d86005528e74a88` |
+| `i38` | `ceiiso_a6700_v1` | `de068e561838777b179d8a4b731da11db21ce8df3ae9f096e792ab74a1eddff9` |
 | `k36` | `bkclamp3_a6700_v1` | `4c23d496d8ae0de02132565d7b3a63cb91701f2cb0833b07c202fc9fffe82c6e` |
 | `k37` | `bkclamp3_a6700_v1` | `785108df32bd5eecf955784e0181167bdf01519ad1d125b356db0e2ed3b1bf77` |
 | `k38` | `bkclamp3_a6700_v1` | `bc70235e469dc84b49787b03654552a60c1df59237e16f7f04ab497264b71688` |
@@ -52,5 +52,5 @@
 
 - `emu_ceiiso_a6700.py`: **20/20 checks passed** (ELF lifecycle, 64 single-byte guard refusals, invalid slot refusals, rollback, UNDO INCOMPLETE).
 - `emu_bkw3_a6700.py`: **22/22 checks passed** (ELF lifecycle, guard refusal, rollback, real-binary Unicorn hook tests for `BKID 0x02cf1018`, wrapper/thread callers, passthrough).
-- `emu_cineei2_a6700.py`: **50/50 checks passed** (ELF lifecycle, Log Shooting `<= 1` putback clamp, selective undo, guard/counter/flag/undo refusals, rollback, `Support()` predicates, Base ISO `2500` resolution, `step8_seq_1/2` `800/2500` ISO forcing, `bk4_clamp_1/2`).
+- `emu_cineei2_a6700.py`: **57/57 checks passed** (ELF lifecycle, Log Shooting `<= 1` putback clamp, selective undo, guard/counter/flag/undo refusals, rollback, `Support()` predicates, `[0x04f21310] == 4` -> col `3` `MenuUtility` visibility regression proof on `0x467` & `0x506`, Base ISO `2500` resolution, `step8_seq_1/2` `800/2500` ISO forcing, `bk4_clamp_1/2`).
 - `a6700_apply.py`: `cineei`, `cineei-check`, `cineei-putback`, `--cineei-only`, and `--cineei-only --putback` pass `--dry-run` and `--selftest`.

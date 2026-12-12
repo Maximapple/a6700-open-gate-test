@@ -7,8 +7,8 @@ THE PROBLEM: without this slot populated, choosing Cine EI leaves ISO on AUTO un
 THE MAP: rule object 0x045414d8 holds the pointer to class map 0x051bff38 (one 8-byte slot per body class;
 0x051bff40 (LAX, FX30 IMX671 800/2500) -> lo + 0x04585258, 0x051bff48 (ALCIN_UUD 800/12800) -> lo + 0x04589848,
 0x051bff88 (single base ISO) -> lo + 0x04587fb8).
-The A6700 body class is LS (0), whose slot 0x051bff38 is empty (0) at stock.
-THE FIX: *(0x051bff38) := *(0x051bff40) read LIVE (lo + 0x04585258). Put back: 0x051bff38 := 0.
+The A6700 product model ID (0x190af4c() when [0x04f21310] == 4) is 6, whose slot 0x051bff68 (tbl[6]) is empty (0) and relocation-free at stock (tbl[0] at 0x051bff38 is unused on A6700).
+THE FIX: *(0x051bff68) := *(0x051bff40) read LIVE (lo + 0x04585258). Put back: 0x051bff68 := 0.
 """
 import hashlib
 import json
@@ -21,7 +21,7 @@ NAME = "ceiiso_a6700_v1"
 RELRO_END = 0x04E463F0
 TABLE_VA = 0x051BFF38
 SRC_VA = 0x051BFF40   # tbl[1]: LAX (FX30 same IMX671 sensor, dual base ISO 800 / 2500)
-DST_VA = 0x051BFF38   # tbl[0]: LS  (A6700, empty at stock)
+DST_VA = 0x051BFF68   # tbl[6]: ILCE-6700 (0x190af4c() == 6, empty & reloc-free at stock)
 RULE_OBJ = 0x045414D8
 GUARD_VAS = (
     SRC_VA,      # tbl[1] LAX (0x4585258)
@@ -79,7 +79,7 @@ def main(appfw, out_dir):
     sg = [s for s in segs(z) if s[1] <= SRC_VA < s[1] + s[2]][0]
     assert sg[4] & 2, "the data segment holding the class map is not writable"
     assert TABLE_VA >= RELRO_END, "the class map lies in the RELRO range"
-    assert DST_VA - TABLE_VA == 0 and SRC_VA - TABLE_VA == 8
+    assert DST_VA - TABLE_VA == 8 * 6 and SRC_VA - TABLE_VA == 8
     guards = []
     for va in GUARD_VAS:
         v = struct.unpack_from("<Q", z, foff(z, va))[0]
@@ -120,13 +120,13 @@ def main(appfw, out_dir):
         "build": "a6700_200",
         "camera": "ILCE-6700 (A6700), firmware 2.00",
         "status": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only (zero flash/NVRAM/Backup writes).",
-        "title": "Cine EI forces Base ISO (800/2500): LS slot 0x051bff38 := LAX slot 0x051bff40 (lo + 0x04585258); putback zeroes 0x051bff38",
+        "title": "Cine EI forces Base ISO (800/2500): A6700 tbl[6] slot 0x051bff68 := LAX tbl[1] slot 0x051bff40 (lo + 0x04585258); putback zeroes 0x051bff68",
         "source": "own design ported from zve1/pr50-cineei ceiiso_zv_v1 & a7cii ceiiso_c2_v1",
         "artifact_sha256": {"appFw.so": A6700_SHA},
         "patches": [{
             "binary": "appFw.so", "kind": "D-ptr", "file_off": hex(foff(z, DST_VA)), "va": hex(DST_VA),
             "old": "0000000000000000", "new": "lo+0x%x" % gmap[SRC_VA][1], "code": False,
-            "note": "LS (0) slot in class map 0x051bff38 := LAX (1) 800/2500 rule pointer",
+            "note": "A6700 (model_id 6) slot in class map 0x051bff68 := LAX (1) 800/2500 rule pointer",
         }],
         "guards": [{"va": hex(va), "kind": k, "val": hex(v)} for va, k, v in guards],
         "not_checked": ["on physical A6700 hardware (OFFLINE-EMULATED ONLY)"],

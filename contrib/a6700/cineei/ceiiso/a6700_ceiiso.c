@@ -3,8 +3,8 @@
  * OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.
  *
  * Moves ONE 8-byte pointer in appFw.so writable .data:
- *   LS (0) slot 0x051bff38 := LAX (1, 800/2500) slot 0x051bff40 (read LIVE: lo + 0x04585258).
- *   Put back (level 38): 0x051bff38 := 0.
+ *   A6700 (model_id 6) slot 0x051bff68 := LAX (1, 800/2500) slot 0x051bff40 (read LIVE: lo + 0x04585258).
+ *   Put back (level 38): 0x051bff68 := 0.
  * Zero DT_NEEDED, all syscalls raw svc #0, exact /tmp_wbshd/readcheck_result.txt output.
  */
 typedef unsigned char u8;

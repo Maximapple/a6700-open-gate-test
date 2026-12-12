@@ -5,8 +5,8 @@ OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.
 Loads the compiled helper_a6700 shared libraries (levels 36/37/38) into Unicorn, executes
 their ELF constructors against a relocated in-memory image of A6700 2.00 appFw.so,
 and proves:
-  * level 36 opens /proc/self/mem read-only, verifies 8 guards + empty LS slot -> READY;
-  * level 37 writes 8 bytes at 0x051bff38 = live LAX pointer (base + 0x04585258), verified;
+  * level 36 opens /proc/self/mem read-only, verifies 8 guards + empty A6700 tbl[6] slot -> READY;
+  * level 37 writes 8 bytes at 0x051bff68 = live LAX pointer (base + 0x04585258), verified;
   * level 36 -> APPLIED; level 37 again -> NOTHING TO DO; level 38 -> puts back bit-for-bit;
   * level 38 at stock -> NOTHING TO DO;
   * refusals write nothing (64 single-byte guard corruptions + bad slot values + bad maps +
@@ -36,7 +36,7 @@ LIB_BASE = 0x7F90000000
 STACK_TOP = 0x7FA0000000
 STOP_LR = 0x7F9FF00000
 
-DST_VA = 0x051BFF38
+DST_VA = 0x051BFF68
 SRC_VA = 0x051BFF40
 SRC_ADD = 0x04585258
 ALT_ADD = 0x04589848
@@ -404,7 +404,7 @@ def main():
     r = run_elf_ctor(l37, p)
     want_ptr = struct.pack("<Q", BASE + SRC_ADD)
     check("DONE: every site holds the target bytes (apply)" in r["text"] and r["writes"] == [(BASE + DST_VA, 8, want_ptr)],
-          "level 37 apply writes 8 bytes at 0x051bff38 = BASE + 0x04585258 and says DONE")
+          "level 37 apply writes 8 bytes at 0x051bff68 = BASE + 0x04585258 and says DONE")
     changed = diff_snaps(start, p.snap(), proc=base)
     check(bool(changed) and changed <= set(range(BASE + DST_VA, BASE + DST_VA + 8)), "apply changes ONLY the 8 target bytes")
 
@@ -418,7 +418,7 @@ def main():
     # 4. Level 38 putback & idempotent re-putback
     r = run_elf_ctor(l38, p)
     check("DONE: every site holds the target bytes (put back)" in r["text"] and r["writes"] == [(BASE + DST_VA, 8, b"\x00" * 8)],
-          "level 38 put back zeroes 0x051bff38 and says DONE")
+          "level 38 put back zeroes 0x051bff68 and says DONE")
     check(not diff_snaps(start, p.snap(), proc=base), "after put back, process matches stock bit-for-bit")
     r = run_elf_ctor(l38, p)
     check(not r["writes"] and "NOTHING TO DO:" in r["text"], "level 38 at stock says NOTHING TO DO")

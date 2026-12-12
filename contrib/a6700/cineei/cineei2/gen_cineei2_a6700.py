@@ -13,8 +13,8 @@ What it generates (every address verified directly against A6700 2.00 appFw.so):
       - step8_seq_1 (0x03300c90): forces ISO speed rate index 0xe (800) / 0x13 (2500) when Log Shooting in {2,3}
       - step8_seq_2 (0x03304cac): forces ISO speed rate index 0xe (800) / 0x13 (2500) when Log Shooting in {2,3}
   * Support table (0x04980718 + 24*pid) already holds word0 == 0 for {0x467, 0x506..0x50a, 0x1574..0x1576} (CI_NPRED = 0, guarded).
-  * 71 menu column-9 (LS) visibility bytes in .data.rel.ro (PT_GNU_RELRO), copied from column 8 (LAX, dual base ISO 800/2500):
-      - Log Shooting Setting submenu (0x4c0bf18 + 0x4c)
+  * 59 menu column-3 (A6700, 0x022D4BEC == 3 when [0x04f21310] == 4) visibility bytes in .data.rel.ro (PT_GNU_RELRO), copied from column 8 (LAX, dual base ISO 800/2500):
+      - Log Shooting Setting submenu (0x4c0bf18 + 0x40 already 1 at stock)
       - Log Shooting (0x467), Select LUT (0x468), Embed LUT File (0x469), Base ISO 800/2500 (0x506), Switch EI (0x507), EI Auto/Low/High (0x508..0x50a).
   * Live Base ISO High (0x08d915e8, pid 0x1575) patched to 0x13 (2500) with original saved in UNDO for bit-exact putback.
   * 113 HAITA inhibit counter entries (0x08cf60c0 + 4*id) matching NAME_OK.
@@ -266,19 +266,20 @@ def main(appfw_path, out_dir):
         w0 = u32(SUPPORT + pid * 0x18)
         check(w0 == 0, f"Support pid {pid:#x} already has word0 == 0")
 
-    # 4. Menu column 9 (LS) visibility bytes copied from column 8 (LAX)
+    # 4. Menu column 3 (ILCE-6700: [0x04f21310]=4 -> 0x190af4c=6 -> 0x022D4BEC=3) visibility bytes copied from column 8 (LAX)
+    # Column 9 (+0x4C / +0x3E / +0x2E) is only the invalid-model fallback when 0x04f21310 is uninitialized (0).
     ui = []
     seen_ui = set()
 
     def add_ui(va, note):
         check(va not in seen_ui, f"unique ui byte {va:#x}")
         seen_ui.add(va)
-        c9 = z[fo(va)]
-        c8 = z[fo(va - 2)]
-        check(RELRO_LO <= va < RELRO_HI and c9 == 0 and c8 == 1, f"{note}: c9=0 c8=1 in RELRO at {va:#x}")
+        c3 = z[fo(va)]
+        c8 = z[fo(va + 10)]
+        check(RELRO_LO <= va < RELRO_HI and c3 == 0 and c8 == 1, f"{note}: c3=0 c8=1 in RELRO at {va:#x}")
         ui.append((va, 0, 1, note))
 
-    add_ui(SUBMENU_LOG_VA + 0x4C, "Log Shooting Setting submenu c9")
+    check(u16(SUBMENU_LOG_VA + 0x3A + 6) == 1, "Log Shooting Setting submenu c3 already 1")
 
     leaf_map = {}
     for i in range(1200):
@@ -292,15 +293,16 @@ def main(appfw_path, out_dir):
 
     for pid in UI_PIDS:
         _idx, lptr = leaf_map[pid]
-        add_ui(lptr + 0x3E, f"leaf {pid:#x} c9")
+        if u16(lptr + 0x2C + 0x10) == 1 and u16(lptr + 0x2C + 6) == 0:
+            add_ui(lptr + 0x2C + 6, f"leaf {pid:#x} c3")
         nrows = u32(lptr + 0x40)
         r0 = u64(lptr + 0x48)
         for r in range(nrows):
             rva = r0 + r * 0xA0
-            if u16(rva + 0x2C) == 1 and u16(rva + 0x2E) == 0:
-                add_ui(rva + 0x2E, f"row {pid:#x}[{r}] c9")
+            if u16(rva + 0x1C + 0x10) == 1 and u16(rva + 0x1C + 6) == 0:
+                add_ui(rva + 0x1C + 6, f"row {pid:#x}[{r}] c3")
 
-    check(len(ui) == 71, f"expected 71 UI bytes (col 8 LAX -> col 9 LS), got {len(ui)}")
+    check(len(ui) == 59, f"expected 59 UI bytes (col 8 LAX -> col 3 A6700), got {len(ui)}")
 
     # 5. Cell spans (CELL_TABLE 0x047eebd0 + 16*pid + 8 -> {base, cnt, ptrs...})
     spans = []

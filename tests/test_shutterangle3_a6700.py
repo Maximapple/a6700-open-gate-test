@@ -22,9 +22,9 @@ DESIGNS = REPO / "windows" / "tools" / "modding" / "designs"
 SHUTTER_DIR = REPO / "contrib" / "a6700" / "shutter3"
 
 EXPECTED_SO = {
-    "C36": ("libJit_a6700_shutterangle3_36.so", "e074eb91a8f9eeac521ff3456e075fb3216ad5b2d4ea5b17f7b355cd688c8471"),
-    "C37": ("libJit_a6700_shutterangle3_37.so", "09dcb8d932bdf6d61ab5f335c126e47b8018a89f3354134ab768dc145417cf4b"),
-    "C38": ("libJit_a6700_shutterangle3_38.so", "cbec9a868dc63f74106a1c9ebba2ff9cd1c679c2c1216c1b0d10b8a832eabae0"),
+    "C36": ("libJit_a6700_shutterangle3_36.so", "20f335c1134a62f573702784f22585e90ac712d948b16c5d4b0225d5e7cdcf06"),
+    "C37": ("libJit_a6700_shutterangle3_37.so", "a8dbc0af1ea5e1e1d3d4b413c4229f8583b02723605357f25e57c76a84eff508"),
+    "C38": ("libJit_a6700_shutterangle3_38.so", "bc0e5faf3978f41c9bf7ba140cca0ce7b8dd8567a6a83268733c6f9a6ab20816"),
 }
 
 
@@ -68,7 +68,7 @@ def test_pinned_libraries_and_artifacts():
     j_design = json.loads((DESIGNS / "shutterangle3_a6700_v1.json").read_text(encoding="utf8"))
     assert j_contrib == j_design
     assert j_design["design"] == "shutterangle3_a6700_v1"
-    assert len(j_design["patches"]) == 176
+    assert len(j_design["patches"]) == 177
     assert j_design["hooks"] == 14
 
     h_contrib = (SHUTTER_DIR / "expected_pb_shutterangle3_a6700_v1.h").read_text(encoding="utf8")
@@ -82,7 +82,7 @@ def test_pinned_libraries_and_artifacts():
 def test_disjoint_from_existing_a6700_designs():
     j_sh = json.loads((DESIGNS / "shutterangle3_a6700_v1.json").read_text(encoding="utf8"))
     sh_addrs = _extract_addrs(j_sh)
-    assert len(sh_addrs) == 176
+    assert len(sh_addrs) == 177
 
     # RX cave inside 0x01720000..0x01722000, well clear of .rela.dyn tail at 0x01764e80.
     cave_addrs = [a for a in sh_addrs if 0x01700000 <= a < 0x01780000]
