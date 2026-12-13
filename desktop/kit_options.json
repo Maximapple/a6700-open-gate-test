@@ -30,11 +30,30 @@
    ],
    "default": false,
    "text": "After an apply: one more read-only session on MOVIE (unplug, set the dial to Movie, plug in again): the sensor's window and the rear panel's type, for the report. The two diagnostics always end with it. Nothing is written in it."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup (HS37)",
+   "args": [
+    "--suppress-hs10bit"
+   ],
+   "default": false,
+   "text": "Append hs10bit_a6700_v1 (68 sites in appFw.so, 0x3e1 -> 0x42b). Takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup (NP37)",
+   "args": [
+    "--suppress-ntsc-pal"
+   ],
+   "default": false,
+   "text": "Append ntscpal_a6700_v1 (2 sites in appFw.so, 0x325/0x32d). Applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
   "--no-screen",
-  "--no-meta"
+  "--no-meta",
+  "--suppress-hs10bit",
+  "--suppress-ntsc-pal",
+  "--suppress-popups"
  ],
  "modes": [
   {
@@ -192,6 +211,55 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Check suppress popups (read-only)",
+   "args": [
+    "--suppress-popups-check"
+   ],
+   "text": "READ-ONLY check of hs10bit_a6700_v1 (68 sites, 0x3e1 -> 0x42b) and ntscpal_a6700_v1 (2 sites, 0x325/0x32d) in appFw.so. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup (HS37)",
+   "args": [
+    "--suppress-hs10bit-only"
+   ],
+   "text": "Apply hs10bit_a6700_v1 (68 sites in appFw.so, 0x3e1 -> 0x42b) in RAM only. Takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back XAVC HS 10-bit popup (HS38)",
+   "args": [
+    "--suppress-hs10bit-putback"
+   ],
+   "text": "Put back hs10bit_a6700_v1 (restore 68 sites to stock 0x3e1 / branches in appFw.so RAM)."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup (NP37)",
+   "args": [
+    "--suppress-ntsc-pal-only"
+   ],
+   "text": "Apply ntscpal_a6700_v1 (2 sites in rep_boot_controller::init, 0x325/0x32d) in RAM only. Applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back NTSC/PAL popup (NP38)",
+   "args": [
+    "--suppress-ntsc-pal-putback"
+   ],
+   "text": "Put back ntscpal_a6700_v1 (restore 2 cbz w21 branches in appFw.so RAM)."
+  },
+  {
+   "name": "Suppress both popups (HS37 + NP37)",
+   "args": [
+    "--suppress-popups-only"
+   ],
+   "text": "Apply hs10bit_a6700_v1 (immediate in RAM) and ntscpal_a6700_v1 (warm standby/resume cycles only). 100% volatile RAM-only appFw.so patches. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back both popups (NP38 + HS38)",
+   "args": [
+    "--suppress-popups-putback"
+   ],
+   "text": "Put back both ntscpal_a6700_v1 and hs10bit_a6700_v1 in appFw.so RAM without a cold boot."
   }
  ]
 }

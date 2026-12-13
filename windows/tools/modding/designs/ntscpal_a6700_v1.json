@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "design": "ntscpal_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "title": "A6700 2.00 NTSC/PAL boot caution suppression (0x325/0x32d)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "timing_note": "Applies to warm standby/resume cycles only (not cold boot). Cold boot runs rep_boot_controller::init before USB upload.",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "caution_ids": {
+  "ntsc": "0x325",
+  "pal": "0x32d",
+  "no_caution": "0x42b"
+ },
+ "artifact_sha256": {
+  "appFw.so": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3"
+ },
+ "patches": [
+  {
+   "id": "NTSCPAL-boot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x2883b48",
+   "va": "0x2883b48",
+   "old": "15070034",
+   "new": "38000014",
+   "code": true,
+   "note": "cbz w21, #0x2883c28 -> b #0x2883c28 (skip NTSC/PAL modal 1)"
+  },
+  {
+   "id": "NTSCPAL-boot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x2883fd0",
+   "va": "0x2883fd0",
+   "old": "55040034",
+   "new": "22000014",
+   "code": true,
+   "note": "cbz w21, #0x2884058 -> b #0x2884058 (skip NTSC/PAL modal 2)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2883b3c",
+   "va": "0x2883b3c",
+   "len": 12,
+   "expected": "150040b9e00313aa96ce2294",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2883b4c",
+   "va": "0x2883b4c",
+   "len": 16,
+   "expected": "f90400343f070071e0040054147c00f0",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2883fc4",
+   "va": "0x2883fc4",
+   "len": 12,
+   "expected": "150040b9e00313aa74cd2294",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2883fd4",
+   "va": "0x2883fd4",
+   "len": 16,
+   "expected": "790300343f070071a0030054147c00f0",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 post-guard"
+  }
+ ]
+}

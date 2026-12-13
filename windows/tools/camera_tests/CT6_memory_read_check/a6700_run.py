@@ -95,10 +95,36 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # Erlla Method 13 popup suppression (contrib/a6700/suppress_popups; 100% volatile RAM-only appFw.so patches; OFFLINE-EMULATED ONLY):
+    "HS36": ("libJit_a6700_HS36.so", "9a56abc71c91b72b8976097fbe8dfd759d7a412f8d51e6b1070cdb6229b43630",
+             "check (read-only) hs10bit_a6700_v1: 29 guards and 68 sites (55 seg0 + 13 .data.rel.ro, caution 0x3e1 -> 0x42b) in appFw.so"),
+    "HS37": ("libJit_a6700_HS37.so", "9bef5e63ba812064e8d45d209b045c360103d648f9a54876bb000ab7b2246378",
+             "apply hs10bit_a6700_v1 (suppress XAVC HS 4:2:2 10bit caution 0x3e1 -> 0x42b in appFw.so; immediate in RAM; OFFLINE-EMULATED ONLY)"),
+    "HS38": ("libJit_a6700_HS38.so", "f1551023cd58452f551b52f13245ef2e858582c63ca08a2fa6a487c40aa3fdb8",
+             "put back hs10bit_a6700_v1 (restore 68 sites to stock 0x3e1 / branches in appFw.so)"),
+    "NP36": ("libJit_a6700_NP36.so", "bf0732eeb86c079b7a8dbecbbec097676737e209f44f29072396ad5f9dc08afc",
+             "check (read-only) ntscpal_a6700_v1: 5 guards and 2 sites (0x2883b48, 0x2883fd0) in appFw.so"),
+    "NP37": ("libJit_a6700_NP37.so", "1df06b395a325f8c8645a09e5cb9b2ea48b09349eaf8dfeea99aea8b3be65732",
+             "apply ntscpal_a6700_v1 (skip NTSC/PAL cautions 0x325/0x32d in appFw.so; warm standby/resume cycles only; OFFLINE-EMULATED ONLY)"),
+    "NP38": ("libJit_a6700_NP38.so", "a2f7fa918610d866140a93e64e2d94fe65b54948bb5c69197bbd494bbe989d53",
+             "put back ntscpal_a6700_v1 (restore 2 cbz w21 branches in appFw.so)"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                "HS": 3600, "NP": 3700}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -125,15 +151,18 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = pick("== level 36 verdict: ")
+    verdict_val = verdict.split(": ", 1)[1].split(":", 1)[0].strip() if verdict and ": " in verdict else None
+    outcome = (verdict_val if verdict_val else
+               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "READY", "APPLIED", "PARTLY APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -416,7 +445,10 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        last = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)" if WHICH in ("HS36", "NP36")
+                else "DONE: every site holds the target bytes (canned)")
+        lvl = step_level(WHICH)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\n%s\n== done, bytes written before this line: 0\n" % (lvl, lvl, last)
         return text.encode(), "canned"
     try:
         import emu_a6700

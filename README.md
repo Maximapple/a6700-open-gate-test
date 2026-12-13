@@ -180,4 +180,15 @@ Nothing of the contributor's kit is in this repository: not its programs, not it
 
 ## Credits
 
+### Suppress Common Modal Popups (`--suppress-popups`, `--suppress-hs10bit`, `--suppress-ntsc-pal`)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+100% volatile RAM-only `appFw.so` patches implementing Erlla Method 13 (`contrib/a6700/suppress_popups`, zero flash/NAND/`Backup.bin`/`sdboot-loader` writes):
+
+- `hs10bit_a6700_v1` (68 sites: 55 `seg0` + 13 `.data.rel.ro`, `HS36`/`HS37`/`HS38`, `0x3e1` → `0x42b`): suppresses the XAVC HS 4:2:2 10bit playback environment popup across Rec Setting, File Format, 9 caution getters, 44 option-row constructors, and 13 static option rows. **`hs10bit` takes effect immediately in RAM.**
+- `ntscpal_a6700_v1` (2 sites, `NP36`/`NP37`/`NP38`, `0x325`/`0x32d` in `rep_boot_controller::init`): skips the "Running on NTSC." / "Running on PAL." boot modal checks. **`ntsc-pal` applies to warm standby/resume cycles only (not cold boot).**
+
+Launchers: `macos/suppress_popups_{check,apply,putback}.command` and `windows/suppress_popups_{check,apply,putback}.cmd` (or `--suppress-popups` / `--suppress-hs10bit` / `--suppress-ntsc-pal` with `a6700_apply.py`, and `--popup-mode {both,hs10bit,ntsc-pal}`).
+
 The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).

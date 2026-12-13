@@ -107,7 +107,38 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # Erlla Method 13 popup suppression (contrib/a6700/suppress_popups): 100% volatile RAM-only appFw.so patches (zero flash/NAND/Backup writes).
+         # OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+         "suppress-popups-check": ("HS36", "NP36"),
+         "suppress-popups": ("HS37", "NP37"),
+         "suppress-popups-putback": ("NP38", "HS38"),
+         "suppress-hs10bit-check": ("HS36",),
+         "suppress-hs10bit": ("HS37",),
+         "suppress-hs10bit-putback": ("HS38",),
+         "suppress-ntsc-pal-check": ("NP36",),
+         "suppress-ntsc-pal": ("NP37",),
+         "suppress-ntsc-pal-putback": ("NP38",)}
+POPUP_FLAG_MAP = {
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+}
+POPUP_FORMS = tuple(POPUP_FLAG_MAP.values())
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_PUTBACK_FORMS = ("suppress-popups-putback", "suppress-hs10bit-putback", "suppress-ntsc-pal-putback")
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_a6700_v1, 68 sites: 55 seg0 + 13 .data.rel.ro, 0x3e1 -> 0x42b): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_a6700_v1, 2 sites, 0x325/0x32d): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -279,9 +310,12 @@ def one_session_plan(steps, applying):
     return (("check",) if applying else ()) + tuple(steps)
 
 
+ALSO_OK = {(k, o) for k in ("HS36", "NP36") for o in ("READY", "APPLIED", "PARTLY APPLIED")}
+
+
 def kit_adapter(plan):
     import one_session as osn
-    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, check_ok=check_ready, name="a6700_one_session_%dsteps" % len(plan))
+    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, also_ok=ALSO_OK, check_ok=check_ready, name="a6700_one_session_%dsteps" % len(plan))
 
 
 def one_session_selftest(plan):
@@ -360,6 +394,13 @@ def one_session_apply(what, plan, shown, applying):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -370,10 +411,27 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
-    a = ap.parse_args()
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_a6700_v1 + ntscpal_a6700_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x3e1 -> 0x42b suppression (hs10bit_a6700_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x325/0x32d suppression (ntscpal_a6700_v1, NP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and a.popup_mode != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
+    if a.suppress_popups or a.suppress_hs10bit or a.suppress_ntsc_pal:
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        want_hs = a.suppress_hs10bit or (a.suppress_popups and a.popup_mode in ("both", "hs10bit"))
+        want_np = a.suppress_ntsc_pal or (a.suppress_popups and a.popup_mode in ("both", "ntsc-pal"))
+        pop_apply = tuple((["HS37"] if want_hs else []) + (["NP37"] if want_np else []))
+        pop_putback = tuple((["NP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        steps = (pop_putback + steps) if (a.what in PUTBACK_SETS or a.what == "screen-putback") else (steps + pop_apply)
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in ("apply", "apply32", "apply50"):
@@ -425,10 +483,15 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
                          % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    say("NOT YET RUN ON AN A6700 by this project. The kit carries a contributor's port, whose author reports that it works on an A6700 2.00;")
-    say("  every site was compared with the 2.00 update's files and each step was emulated, but these libraries have not run on a camera.")
-    say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if a.what in POPUP_CHECK_FORMS:
+        say("This only READS appFw.so in camera memory: nothing is written.")
+        for line in POPUP_NOTES:
+            say("  " + line)
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        say("NOT YET RUN ON AN A6700 by this project. The kit carries a contributor's port, whose author reports that it works on an A6700 2.00;")
+        say("  every site was compared with the 2.00 update's files and each step was emulated, but these libraries have not run on a camera.")
+        say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
@@ -451,10 +514,14 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what in POPUP_FORMS and a.what not in POPUP_CHECK_FORMS:
+        for line in POPUP_NOTES:
+            say("  " + line)
     elif not applying:
         say("It has to follow the matching apply of this kit.")
-    say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
-    say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if a.what not in POPUP_CHECK_FORMS:
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
+        say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
         say("Before you go on: the dial on %s, a charged battery," % STILL)
         say("and a camera that was cold booted and has not been on Movie or S&Q since. (If it starts on Movie: set the dial to the still position,")
@@ -464,7 +531,7 @@ def main():
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.what not in POPUP_CHECK_FORMS and input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)
