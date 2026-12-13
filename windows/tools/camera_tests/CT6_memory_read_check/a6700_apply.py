@@ -107,8 +107,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # volatile Movie-only HsTypeToIndex and drop-in volatile 5.76K (zero BKID 0x00030072 NVRAM writes)
+         "vol-hstype": ("VH41",), "vol-hstype-putback": ("VH42",),
+         "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14"),
          "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
-APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
+APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57", "apply57-vol"), ("putback", "putback32", "putbackfull", "putback50", "putback57", "putback57-vol")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -256,8 +259,10 @@ def stop_hints(k, f):
         say("Q5 / Q6 are for a PAL camera: on NTSC the 50p drive mode's stored record is not the one the step knows, and nothing is written.")
     if k in ("L5", "T5") and "nothing is written" in text:
         say("L5 (the contributed window) and T5 (the exact 3:2 test window) change the same places: put the other one back first, or cold boot.")
-    if k in ("K16", "K19", "L16", "L19", "N19", "M19") and "nothing is written" in text:
-        say("The states of apply, apply50 and apply57 cannot be mixed: put the other one back first, or cold boot.")
+    if k in ("K16", "KV43", "K19", "L16", "L19", "N19", "M19") and "nothing is written" in text:
+        say("The states of apply, apply50, apply57 and apply57-vol cannot be mixed: put the other one back first, or cold boot.")
+    if k in ("VH41", "KV43") and "NVRAM untouched" in text:
+        say("BKID 0x00030072 CamShadow word 0x0199eeb0 is non-zero (leftover from legacy K16); reset BKID 0x00030072 to stock first.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -385,7 +390,7 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "vol-hstype") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -445,10 +450,14 @@ def main():
         say("  It cannot follow apply: put that back first, or cold boot. On a PAL camera 50p needs apply50 instead (its sensor step Q5).")
     elif a.what == "si":
         say("The S-I step follows apply (the 4K open-gate state): XAVC S-I 4K at 24p, or 25p on PAL. Put it back (si-putback) before putback.")
-    elif a.what == "apply57":
-        say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL). It cannot follow apply: put that back first, or cold boot.")
+    elif a.what in ("apply57", "apply57-vol"):
+        say("%s is the 5.76K state (5760x3840 files at 24p, or 25p on PAL). It cannot follow apply: put that back first, or cold boot." % a.what)
+        if a.what == "apply57-vol":
+            say("  OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Uses volatile Movie-only HsTypeToIndex (zero BKID 0x00030072 NVRAM writes).")
         say("  5.76K clips do not play in the camera: do NOT open playback while it is applied (the contributor reports a freeze that needs the battery out).")
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
+    elif a.what == "vol-hstype":
+        say("vol-hstype applies the standalone volatile Movie-only HsTypeToIndex patch (OFFLINE-EMULATED ONLY — not yet tested on physical hardware; zero BKID 0x00030072 NVRAM writes).")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
     elif not applying:
@@ -496,7 +505,7 @@ def main():
             say("The files' MP4 headers (tkhd, stsd, Sony's PROF) now say 3840x2560: editors should open them at 3:2 without a remux.")
         say("In-camera playback of these clips needs the playback steps (playback_fix_apply). Without them: if a clip says 'Unable to display',")
         say("  do NOT try again (on an FX3 a retry froze the camera); check the clips on a computer.")
-    if a.what == "apply57":
+    if a.what in ("apply57", "apply57-vol"):
         say("The files are 5760x3840. They do not play in the camera: check them on a computer. Do not open playback while this is applied.")
     if a.what == "playback":
         say("Playback: open one 3840x2560 clip in the camera. If it says 'Unable to display', do NOT try again; run dump_info and send camera_private.")
@@ -520,7 +529,8 @@ def main():
         say({"applyfull": "Use only the 4K formats (XAVC HS, S or S-I) at 24p (25p on PAL) while it is applied: other frame rates are not set up and fail. "
                           "On PAL do NOT record 50p: without the 50p sensor step its picture is a 16:9 read-out stretched to 3:2.",
              "apply50": "Use only the 4K formats (XAVC HS, S or S-I) at 25p or 50p while it is applied: other frame rates are not set up and fail.",
-             "apply57": "Use only the 4K formats at 24p (25p on PAL) while it is applied (XAVC S-I 4K recommended): other frame rates are not set up and fail."}
+             "apply57": "Use only the 4K formats at 24p (25p on PAL) while it is applied (XAVC S-I 4K recommended): other frame rates are not set up and fail.",
+             "apply57-vol": "Use only the 4K formats at 24p (25p on PAL) while it is applied (XAVC S-I 4K recommended): other frame rates are not set up and fail."}
             .get(a.what, "Use only XAVC HS 4K or XAVC S 4K at 24p (25p on PAL) while it is applied (XAVC S-I 4K after the S-I step): other formats and frame rates are not set up and fail."))
         say("If the camera stops or restarts: do NOT pull the battery yet. Set the dial to the still position, replug USB and run dump_info, then send camera_private.")
         say("To return to stock: battery out for 10 seconds.")

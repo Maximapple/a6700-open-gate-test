@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "design": "og57cp_volatile_a6700_v1",
+  "replaces": "og57cp_a6700_v1",
+  "build": "a6700_200",
+  "camera": "ILCE-6700 (A6700), firmware 2.00",
+  "title": "Drop-in volatile replacement for og57cp_a6700_v1 (K16): 5760x3840 output + id 0x43f + Movie-only HsTypeToIndex .text patch (ZERO writes to 0x0199eeb0 / BKID 0x00030072)",
+  "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+  "kind": "volatile_text_and_ram_words",
+  "target_binary": "cpapp-b.bin",
+  "persistent_writes": false,
+  "artifact_sha256": {
+    "cpapp-b.bin": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559"
+  },
+  "omitted_nvram_site": {
+    "ram_address": "0x0199eeb0",
+    "bkid": "0x00030072",
+    "reason": "Legacy og57cp_a6700_v1 (K16) wrote 0x03000000 to CamShadow NVRAM 0x0199eeb0, persisting across battery pulls and breaking Still + S&Q HD 240 fps (0x004b5198 FATAL! Mode/GetInfo.cpp:0x4a0). Replaced by volatile HsTypeToIndex .text sites H1..H4."
+  },
+  "summary": {
+    "text_sites": 4,
+    "ram_table_sites": 4,
+    "total_sites": 8,
+    "bytes": 32,
+    "output_size": [5760, 3840],
+    "picture_bytes_at_format_code_2": 27648000,
+    "output_unit_bytes": 30824400,
+    "output_units_in_the_allocator": 6,
+    "memory_id": "0x43f (row 241 remapped from id 0x446 to id 0x43f, key list of id 0x498 key 0x5f2)",
+    "scaler_units_movie_4k": 4,
+    "scaler_units_still_and_sq240": "100% stock"
+  },
+  "sites": [
+    {
+      "id": "H1",
+      "kind": "text",
+      "file_off": "0x3ad15c",
+      "ram_address": "0x004b515c",
+      "page": "0x004b5000",
+      "old": "4ef6a062",
+      "new": "01280ad1",
+      "note": "HsTypeToIndex: cmp r0, #1; bne #0x4b5176 (skip override for Still & S&Q 240fps)"
+    },
+    {
+      "id": "H2",
+      "kind": "text",
+      "file_off": "0x3ad160",
+      "ram_address": "0x004b5160",
+      "page": "0x004b5000",
+      "old": "c0f29912",
+      "new": "b21e012a",
+      "note": "HsTypeToIndex: subs r2, r6, #2; cmp r2, #1 (r6 in {2,3} Movie 4K)"
+    },
+    {
+      "id": "H3",
+      "kind": "text",
+      "file_off": "0x3ad164",
+      "ram_address": "0x004b5164",
+      "page": "0x004b5000",
+      "old": "127c013a",
+      "new": "98bf0421",
+      "note": "HsTypeToIndex: it ls; movls r1, #4 (4 scaler units for Movie 4K)"
+    },
+    {
+      "id": "H4",
+      "kind": "text",
+      "file_off": "0x3ad168",
+      "ram_address": "0x004b5168",
+      "page": "0x004b5000",
+      "old": "d3b2022b",
+      "new": "00f005b8",
+      "note": "HsTypeToIndex: b.w #0x4b5176"
+    },
+    {
+      "id": "R1",
+      "kind": "ram_table",
+      "ram_address": "0x025b71dc",
+      "page": "0x025b7000",
+      "old": "d8915b02",
+      "new": "b0925b02",
+      "note": "id table row 241 (id 0x446): key-list pointer to list of id 0x498 (key 0x5f2, 30,824,400-byte units)"
+    },
+    {
+      "id": "R2",
+      "kind": "ram_table",
+      "ram_address": "0x025b71d8",
+      "page": "0x025b7000",
+      "old": "46040000",
+      "new": "3f040000",
+      "note": "id table row 241: id 0x446 -> 0x43f"
+    },
+    {
+      "id": "R3",
+      "kind": "ram_table",
+      "ram_address": "0x0199ecc8",
+      "page": "0x0199e000",
+      "old": "d9020000",
+      "new": "3f040000",
+      "note": "movie size class 3, second entry: output buffer memory id 0x2d9 -> 0x43f"
+    },
+    {
+      "id": "R4",
+      "kind": "ram_table",
+      "ram_address": "0x0199ecc4",
+      "page": "0x0199e000",
+      "old": "000f7008",
+      "new": "8016000f",
+      "note": "movie size class 3, second entry: output width x height 3840x2160 -> 5760x3840"
+    }
+  ],
+  "guards": [
+    {
+      "id": "G1",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad104",
+      "ram_address": "0x004b5104",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "f0b503af4df804bd0e46b9681c461546",
+      "note": "HsTypeToIndex prologue (0x004b5104..0x004b5114)"
+    },
+    {
+      "id": "G2",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad14c",
+      "ram_address": "0x004b514c",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "06e00221002818bf0421032c18bf0221",
+      "note": "HsTypeToIndex 16B anchor immediately before H1 (0x004b514c..0x004b515c)"
+    },
+    {
+      "id": "G3",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad16c",
+      "ram_address": "0x004b516c",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "03d851b215a252f82110012804d1481e",
+      "note": "HsTypeToIndex 16B anchor immediately after H4 (0x004b516c..0x004b517c)"
+    },
+    {
+      "id": "G4",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad17e",
+      "ram_address": "0x004b517e",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "07d203201de001291ad0022905d10120",
+      "note": "HsTypeToIndex 16B return dispatch anchor (0x004b517e..0x004b518e)"
+    },
+    {
+      "id": "NG1",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eea8",
+      "page": "0x0199e000",
+      "length": 8,
+      "bytes": "0000000000000000",
+      "note": "CamShadow 0x0199eea0+0x08 neighbor zeros"
+    },
+    {
+      "id": "NG2",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eeb0",
+      "page": "0x0199e000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "Confirms BKID 0x00030072 CamShadow word at 0x0199eeb0 == 0x00000000 is untouched stock"
+    },
+    {
+      "id": "NG3",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eeb4",
+      "page": "0x0199e000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "CamShadow 0x0199eea0+0x14 neighbor zeros"
+    },
+    {
+      "id": "RG1",
+      "kind": "ram_guard",
+      "ram_address": "0x025b71d0",
+      "page": "0x025b7000",
+      "length": 8,
+      "bytes": "45040000d0915b02",
+      "note": "id row 240: id 0x445 and its key list"
+    },
+    {
+      "id": "RG2",
+      "kind": "ram_guard",
+      "ram_address": "0x025b72b0",
+      "page": "0x025b7000",
+      "length": 8,
+      "bytes": "98040000b0925b02",
+      "note": "id row of 0x498 and its key list"
+    },
+    {
+      "id": "RG3",
+      "kind": "ram_guard",
+      "ram_address": "0x025b92b0",
+      "page": "0x025b9000",
+      "length": 8,
+      "bytes": "f2050000ffffffff",
+      "note": "key list of id 0x498: key 0x5f2, end"
+    },
+    {
+      "id": "RG4",
+      "kind": "ram_guard",
+      "ram_address": "0x0199ecbc",
+      "page": "0x0199e000",
+      "length": 8,
+      "bytes": "000f70083e040000",
+      "note": "size table entry before: 3840x2160, memory id 0x43e"
+    }
+  ]
+}

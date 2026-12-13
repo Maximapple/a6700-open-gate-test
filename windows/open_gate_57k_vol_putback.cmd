@@ -1,0 +1,12 @@
+@echo off
+rem A6700 (firmware 2.00): put back the volatile 5.76K state (S17 + K20 + KV44 + L6 + L14). OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; the power switch alone does not (seen on an A6700 2.00, see README).
+cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+  echo Python environment missing: run setup.cmd first.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" -I -B "tools\camera_tests\CT6_memory_read_check\a6700_apply.py" putback57-vol %*
+echo.
+pause

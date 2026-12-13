@@ -95,10 +95,19 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # Volatile Movie-only HsTypeToIndex (0x004b515c..0x004b516c) and drop-in volatile 5.76K og57cp (ZERO writes to 0x0199eeb0 / BKID 0x00030072).
+    "VH41": ("libJit_a6700_vol_hstype_apply.so", "756027c5988550e72d0bc8de8508d7b1a3e72e9d591e4e059ab91af41d955d29", "apply volatile Movie-only HsTypeToIndex volatile_hstype_a6700_200 (zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY)"),
+    "VH42": ("libJit_a6700_vol_hstype_putback.so", "0e0bd547fcce6b14a87435c235503da041ecf0eec08f0bf5b33f53436d1f5dfe", "put back volatile Movie-only HsTypeToIndex volatile_hstype_a6700_200"),
+    "KV43": ("libJit_a6700_og57cp_vol_apply.so", "3e6fc44f2c90d84bc98e800d8db0f0764032be46e29e15361247c2bed74512f0", "apply drop-in volatile 5.76K og57cp_volatile_a6700_v1 (4 .text + 4 RAM words; zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY)"),
+    "KV44": ("libJit_a6700_og57cp_vol_putback.so", "26a548a3c75de1c477e4b3bd6ad7e7e13ab58ebc7244a9d2ea741ca6b102a246", "put back drop-in volatile 5.76K og57cp_volatile_a6700_v1"),
 }
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+               "VH": 6000, "KV": 6100}
+def _step_parts(k):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", k)
+    return (m.group(1), m.group(2)) if m else (k, "0")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -129,7 +138,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -416,7 +425,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700

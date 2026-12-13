@@ -180,6 +180,34 @@
    "text": "put back the 5.76K state."
   },
   {
+   "name": "Open gate 57k volatile apply",
+   "args": [
+    "apply57-vol"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: volatile 5.76K state using Movie-only HsTypeToIndex (KV43, zero BKID 0x00030072 NVRAM writes; Still and S&Q 240p remain stock). 5.76K clips do not play in the camera."
+  },
+  {
+   "name": "Open gate 57k volatile putback",
+   "args": [
+    "putback57-vol"
+   ],
+   "text": "put back the volatile 5.76K state."
+  },
+  {
+   "name": "Volatile HsTypeToIndex apply",
+   "args": [
+    "vol-hstype"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: standalone volatile Movie-only HsTypeToIndex .text patch (VH41, zero BKID 0x00030072 NVRAM writes)."
+  },
+  {
+   "name": "Volatile HsTypeToIndex putback",
+   "args": [
+    "vol-hstype-putback"
+   ],
+   "text": "put back the standalone volatile Movie-only HsTypeToIndex patch."
+  },
+  {
    "name": "Playback fix apply",
    "args": [
     "playback"

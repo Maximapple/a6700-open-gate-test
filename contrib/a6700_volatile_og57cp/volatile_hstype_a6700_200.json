@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "design": "volatile_hstype_a6700_200",
+  "build": "a6700_200",
+  "camera": "ILCE-6700 (A6700)",
+  "firmware": "2.00",
+  "title": "Volatile Movie-only HsTypeToIndex patch (idx=4 / 4 scaler units for Movie 4K r0==1, r6 in {2,3}; stock Still and S&Q HD 240 fps; zero BKID 0x00030072 NVRAM writes)",
+  "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (Capstone + Unicorn ARM32/AArch64; zero camera/USB contact)",
+  "target_binary": "cpapp-b.bin",
+  "mechanism": "volatile coprocessor .text RAM patch via libJit/CT6 (ram_address = 0x108000 + file_off); cold boot or battery pull restores stock",
+  "persistent_writes": false,
+  "nvram_bkid_untouched": {
+    "bkid": "0x00030072",
+    "camshadow_block": "0x0199eea0",
+    "word_address": "0x0199eeb0",
+    "reason": "0x0199eeb0 is non-volatile CamShadow backup data (BKID 0x00030072); setting it to 3 breaks Still AND S&Q HD 240 fps (0x004b5198 FATAL! Mode/GetInfo.cpp:0x4a0) and persists across battery pulls"
+  },
+  "artifact_sha256": {
+    "cpapp-b.bin": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559"
+  },
+  "cpapp_bounds": {
+    "load_base": "0x108000",
+    "file_size": "0x11102b8",
+    "ram_end": "0x12182b8",
+    "all_patches_in_cpapp": true
+  },
+  "patches": [
+    {
+      "id": "H1",
+      "binary": "cpapp-b.bin",
+      "function": "HsTypeToIndex (0x004b5104..0x004b51c6)",
+      "file_off": "0x3ad15c",
+      "ram_address": "0x004b515c",
+      "page": "0x004b5000",
+      "length": 4,
+      "old": "4ef6a062",
+      "new": "01280ad1",
+      "code": true,
+      "old_asm": "movw r2, #0xeea0",
+      "new_asm": "cmp r0, #1; bne #0x4b5176",
+      "note": "Bypass 0x0199eeb0 CamShadow read; if r0 != 1 (Still or S&Q HD 240 fps), branch directly to 0x004b5176 leaving stock r1 untouched"
+    },
+    {
+      "id": "H2",
+      "binary": "cpapp-b.bin",
+      "function": "HsTypeToIndex (0x004b5104..0x004b51c6)",
+      "file_off": "0x3ad160",
+      "ram_address": "0x004b5160",
+      "page": "0x004b5000",
+      "length": 4,
+      "old": "c0f29912",
+      "new": "b21e012a",
+      "code": true,
+      "old_asm": "movt r2, #0x199",
+      "new_asm": "subs r2, r6, #2; cmp r2, #1",
+      "note": "For r0 == 1 (Movie), check unsigned (r6 - 2) <= 1, i.e. r6 in {2, 3} (4K)"
+    },
+    {
+      "id": "H3",
+      "binary": "cpapp-b.bin",
+      "function": "HsTypeToIndex (0x004b5104..0x004b51c6)",
+      "file_off": "0x3ad164",
+      "ram_address": "0x004b5164",
+      "page": "0x004b5000",
+      "length": 4,
+      "old": "127c013a",
+      "new": "98bf0421",
+      "code": true,
+      "old_asm": "ldrb r2, [r2, #0x10]; subs r2, #1",
+      "new_asm": "it ls; movls r1, #4",
+      "note": "If r6 in {2, 3} (Movie 4K), set r1 = 4 (4 scaler units -> idx = 4); Movie HD keeps stock r1"
+    },
+    {
+      "id": "H4",
+      "binary": "cpapp-b.bin",
+      "function": "HsTypeToIndex (0x004b5104..0x004b51c6)",
+      "file_off": "0x3ad168",
+      "ram_address": "0x004b5168",
+      "page": "0x004b5000",
+      "length": 4,
+      "old": "d3b2022b",
+      "new": "00f005b8",
+      "code": true,
+      "old_asm": "uxtb r3, r2; cmp r3, #2",
+      "new_asm": "b.w #0x4b5176",
+      "note": "Jump over dead CamShadow table lookup straight to 0x004b5176 return dispatch"
+    }
+  ],
+  "guards": [
+    {
+      "id": "G1",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad104",
+      "ram_address": "0x004b5104",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "f0b503af4df804bd0e46b9681c461546",
+      "note": "HsTypeToIndex prologue (0x004b5104..0x004b5114)"
+    },
+    {
+      "id": "G2",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad14c",
+      "ram_address": "0x004b514c",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "06e00221002818bf0421032c18bf0221",
+      "note": "HsTypeToIndex 16B anchor immediately before H1 (0x004b514c..0x004b515c)"
+    },
+    {
+      "id": "G3",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad16c",
+      "ram_address": "0x004b516c",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "03d851b215a252f82110012804d1481e",
+      "note": "HsTypeToIndex 16B anchor immediately after H4 (0x004b516c..0x004b517c)"
+    },
+    {
+      "id": "G4",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x3ad17e",
+      "ram_address": "0x004b517e",
+      "page": "0x004b5000",
+      "length": 16,
+      "bytes": "07d203201de001291ad0022905d10120",
+      "note": "HsTypeToIndex 16B return dispatch anchor (0x004b517e..0x004b518e)"
+    },
+    {
+      "id": "NG1",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eea8",
+      "page": "0x0199e000",
+      "length": 8,
+      "bytes": "0000000000000000",
+      "note": "CamShadow 0x0199eea0+0x08 neighbor zeros"
+    },
+    {
+      "id": "NG2",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eeb0",
+      "page": "0x0199e000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "Confirms BKID 0x00030072 CamShadow word at 0x0199eeb0 == 0x00000000 is untouched stock"
+    },
+    {
+      "id": "NG3",
+      "kind": "nvram_guard",
+      "ram_address": "0x0199eeb4",
+      "page": "0x0199e000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "CamShadow 0x0199eea0+0x14 neighbor zeros"
+    }
+  ]
+}
