@@ -22,6 +22,8 @@ and an FX2).
                  check_readonly must say READY first)
   --movie-check  after an apply, screen or a test: the closing read-only dump on MOVIE (a second connection; see below). Off by default;
                  the test launchers pass it (the dump is what the diagnostics are for).
+  --firmware VERSION  the firmware version the camera shows (Menu > Setup > Version), so the script does not ask
+  -y, --yes           confirmed already: do not ask to type YES before sending (every other check still runs)
   --dry-run / --selftest also run the whole plan as ONE simulated session (not with --replug).
 
 The A6700 kit is a CONTRIBUTED PORT, conformed to the shape of the other kits (fx30_apply.py, fx2_apply.py). The contributor's kit
@@ -359,6 +361,27 @@ def one_session_apply(what, plan, shown, applying):
     raise SystemExit(1)
 
 
+def confirmed(yes):
+    """YES before anything is sent: typed, or -y / --yes on the command line. Every other check still runs."""
+    if yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+        return True
+    return input("Type YES to write to the camera's memory: ").strip() == "YES"
+
+
+def firmware_shown(given):
+    """The firmware version the camera shows: from --firmware VERSION if given, else asked. Must be FIRMWARE."""
+    if given is None:
+        shown = input("Firmware version in the camera's menu: ")
+    else:
+        say("Firmware version in the camera's menu (--firmware): %s" % given.strip())
+        shown = given
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    return shown
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
@@ -369,6 +392,8 @@ def main():
                                                           "(and the newest saved check_readonly must say READY first)")
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
@@ -462,9 +487,8 @@ def main():
         say("(If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
     else:
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    firmware_shown(a.firmware)
+    if not confirmed(a.yes):
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)

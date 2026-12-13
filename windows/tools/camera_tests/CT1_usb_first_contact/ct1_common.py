@@ -12,6 +12,7 @@ Run every CT1 script with the camera environment, isolated:
 import hashlib
 import json
 import plistlib
+import shlex
 import struct
 import subprocess
 import sys
@@ -245,10 +246,63 @@ def _walk(node):
         yield from _walk(child)
 
 
+def _disk_mount_points(disk):
+    """Mounted volume paths belonging strictly to BSD disk `disk` (e.g. 'disk4'), via diskutil plist output."""
+    try:
+        r = subprocess.run(["diskutil", "list", "-plist", "/dev/" + disk], capture_output=True, timeout=30)
+        raw = r.stdout.encode("utf8") if isinstance(r.stdout, str) else r.stdout
+        if r.returncode != 0 or not raw or not raw.strip():
+            return []
+        plist = plistlib.loads(raw)
+    except Exception:
+        return []
+    mounts = []
+    seen = set()
+    idents = []
+    for item in plist.get("AllDisksAndPartitions", ()):
+        if item.get("DeviceIdentifier"):
+            idents.append(item["DeviceIdentifier"])
+        mp = item.get("MountPoint")
+        if mp and mp not in seen:
+            seen.add(mp)
+            mounts.append(mp)
+        for key in ("Partitions", "APFSVolumes"):
+            for part in item.get(key, ()):
+                if part.get("DeviceIdentifier"):
+                    idents.append(part["DeviceIdentifier"])
+                pmp = part.get("MountPoint")
+                if pmp and pmp not in seen:
+                    seen.add(pmp)
+                    mounts.append(pmp)
+    if mounts:
+        return mounts
+    candidates = list(dict.fromkeys(list(plist.get("AllDisks", ())) + idents)) or [disk]
+    for ident in candidates:
+        try:
+            ir = subprocess.run(["diskutil", "info", "-plist", "/dev/" + ident], capture_output=True, timeout=30)
+            iraw = ir.stdout.encode("utf8") if isinstance(ir.stdout, str) else ir.stdout
+            if ir.returncode != 0 or not iraw or not iraw.strip():
+                continue
+            info = plistlib.loads(iraw)
+        except Exception:
+            continue
+        parent = info.get("ParentWholeDisk")
+        dev_id = info.get("DeviceIdentifier")
+        if parent and parent != disk and dev_id != disk:
+            continue
+        mp = info.get("MountPoint")
+        if mp and mp not in seen:
+            seen.add(mp)
+            mounts.append(mp)
+    return mounts
+
+
 def unmount_sony_disks(session):
     """macOS: unmount the camera's memory card before its mass-storage driver is taken away, so nothing the Mac was
-    writing to the card is cut off. Unmount only: the card is not ejected and nothing is written to it. Stops when
-    the camera can't be found in the I/O Registry: its card might still be mounted."""
+    writing to the card is cut off. Normally unmount only (nothing is written to the card). If Spotlight holds a
+    volume and `diskutil unmountDisk` fails, disables Spotlight indexing (`mdutil -i off`) on that disk's mount
+    points only — which writes `.Spotlight-V100` to that camera card (re-enable with `sudo mdutil -i on <mountpoint>`)
+    — and retries once. Stops when the camera can't be found in the I/O Registry: its card might still be mounted."""
     rows = ioreg_sony_devices()
     session.log("pnp", label="before the unmount", devices=mask_device_rows(rows))
     if not rows or any("error" in r for r in rows):
@@ -257,6 +311,19 @@ def unmount_sony_disks(session):
     for row in rows:
         for disk in row["disks"]:
             r = subprocess.run(["diskutil", "unmountDisk", "/dev/" + disk], capture_output=True, text=True, timeout=60)
+            if r.returncode != 0:
+                # Spotlight indexing the card can hold it (issue 7): disable indexing only on this disk's mount
+                # points (writes .Spotlight-V100 to the card; undo with `sudo mdutil -i on <mountpoint>`) and retry once.
+                mount_points = _disk_mount_points(disk)
+                undo_cmds = ["sudo mdutil -i on %s" % shlex.quote(mp) for mp in mount_points]
+                session.log("unmount", disk=disk, code=r.returncode, out=(r.stdout + r.stderr).strip(),
+                            retry="mdutil -i off", mount_points=mount_points, undo=undo_cmds)
+                for mp, undo_cmd in zip(mount_points, undo_cmds):
+                    subprocess.run(["mdutil", "-i", "off", mp], capture_output=True, timeout=30)
+                    session.say("Spotlight indexing was disabled on %s (writes .Spotlight-V100 to the card); "
+                                "re-enable later with: %s" % (mp, undo_cmd))
+                time.sleep(2)
+                r = subprocess.run(["diskutil", "unmountDisk", "/dev/" + disk], capture_output=True, text=True, timeout=60)
             text = (r.stdout + r.stderr).strip()
             session.log("unmount", disk=disk, code=r.returncode, out=text)
             if r.returncode != 0:
