@@ -107,7 +107,18 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # Aspect Markers unlock (contrib/a6700/aspect_markers): 100% volatile RAM-only appFw.so (zero flash/NAND/Backup writes); OFFLINE-EMULATED ONLY
+         "aspect-markers-check": ("AB36", "AS36"),
+         "aspect-markers": ("AB36", "AB37", "AS36", "AS37"),
+         "aspect-markers-putback": ("AS38", "AB38")}
+ASPECT_FLAG_MAP = {
+    "--aspect-markers-check": "aspect-markers-check",
+    "--aspect-markers-only": "aspect-markers",
+    "--aspect-markers-putback": "aspect-markers-putback",
+}
+ASPECT_FORMS = tuple(ASPECT_FLAG_MAP.values())
+ASPECT_CHECK_FORMS = ("aspect-markers-check",)
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -276,12 +287,15 @@ def check_ready(facts):
 
 def one_session_plan(steps, applying):
     """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
-    return (("check",) if applying else ()) + tuple(steps)
+    return (("check",) if applying and "AB36" not in steps else ()) + tuple(steps)
+
+
+ALSO_OK = {(k, o) for k in ("AB36", "AS36") for o in ("READY", "APPLIED", "PARTLY APPLIED")}
 
 
 def kit_adapter(plan):
     import one_session as osn
-    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, check_ok=check_ready, name="a6700_one_session_%dsteps" % len(plan))
+    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, also_ok=ALSO_OK, check_ok=check_ready, name="a6700_one_session_%dsteps" % len(plan))
 
 
 def one_session_selftest(plan):
@@ -360,6 +374,13 @@ def one_session_apply(what, plan, shown, applying):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_asp = [f for f in ASPECT_FLAG_MAP if f in raw_argv]
+    if len(found_asp) > 1:
+        raise SystemExit("Choose only one --aspect-markers-check / -only / -putback flag. Nothing was sent.")
+    if found_asp:
+        f = found_asp[0]
+        raw_argv = [ASPECT_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -370,10 +391,13 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
-    a = ap.parse_args()
+    ap.add_argument("--aspect-markers", action="store_true", help="append Aspect Markers 14-ratio unlock (AB37 clamp + AS37; Variable Shutter already stock; OFFLINE-EMULATED ONLY)")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = STEPS[a.what]
+    if a.aspect_markers and a.what in ASPECT_CHECK_FORMS:
+        raise SystemExit("%s is read-only; --aspect-markers applies to write forms only. Nothing was sent." % a.what)
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in ("apply", "apply32", "apply50"):
@@ -385,7 +409,9 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "aspect-markers") + TESTS
+    if a.aspect_markers and a.what not in ASPECT_FORMS:
+        steps = steps + ("AB37", "AS37") if applying else ("AS38", "AB38") + steps
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -451,10 +477,13 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what in ASPECT_FORMS or a.aspect_markers:
+        say("Aspect Markers 14-ratio unlock (aspect_bkclamp_a6700_v1 + aspect15_a6700_v1, 100%% volatile RAM; Variable Shutter already stock; OFFLINE-EMULATED ONLY).")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
-    say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
-    say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if a.what not in ASPECT_CHECK_FORMS:
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
+        say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
         say("Before you go on: the dial on %s, a charged battery," % STILL)
         say("and a camera that was cold booted and has not been on Movie or S&Q since. (If it starts on Movie: set the dial to the still position,")
@@ -464,7 +493,7 @@ def main():
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.what not in ASPECT_CHECK_FORMS and input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)

@@ -175,6 +175,7 @@ Battery out for 10 seconds. Or run the matching put-back launcher.
 - `windows/tools/modding/designs/`: the 16 designs, one per step, each with the stock and new bytes of every place it changes. `windows/tools/modding/a6700/`: the builders and the checks against the contributed kit.
 - `android/A6700-OpenGate.apk`.
 - `PORT_NOTES.md`: the address map, what was checked and how, what is not known.
+- `contrib/a6700/aspect_markers/`: 100% volatile RAM-only Movie Aspect Markers 14-ratio unlock (`aspect_bkclamp_a6700_v1` `AB36/AB37/AB38` + `aspect15_a6700_v1` `AS36/AS37/AS38`; 16:9 val=15 is absent from A6700 2.00 firmware; Variable Shutter `HIGH_RES_SS` is already stock). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
 Nothing of the contributor's kit is in this repository: not its programs, not its runner, not its app. `helper_a6700/contrib_libs.json` holds only the hashes of its 17 programs.
 

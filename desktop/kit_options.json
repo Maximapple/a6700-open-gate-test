@@ -192,6 +192,27 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Check Aspect Markers (read-only)",
+   "args": [
+    "--aspect-markers-check"
+   ],
+   "text": "Read-only check of Backup_write@PLT+8 clamp (AB36) and 14-ratio Aspect Marker unlock (AS36) in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Apply Aspect Markers (14 ratios)",
+   "args": [
+    "--aspect-markers-only"
+   ],
+   "text": "Unlock 7 stock-gated Aspect Marker ratios (14/14 ratios, 15 options total; 16:9 absent in firmware; Variable Shutter already stock). AB37 clamp + AS37 in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Aspect Markers",
+   "args": [
+    "--aspect-markers-putback"
+   ],
+   "text": "Put Aspect Markers and Backup_write clamp back to stock (AS38 + AB38) in appFw.so RAM."
   }
  ]
 }

@@ -95,10 +95,40 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # Aspect Markers unlock (14 ratios present in firmware) + Backup_write safety clamp (contrib/a6700/aspect_markers; 100% volatile RAM-only appFw.so; OFFLINE-EMULATED ONLY):
+    "AB36": ("libJit_a6700_AB36.so", "ce1875474533d50e623bc1bf6daaf92306778f4caf7e091a02c2083f5e511af5",
+             "check (read-only) aspect_bkclamp_a6700_v1: Backup_write@PLT+8 guard/cave/hook (0x02CF0323/0x02CF0324)"),
+    "AB37": ("libJit_a6700_AB37.so", "a78a3843c35a72c9aeac7807231724d4e2405e4a43bd553cba1f8c7b98728f48",
+             "apply aspect_bkclamp_a6700_v1 (Backup_write@PLT+8 clamp for Aspect Markers in appFw.so RAM; OFFLINE-EMULATED ONLY)"),
+    "AB38": ("libJit_a6700_AB38.so", "4b2b4fd95b8e038de3102725558d83df6d14ed52c29e9c74993d10baa1da821e",
+             "put back aspect_bkclamp_a6700_v1 (restore Backup_write@PLT+8 and cave in appFw.so RAM)"),
+    "AS36": ("libJit_a6700_AS36.so", "40a1a587c1eb9331e12d93fa440b01e9efbb4eef7077a1a5bfe91482bce64134",
+             "check (read-only) aspect15_a6700_v1: 29 guards and 14 sites (7 c13 + 7 inh callbacks, 14/14 ratios) in appFw.so"),
+    "AS37": ("libJit_a6700_AS37.so", "c3230047c333274a1e5dc27363a5e961edc7b5ee8a3442b80a88e1432b87c33d",
+             "apply aspect15_a6700_v1 (unlock 7 gated Aspect Marker ratios in appFw.so RAM; Variable Shutter already stock; OFFLINE-EMULATED ONLY)"),
+    "AS38": ("libJit_a6700_AS38.so", "d583acf4a1208b499440813d3c9c52f4d99762404b3793fd9309b45eba07afe7",
+             "put back aspect15_a6700_v1 (restore 14 Aspect Marker sites in appFw.so RAM)"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                "AB": 3800, "AS": 3900}
+DESIGN_BUILD = {
+    "AB36": "5ed25517178b72a40626af97c8fabe5e", "AB37": "5ed25517178b72a40626af97c8fabe5e", "AB38": "5ed25517178b72a40626af97c8fabe5e",
+    "AS36": "95abfcbe9f0f7d8e30c8eeaf3de394db", "AS37": "95abfcbe9f0f7d8e30c8eeaf3de394db", "AS38": "95abfcbe9f0f7d8e30c8eeaf3de394db",
+}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -125,15 +155,18 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = pick("== level 36 verdict: ")
+    verdict_val = verdict.split(": ", 1)[1].split(":", 1)[0].strip() if verdict and ": " in verdict else None
+    outcome = (verdict_val if verdict_val else
+               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "READY", "APPLIED", "PARTLY APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -416,7 +449,16 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = step_level(WHICH)
+        if WHICH in DESIGN_BUILD:
+            design = {"AB": "aspect_bkclamp_a6700_v1", "AS": "aspect15_a6700_v1"}[step_prefix(WHICH)]
+            verb = {36: "check (read-only)", 37: "apply", 38: "put back"}[int(lvl)]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
+                lvl, lvl, verb, design, DESIGN_BUILD[WHICH])
+            tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if lvl == "36"
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl == "37" else "put back"))
+            return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700
