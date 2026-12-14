@@ -10,7 +10,7 @@
   python a6700_apply.py apply50 | putback50  [--no-screen] [--dry-run]   (PAL only: the contributed 4K state with open gate at 50p)
   python a6700_apply.py apply57 | putback57  [--no-screen] [--dry-run]   (5760x3840 files)
   python a6700_apply.py playback | playback-putback  [--dry-run]      (in-camera playback of 3840x2560 clips)
-  every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
+  every one also takes --firmware VERSION, -y / --yes, --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
 
 ONE USB SESSION (2026-11-29): every step of a run goes to the camera in ONE service session (one_session.py): one wait for the camera as a
 USB drive, no unplugging between steps. A run that writes (the applies, screen, si, playback, the tests) starts that session with the kit's
@@ -362,6 +362,9 @@ def one_session_apply(what, plan, shown, applying):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), "
+                                                         "so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with an apply or putback: without the screen step")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
@@ -462,9 +465,14 @@ def main():
         say("(If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
     else:
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
+    shown = a.firmware if a.firmware is not None else input("Firmware version in the camera's menu: ")
+    if a.firmware is not None:
+        say("Firmware version the camera shows (--firmware): %s" % shown.strip())
+    if shown.strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+    elif input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)
