@@ -95,10 +95,37 @@ WRITE_STEPS = {
     "F30": ("libJit_a6700_F30.so", "b4292b1578046c7218d98b35ea537cee3bb0845cbb289bc297e47474d797e351", "put back the playback format pbformat_a6700_v1"),
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
+    # ARRI LogC4 / AWG4 and RED Log3G10 / RWG (ported from fx2#34; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "LC16": ("libJit_a6700_LC16.so", "3d7df21bd3ed970286e007db91101f165c0d12d0e5d692b41962a1ed3088fde1",
+             "ARRI LogC4 in place of S-Log3 (logc4_a6700_v1: 7 gamma LUT records, 903 words in cpapp-b.bin RAM, line-batched; OFFLINE-EMULATED ONLY)"),
+    "LC17": ("libJit_a6700_LC17.so", "02c15d593ab684965f75c7964d9909d2b90ba468482dd1d1f045bd46b2f10458",
+             "put back S-Log3 gamma LUT records after LC16 (logc4_a6700_v1)"),
+    "AW16": ("libJit_a6700_AW16.so", "e8dc92e68a7139787cce2c7881351d1bd9182f379014a7d2f8f3405e5fa5416c",
+             "ARRI Wide Gamut 4 in place of S-Gamut3.Cine (awg4_a6700_v1: 13 WB matrices / 39 words in 0x02a4000d; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_a6700_AW17.so", "83ad300c6159f53eb0875fc38c53c1c5dcfbd32fa11ac1535d17d683a859db85",
+             "put back S-Gamut3.Cine Table A matrices after AW16 (awg4_a6700_v1)"),
+    "LG16": ("libJit_a6700_LG16.so", "00506ab985abe471bf1a6049ca25375acd23824f888286fce76fdad00a61065e",
+             "RED Log3G10 (v3) in place of S-Log3 (log3g10_a6700_v1: 7 gamma LUT records, 903 words in cpapp-b.bin RAM, line-batched; OFFLINE-EMULATED ONLY)"),
+    "LG17": ("libJit_a6700_LG17.so", "d360e40f41b1629ed72190016325075ed86adfe9f9915c2572b0f11efd3c31ee",
+             "put back S-Log3 gamma LUT records after LG16 (log3g10_a6700_v1)"),
+    "RW16": ("libJit_a6700_RW16.so", "38d076589189ba32c7f29ca6dc0458b9ac74ef8ee90f37e9097e2f4e86f0cf92",
+             "REDWideGamutRGB in place of S-Gamut3.Cine (rwg_a6700_v1: 13 WB matrices / 39 words in 0x02a4000d; OFFLINE-EMULATED ONLY)"),
+    "RW17": ("libJit_a6700_RW17.so", "edd19da76a2a384de7a6e0f3d5cc89ab47bc020417c8ebcbb3fcc5f94dd72a90",
+             "put back S-Gamut3.Cine Table A matrices after RW16 (rwg_a6700_v1)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+               "LC": 2100, "AW": 2200, "LG": 2300, "RW": 2400}
+
+
+def _split_step(step):
+    m = re.match(r"^([A-Za-z]+)(\d+)$", step)
+    if not m:
+        raise ValueError(f"Unexpected step name: {step!r}")
+    return m.group(1), m.group(2)
+
+
+LEVELS.update({k: _STEP_BASES[_split_step(k)[0]] + int(_split_step(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -129,7 +156,8 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    step_lvl = _split_step(WHICH)[1] if WHICH in WRITE_STEPS else WHICH[1:]
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -416,12 +444,14 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        step_lvl = _split_step(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (step_lvl, step_lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700
     except Exception:
-        text = "a6700read a6700read_v1 %s for ILCE-6700 2.00; read-only\n== file /proc/version\nLinux (simulated)\n\n== end 18 bytes\n== summary\nVERDICT READY (canned)\n== done\n" % WHICH
+        text = ("a6700read a6700read_v1 %s for ILCE-6700 2.00; read-only\n== file /proc/version\nLinux (simulated)\n\n== end 18 bytes\n"
+                "identity (canned) SAME as the 2.00 update\n== summary\nVERDICT READY (canned)\n== done\n" % WHICH)
         return text.encode(), "canned"
     r, text = emu_a6700.run(bytes(data))
     if r.bad:

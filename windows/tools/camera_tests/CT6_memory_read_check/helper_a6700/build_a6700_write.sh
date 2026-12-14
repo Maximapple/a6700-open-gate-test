@@ -18,11 +18,24 @@
 # R19/R20 = the playback resolution compare in libmpr.so.
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
-SEN="$H/../../../work/extracted/a6700_200/0700_part_image/dev/nflasha15/lib/libsencore.so"
+if [ -n "${A6700_LIBSENCORE:-}" ]; then
+  SEN="$A6700_LIBSENCORE"
+else
+  SEN="$H/../../../work/extracted/a6700_200/0700_part_image/dev/nflasha15/lib/libsencore.so"
+fi
+if [ -n "${ZIG_PYTHON:-}" ]; then
+  PY="$ZIG_PYTHON"
+elif [ -x "$H/../../../work/venv_zig/Scripts/python.exe" ]; then
+  PY="$H/../../../work/venv_zig/Scripts/python.exe"
+else
+  PY="python3"
+fi
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
+MODE="${1:-}"
+if [ "$MODE" != "--only-arri-red" ]; then
 for L in 13 14; do
   "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb_a6700_v1.h"' -DDMM_GLOBALS=0x019d7000UL -DG_WORKSPACE=0x1058U -DG_UNITS=0xbacU \
     '-DDMM_WORDS_TEXT="the four memory-manager words (the movie raw write buffer size in both layouts)"' '-DDMM_DONE_TEXT="all four sites hold"' \
@@ -55,7 +68,24 @@ for L in 29 30; do
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbaspect_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_A$L.so"
   "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_pbformat_a6700_v1.h"' $AV readcheck.c -o "$H/libJit_a6700_F$L.so"
 done
-cd "$H"
-for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30; do
-  echo "$(sha256sum libJit_a6700_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a6700_$N.so) $N"
+fi
+# ARRI LogC4 / AWG4 and RED Log3G10 / RWG (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_logc4_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_LC$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awg4_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_AW$L.so"
+  "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_log3g10_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_LG$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_rwg_a6700_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a6700_RW$L.so"
 done
+cd "$H"
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+if [ "$MODE" = "--only-arri-red" ]; then
+  for N in LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17; do
+    echo "$(hash_file libJit_a6700_$N.so) $(wc -c < libJit_a6700_$N.so | tr -d ' ') $N"
+  done
+else
+  for N in L13 L14 L5 L6 T5 T6 Q5 Q6 L16 L17 S16 S17 K16 K17 L19 L20 N19 I19 I20 M19 M20 K19 K20 R19 R20 P29 P30 A29 A30 F29 F30 LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17; do
+    echo "$(hash_file libJit_a6700_$N.so) $(wc -c < libJit_a6700_$N.so | tr -d ' ') $N"
+  done
+fi

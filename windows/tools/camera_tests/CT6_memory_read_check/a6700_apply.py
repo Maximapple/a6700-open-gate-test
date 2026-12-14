@@ -107,7 +107,16 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         "logc4": ("LC16",), "logc4-putback": ("LC17",),
+         "awg4": ("AW16",), "awg4-putback": ("AW17",),
+         "arri-curves": ("LC16", "AW16"), "arri-curves-putback": ("AW17", "LC17"),
+         "log3g10": ("LG16",), "log3g10-putback": ("LG17",),
+         "rwg": ("RW16",), "rwg-putback": ("RW17",),
+         "red-curves": ("LG16", "RW16"), "red-curves-putback": ("RW17", "LG17")}
+ARRI_RED_APPLY = ("logc4", "awg4", "arri-curves", "log3g10", "rwg", "red-curves")
+ARRI_RED_PUTBACK = ("logc4-putback", "awg4-putback", "arri-curves-putback", "log3g10-putback", "rwg-putback", "red-curves-putback")
+ARRI_RED = ARRI_RED_APPLY + ARRI_RED_PUTBACK
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -149,6 +158,17 @@ def last_check():
         if res.get("which") in ("check", "dump") and f:       # a dump makes every check the check makes, and gives the same verdict
             current = any(v in f.get("header", "") for v in a6700_run.READ_LABELS) and "ILCE-6700 2.00" in f.get("header", "")
             return folder.name, current and bool(f.get("ready")) and not f.get("identity_differs"), f
+    return None
+
+
+def last_identity():
+    """For independent steps: the newest saved read-only check or dump whose identity lines are all SAME."""
+    for folder, man in sessions():
+        res = man.get("results", {})
+        f = (res.get("ct6", {}).get("result") or {}).get("s3")
+        if res.get("which") in ("check", "dump") and f:
+            current = any(v in f.get("header", "") for v in a6700_run.READ_LABELS) and "ILCE-6700 2.00" in f.get("header", "")
+            return folder.name, current and not f.get("identity_differs") and bool(f.get("identity_same"))
     return None
 
 
@@ -274,30 +294,43 @@ def check_ready(facts):
     return ok, "%s%s" % (f.get("verdict", "no verdict line"), "" if ok else ": nothing is written unless the read-only check says READY")
 
 
-def one_session_plan(steps, applying):
-    """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
-    return (("check",) if applying else ()) + tuple(steps)
+def check_identity(facts):
+    """For independent steps: this kit's helper and the 2.00 software (identity lines all SAME); open-gate sites may be stock or applied."""
+    f = facts.get("s3") or {}
+    head = f.get("header", "")
+    current = any(v in head for v in a6700_run.READ_LABELS) and "ILCE-6700 2.00" in head
+    ok = bool(facts.get("header_ok")) and current and not f.get("identity_differs") and bool(f.get("identity_same"))
+    return ok, ("the 2.00 software (%d identity lines SAME)" % f.get("identity_same", 0) if ok else
+                "%s: not the 2.00 software of this kit (%d identity lines differ); nothing is written" % (f.get("verdict", "no verdict line"), f.get("identity_differs", 0)))
 
 
-def kit_adapter(plan):
+def one_session_plan(steps, gate):
+    """The read-only check first for a run that writes (nothing is written unless it passes), then the steps."""
+    return (("check",) if gate else ()) + tuple(steps)
+
+
+def kit_adapter(plan, identity=False):
     import one_session as osn
-    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, check_ok=check_ready, name="a6700_one_session_%dsteps" % len(plan))
+    return osn, osn.KitAdapter(a6700_run.R, a6700_run.c, a6700_run, check_ok=check_identity if identity else check_ready,
+                               name="a6700_one_session_%dsteps" % len(plan))
 
 
-def one_session_selftest(plan):
+def one_session_selftest(plan, identity=False):
     """The whole plan as ONE session on the simulated camera (one_session.selftest). Nothing is sent to any device."""
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity)
     libs = osn.libraries(plan, ad)
     good, bad = osn.selftest(plan, libs, ad)
     if plan[0] == "check":                                         # this kit's gate: a check that says NOT READY stops before any write
         keep = a6700_run.run_helper
-        a6700_run.run_helper = lambda data: (NOT_READY_TEXT, "canned") if a6700_run.WHICH == "check" else keep(data)   # use() puts it in the runner
+        bad_check = NOT_READY_TEXT if not identity else NOT_READY_TEXT.replace(b"== summary", b"identity (simulated) DIFFERS from the 2.00 update\n== summary")
+        a6700_run.run_helper = lambda data: (bad_check, "canned") if a6700_run.WHICH == "check" else keep(data)   # use() puts it in the runner
         try:
             s, sim, stopped = osn.simulate(plan, libs, ad)
         finally:
             a6700_run.run_helper = keep
         writes = [e["name"] for e in s.events if e["kind"] == "service_out"].count("SET_FILE2")
-        (good if stopped and writes == 1 else bad).append("the read-only check says NOT READY: the session stops after it, no write step is sent")
+        (good if stopped and writes == 1 else bad).append("the read-only check %s: the session stops after it, no write step is sent"
+                                                          % ("shows other software" if identity else "says NOT READY"))
     for line in good:
         say("PASS  one session: " + line)
     for line in bad:
@@ -307,7 +340,7 @@ def one_session_selftest(plan):
     say("The %d steps in ONE session on the simulated camera: every check passed. Nothing was sent to any device." % len(plan))
 
 
-def one_session_apply(what, plan, shown, applying):
+def one_session_apply(what, plan, shown, applying, identity=False):
     """Every step in ONE USB session: one wait for the camera, the read-only check first (a run that writes), no replug. Stops at the first
     step that is not done; a step whose undo did not complete always stops."""
     try:
@@ -318,7 +351,7 @@ def one_session_apply(what, plan, shown, applying):
         say()
         say("STOPPED: the camera did not show up as a USB drive. Nothing was sent.")
         raise SystemExit(1)
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity)
     libs = osn.libraries(plan, ad)
     say()
     say("All %d steps in ONE USB connection (no replug)%s. Each library is the pinned one; the session stops at the first step that is not"
@@ -385,7 +418,8 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + ARRI_RED_APPLY + TESTS
+    identity = a.what in ARRI_RED
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -393,11 +427,11 @@ def main():
         if not p.is_file() or c.sha256(p.read_bytes()) != sha:
             raise SystemExit("%s is missing or is not the pinned build. Nothing was sent." % name)
     movie = closing and a.movie_check
-    plan = one_session_plan(steps, applying)
+    plan = one_session_plan(steps, applying or identity)
     say("A6700 2.00, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
-                                           "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
-    if not a.replug and applying:
-        say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it says VERDICT READY", a6700_run.PINS["check"][1][:16]))
+                                           "all in ONE USB session" + (", after the read-only check in the same session" if plan[0] == "check" else "")))
+    if not a.replug and plan[0] == "check":
+        say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it %s" % ("shows the 2.00 software" if identity else "says VERDICT READY"), a6700_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, a6700_run.WRITE_STEPS[k][2], a6700_run.WRITE_STEPS[k][1][:16]))
     if movie:
@@ -416,14 +450,20 @@ def main():
                 raise SystemExit("STOP: %s's %s failed:\n%s" % (k, mode, (r.stderr or r.stdout)[-1200:]))
         if not a.replug:
             say()
-            one_session_selftest(plan)
+            one_session_selftest(plan, identity)
         say()
         say("Self-test only: nothing was sent to any device." if a.selftest else "Dry run only: nothing was sent to any device.")
         return
-    chk = last_check()
-    if a.replug and applying and (chk is None or not chk[1]):     # in one session the check runs first in the same connection instead
-        raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
-                         % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
+    if a.replug and identity:
+        ident = last_identity()
+        if ident is None or not ident[1]:
+            raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first: its identity lines must all say SAME. Nothing was sent."
+                             % ("does not exist" if ident is None else "(%s) does not show the 2.00 software" % ident[0]))
+    elif a.replug and applying:
+        chk = last_check()
+        if chk is None or not chk[1]:
+            raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
+                             % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     say("NOT YET RUN ON AN A6700 by this project. The kit carries a contributor's port, whose author reports that it works on an A6700 2.00;")
@@ -451,6 +491,12 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what in ARRI_RED:
+        say("ARRI LogC4/AWG4 & RED Log3G10/RWG (ported from fx2#34): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Gamma curves (LC16/LG16) replace S-Log3 in coprocessor RAM (903 words, 100% volatile — cleared on cold boot).")
+        say("  Gamut Table A (AW16/RW16) replaces S-Gamut3.Cine in coprocessor backup block 0x02a4000d (39 words at 0x16f9c34);")
+        say("  run AW17/RW17 putback to restore S-Gamut3.Cine if the camera flushes 0x02a4000d before power-off.")
+        say("  ARRI and RED are mutually exclusive; put back one before applying the other.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -467,7 +513,7 @@ def main():
     if input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, plan, FIRMWARE, applying)
+        one_session_apply(a.what, plan, FIRMWARE, applying, identity)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
@@ -489,6 +535,12 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)." % (len(steps), a.what))
+    if a.what in ARRI_RED_APPLY:
+        say("%s applied in coprocessor RAM (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)." % a.what)
+        say("  Set Picture Profile Gamma = S-Log3 and Color Mode = S-Gamut3.Cine.")
+        say("  To return to stock: run %s-putback (AW17/RW17 restores 0x02a4000d Table A if flushed)." % a.what)
+    elif a.what in ARRI_RED_PUTBACK:
+        say("%s completed: stock S-Log3 / S-Gamut3.Cine restored." % a.what)
     if a.what in ("apply", "apply32", "applyfull", "apply50"):
         if a.no_meta:
             say("The files' MP4 headers say 3840x2160 (--no-meta): editors may open them squeezed; a remux to 3840x2560 fixes that.")

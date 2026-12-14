@@ -192,6 +192,90 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "ARRI LogC4 + AWG4 apply (offline-emulated)",
+   "args": [
+    "arri-curves"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply ARRI LogC4 in place of S-Log3 (LC16, 903 words, volatile RAM) and ARRI Wide Gamut 4 in place of S-Gamut3.Cine (AW16, 39 words in 0x02a4000d). Set Picture Profile Gamma S-Log3 and Color Mode S-Gamut3.Cine."
+  },
+  {
+   "name": "ARRI LogC4 + AWG4 putback",
+   "args": [
+    "arri-curves-putback"
+   ],
+   "text": "Restore stock S-Gamut3.Cine (AW17) and S-Log3 (LC17) after ARRI LogC4 + AWG4."
+  },
+  {
+   "name": "ARRI LogC4 apply (offline-emulated)",
+   "args": [
+    "logc4"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply ARRI LogC4 in place of S-Log3 (LC16, 903 words, 100% volatile RAM)."
+  },
+  {
+   "name": "ARRI LogC4 putback",
+   "args": [
+    "logc4-putback"
+   ],
+   "text": "Restore stock S-Log3 gamma LUTs (LC17)."
+  },
+  {
+   "name": "ARRI Wide Gamut 4 apply (offline-emulated)",
+   "args": [
+    "awg4"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply ARRI Wide Gamut 4 in place of S-Gamut3.Cine (AW16, 39 words in 0x02a4000d; run awg4-putback to undo if flushed)."
+  },
+  {
+   "name": "ARRI Wide Gamut 4 putback",
+   "args": [
+    "awg4-putback"
+   ],
+   "text": "Restore stock S-Gamut3.Cine Table A matrices (AW17)."
+  },
+  {
+   "name": "RED Log3G10 + RWG apply (offline-emulated)",
+   "args": [
+    "red-curves"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply RED Log3G10 (v3) in place of S-Log3 (LG16, 903 words, volatile RAM) and REDWideGamutRGB in place of S-Gamut3.Cine (RW16, 39 words in 0x02a4000d). Set Picture Profile Gamma S-Log3 and Color Mode S-Gamut3.Cine."
+  },
+  {
+   "name": "RED Log3G10 + RWG putback",
+   "args": [
+    "red-curves-putback"
+   ],
+   "text": "Restore stock S-Gamut3.Cine (RW17) and S-Log3 (LG17) after RED Log3G10 + RWG."
+  },
+  {
+   "name": "RED Log3G10 apply (offline-emulated)",
+   "args": [
+    "log3g10"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply RED Log3G10 (v3) in place of S-Log3 (LG16, 903 words, 100% volatile RAM)."
+  },
+  {
+   "name": "RED Log3G10 putback",
+   "args": [
+    "log3g10-putback"
+   ],
+   "text": "Restore stock S-Log3 gamma LUTs (LG17)."
+  },
+  {
+   "name": "REDWideGamutRGB apply (offline-emulated)",
+   "args": [
+    "rwg"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply REDWideGamutRGB in place of S-Gamut3.Cine (RW16, 39 words in 0x02a4000d; run rwg-putback to undo if flushed)."
+  },
+  {
+   "name": "REDWideGamutRGB putback",
+   "args": [
+    "rwg-putback"
+   ],
+   "text": "Restore stock S-Gamut3.Cine Table A matrices (RW17)."
   }
  ]
 }
