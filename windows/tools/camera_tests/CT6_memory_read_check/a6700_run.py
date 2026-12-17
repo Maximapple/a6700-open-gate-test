@@ -96,9 +96,72 @@ WRITE_STEPS = {
     "R19": ("libJit_a6700_R19.so", "f8d4962b200033e704e9a24d96c9ee9285fd0442501466b024bb67cb1e21339d", "apply the playback resolution compare pbmpr_a6700_v1 (libmpr.so takes a 3840-wide clip of 2,160 rows or more: 1 instruction)"),
     "R20": ("libJit_a6700_R20.so", "fc470b35cf17ddc9914bfbbaef430fb23df45be0b2693871c1d0515d09ed5f90", "put back the playback resolution compare pbmpr_a6700_v1"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+                "SD": 7100}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
+# --- loader steps: begin (helper_a6700/sdboot/update_runner.py writes this block)
+# The start-up loader, build a6700boot_v1 ("sdboot": helper_a6700/sdboot/, offline-emulated only; NOT run on hardware).
+# SD1..SD22 stage its files to RAM (/tmp_wbshd/a6700boot), SD50..SD57/SD31 choose a RAM-run plan, SD30 runs from RAM, SD42 reads status;
+# SD40 installs on flash (/etc/a6700boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/a6700boot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "SD1": ("sdboot/libJit_a6700_SD1.so", "4260ba0ed1cb8e049200891858ff28d7a557ddbccd15e1a327d85ab416dbafbb", "RAM only: bring a6700boot_helper (30672 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD2": ("sdboot/libJit_a6700_SD2.so", "f685e83f7a484212ab60c25d9041fc9073aae1e5792575e7bee36165f87a39d9", "RAM only: bring a6700boot_cp.so (6080 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_a6700_SD3.so", "18c937195d3d5ef3636c0728727d5488bbff1d0ce5cd67425679bc10c432c4e5", "RAM only: bring a6700boot_hook.so (7928 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD4": ("sdboot/libJit_a6700_SD4.so", "8465f8ce4b648a14dc0b3f4ffff029cc023e9f8662cadae411a8937280981fda", "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 1 of 2) of the start-up loader to the camera's RAM disk"),
+    "SD5": ("sdboot/libJit_a6700_SD5.so", "3f4deb068777ca1e7ab8e0edc4d7d79410d4f46c93b9a05ec42e2a206926b3d7", "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 2 of 2) of the start-up loader to the camera's RAM disk"),
+    "SD6": ("sdboot/libJit_a6700_SD6.so", "843467a5c84a3b021d4891bb0bbf4438a0e99341d4882b059fc86894a2aa11e9", "RAM only: bring libJit_a6700_SD60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD7": ("sdboot/libJit_a6700_SD7.so", "4f25fdc13026ada7a91bef7e1630e792eb4001237cc9af44687514c9882ddb3e", "RAM only: bring libJit_a6700_SD62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD8": ("sdboot/libJit_a6700_SD8.so", "a322ad41215f6a2459586ae6aefb3e9b1282d0bfa25db9eadcfd10e06e5d5bcd", "RAM only: bring libJit_a6700_SD63.so (27664 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD9": ("sdboot/libJit_a6700_SD9.so", "052700f1be3cd450409a37fc8e635741134e81d4ecb6a8cdd2b827f176265e28", "RAM only: bring libJit_a6700_SD64.so (45656 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD10": ("sdboot/libJit_a6700_SD10.so", "e2392f1d949019bfaddf913624e6cfa3d821ea6b04810d4303abb21f816b5234", "RAM only: bring libJit_a6700_SD65.so (45664 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD11": ("sdboot/libJit_a6700_SD11.so", "ce8035b2d0e184131dec4598c6b9230e42454d7719da04c26bf5cd37da706fda", "RAM only: bring libJit_a6700_SD66.so (27240 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD12": ("sdboot/libJit_a6700_SD12.so", "3b289592c0f4cc53423dfa1029d2c8f9923f6566ec964ed2b0d840fe44503581", "RAM only: bring libJit_a6700_SD68.so (22776 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD13": ("sdboot/libJit_a6700_SD13.so", "8eed0a6ed390b7902d13b3584d3437e453c2056d31121841c74b147a7be2746c", "RAM only: bring libJit_a6700_SD69.so (22784 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD14": ("sdboot/libJit_a6700_SD14.so", "e2c8f43e569d704c64439f6d76415e369922db697fe88de28835921490dcc828", "RAM only: bring libJit_a6700_SD70.so (45376 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD15": ("sdboot/libJit_a6700_SD15.so", "54d82743abe97448526b89cfebef3a167b76356b4107a5646a4378b22705a71c", "RAM only: bring libJit_a6700_SD71.so (45384 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD16": ("sdboot/libJit_a6700_SD16.so", "0eb233814ba76ecdbf653c43eb62328d7b5c6fbf8c03301dadcf3d4a6436aac9", "RAM only: bring libJit_a6700_L13.so (19864 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD17": ("sdboot/libJit_a6700_SD17.so", "8705e214966a9f55e2c02a1c7fa70e1d0be2331eb5ac8a3f32f5d0850d435659", "RAM only: bring libJit_a6700_L5.so (38712 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD18": ("sdboot/libJit_a6700_SD18.so", "0c16e92b7d95d7709c7737df71961bdd54a6ed14bc7684020cb394d8ab4c3ce4", "RAM only: bring libJit_a6700_T5.so (38840 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD19": ("sdboot/libJit_a6700_SD19.so", "4fcb06c7ddb32a2be989fe1904b548c575da9465658f29c7c9870e38369d95ad", "RAM only: bring libJit_a6700_Q5.so (32144 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD20": ("sdboot/libJit_a6700_SD20.so", "9647f6add4982cccb6e2e5dc0899da6409735296fd83dda0ff9403915f296868", "RAM only: bring libJit_a6700_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD21": ("sdboot/libJit_a6700_SD21.so", "72b9dfead45f4d31ac9dde548405752dc834e3903f9728ed5653cb17cc051397", "RAM only: bring libJit_a6700_S16.so (16664 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD22": ("sdboot/libJit_a6700_SD22.so", "c1832e0bf6b294e0fa2f104f0ef1c319d1a660c6b6ebc71b8a5d98a2cda3ba1c", "RAM only: bring libJit_a6700_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD30": ("sdboot/libJit_a6700_SD30.so", "70730daa0ffe442721356e356106500bbdc54dd2e63a691024d3034ca0a0a7fe", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD31": ("sdboot/libJit_a6700_SD31.so", "01ae154692cdb5f232210aaab6f1cf355437c23aa718243fc1511f51f861092b", "RAM only: choose the helper's plan for SD30: og2560_32 (exact 3:2 5952x3968 window test design)"),
+    "SD40": ("sdboot/libJit_a6700_SD40.so", "ca187c9a5c80652a9233b0d7b8e1be29983f9ee84f0a7af7902788bc874ba4f2", "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"),
+    "SD41": ("sdboot/libJit_a6700_SD41.so", "a602c7bdfa46df6e0db2ac1505ec920d077af228b6e6fef2d46dc40a1c151312", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a6700boot and RAM marks)"),
+    "SD42": ("sdboot/libJit_a6700_SD42.so", "2819333acfffa314b2df282867f5013d9781d6a7eeb564dacc8a3d7752a3e095", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD50": ("sdboot/libJit_a6700_SD50.so", "22636ff831d4000d1fe5aa891fab0e905368d6e742fddb036fdec3018104bc12", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
+    "SD51": ("sdboot/libJit_a6700_SD51.so", "a19358cb1a532db842b58e3b9e298318f2ad9eb58e88b53b635b65bcb3724135", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
+    "SD52": ("sdboot/libJit_a6700_SD52.so", "a77b7fc7ead28e7b703a856b04c4e67d6abafa2383d8ee0708657ea248229591", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
+    "SD53": ("sdboot/libJit_a6700_SD53.so", "12585ca64fea10f7cd18148705684bd7068adb62f4690760a8080f01c684b9f5", "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without rear-screen step)"),
+    "SD54": ("sdboot/libJit_a6700_SD54.so", "3481f52d78d9e85c4139aa636bee0d69da20e88cc9498696c7c3fa01d7a075f7", "RAM only: choose the helper's plan for SD30: og2560si (3840x2560 with XAVC S-I 4K)"),
+    "SD55": ("sdboot/libJit_a6700_SD55.so", "3567581d9ce9893107ae7a512d8532c5f0f264ca094642bdfb909ae763224545", "RAM only: choose the helper's plan for SD30: og2560full (contributed 3840x2560 24/25/50p HS/S/S-I)"),
+    "SD56": ("sdboot/libJit_a6700_SD56.so", "b95117ac3ff2c12f05984745b9a48e25e83538d1b085fcbacadd3c274e9be61b", "RAM only: choose the helper's plan for SD30: og2560pal50 (PAL 50p open gate)"),
+    "SD57": ("sdboot/libJit_a6700_SD57.so", "8b12762394bed9110c8fdaa948b487b6bcd64b720ed934604806bb77d4726359", "RAM only: choose the helper's plan for SD30: og57 (5760x3840 open gate, 260 Mbps, MP4 headers)"),
+    "SD58": ("sdboot/libJit_a6700_SD58.so", "afe91852d4a6d1a467811bc1548ede735d3a3abc06ab9c924dbfeed77e128e5e", "FLASH (one empty file): switch the start-up hook off (/etc/a6700boot/off)"),
+    "SD59": ("sdboot/libJit_a6700_SD59.so", "f77b1caac94598b2b380baf7d1f0aecb96e883fe04eb313f182f2b35a19ab621", "FLASH: switch the start-up hook on again (removes /etc/a6700boot/off)"),
+}
+LOADER_STAGE = ("SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "SD10", "SD11", "SD12", "SD13", "SD14", "SD15", "SD16", "SD17", "SD18", "SD19", "SD20", "SD21", "SD22")
+LOADER_PLANS = {"og2560_32": "SD31", "check": "SD50", "og2560": "SD51", "og2560nometa": "SD52", "og2560noscreen": "SD53", "og2560si": "SD54", "og2560full": "SD55", "og2560pal50": "SD56", "og57": "SD57"}
+LOADER_FLASH = ("SD40", "SD41", "SD58", "SD59")
+LOADER_BUILD = "a6700boot_v1"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -129,7 +192,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -416,7 +479,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = step_level(WHICH)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700
@@ -642,9 +706,12 @@ def main():
                                                                "only if its SHA-256 is this (a library of this kit or of the contributor's kit is deleted without being named)")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
+    ap.add_argument("--writes-flash", action="store_true", help="needed besides --writes-memory for a start-up loader step that can write the camera's flash (%s)" % ", ".join(LOADER_FLASH))
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a6700_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in LOADER_FLASH and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s can write the camera's FLASH: %s. It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
             raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")

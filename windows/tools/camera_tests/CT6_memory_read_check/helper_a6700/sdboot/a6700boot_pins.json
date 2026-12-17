@@ -1,0 +1,519 @@
+{
+ "build": "a6700boot_v1",
+ "readcheck_c_sha256_of_generated_source": "413c4132a10b2faf051cd2a1f0ceb3a78daf2121c0e900ccbb114e2ede3943a2",
+ "stage_order": [
+  "SD1",
+  "SD2",
+  "SD3",
+  "SD4",
+  "SD5",
+  "SD6",
+  "SD7",
+  "SD8",
+  "SD9",
+  "SD10",
+  "SD11",
+  "SD12",
+  "SD13",
+  "SD14",
+  "SD15",
+  "SD16",
+  "SD17",
+  "SD18",
+  "SD19",
+  "SD20",
+  "SD21",
+  "SD22"
+ ],
+ "plans": {
+  "check": {
+   "steps": [
+    "SD61"
+   ],
+   "backs": [],
+   "is_read": true
+  },
+  "og2560": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560nometa": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD66",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560noscreen": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD62"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560si": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD62",
+    "SD68",
+    "S16"
+   ],
+   "backs": [
+    "SD69",
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560full": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD70",
+    "S16"
+   ],
+   "backs": [
+    "SD71"
+   ],
+   "is_read": false
+  },
+  "og2560pal50": {
+   "steps": [
+    "L13",
+    "L5",
+    "Q5",
+    "L16",
+    "SD70",
+    "S16"
+   ],
+   "backs": [
+    "SD71"
+   ],
+   "is_read": false
+  },
+  "og2560_32": {
+   "steps": [
+    "L13",
+    "T5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og57": {
+   "steps": [
+    "L13",
+    "L5",
+    "K16",
+    "SD64",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  }
+ },
+ "files": {
+  "a6700boot_helper": {
+   "sha256": "58301895cb17643608dd1f84d077155ccdcac338205b1b60482b5c25e2321236",
+   "size": 30672
+  },
+  "a6700boot_cp.so": {
+   "sha256": "8bea5f62bb9ebdbd99d18eb2913a9e9c5396ee28edccf26ed36b64207d0c3b54",
+   "size": 6080
+  },
+  "a6700boot_hook.so": {
+   "sha256": "b8bfb0385cab7d057090aed350fa67c80380cdebb990bb8990eadd26bc9cd7f4",
+   "size": 7928
+  },
+  "libJit_a6700_SD61.so": {
+   "sha256": "b46191658febe371cf59cf62ff034739d0dfb441e12a44a6ae37f4d193ae6eb8",
+   "size": 58888
+  },
+  "libJit_a6700_SD60.so": {
+   "sha256": "7f9afacb5b650ac32c34732a60ce89fc46b55402fdd70adaacba258a0f1466bd",
+   "size": 26848
+  },
+  "libJit_a6700_SD62.so": {
+   "sha256": "1b7b90242cf9fddf7beeadc0e75d0136f0704146b7d89ffc8a6d6a0da6679543",
+   "size": 27656
+  },
+  "libJit_a6700_SD63.so": {
+   "sha256": "30d5a73e6653b18eaf7fd7ec96bffb1af7812dfe1a369e3aa3e0957ea23426f7",
+   "size": 27664
+  },
+  "libJit_a6700_SD64.so": {
+   "sha256": "da1f7cd05458c2df08fdc7accc7ccd12786884819df05cb06829d37611c4a005",
+   "size": 45656
+  },
+  "libJit_a6700_SD65.so": {
+   "sha256": "5eccf28e1c7aa5c86a545a80c301aa910c1167d9cad315ac44c6c82e12d9fb67",
+   "size": 45664
+  },
+  "libJit_a6700_SD66.so": {
+   "sha256": "4eff36eadb3c24f9d9e2f9c146329132b3ef83819bae68529bd3e9b23252f27f",
+   "size": 27240
+  },
+  "libJit_a6700_SD68.so": {
+   "sha256": "6aef151cf74ff356702bcec6da25b913925af6701d5a9f6d8bac2488d19af555",
+   "size": 22776
+  },
+  "libJit_a6700_SD69.so": {
+   "sha256": "ff2195f1a0b563c6e64fc8c9e0932d9742ed6c74ba7d85720937981986c81925",
+   "size": 22784
+  },
+  "libJit_a6700_SD70.so": {
+   "sha256": "e851002b64c6a07cea052e02b7943decbc5556cd70a722c8e48406fe03f126be",
+   "size": 45376
+  },
+  "libJit_a6700_SD71.so": {
+   "sha256": "1650b61447852ba1bca8f28c255b91e88bec8624e386383c1f3ae1a360cfcccb",
+   "size": 45384
+  },
+  "libJit_a6700_L13.so": {
+   "sha256": "5bc0dfa7c0a9d27b72f18ab85f26edfb3ae5687eb46e6a86709119eae34500a0",
+   "size": 19864
+  },
+  "libJit_a6700_L5.so": {
+   "sha256": "5e9fddbba754c1f0c30f2903eb34c8827d895247da090a6f89f82a330709ae46",
+   "size": 38712
+  },
+  "libJit_a6700_T5.so": {
+   "sha256": "9de735fcd26cb3219301bffd867054e96d5966422b1cc05410cf14180c1dba4a",
+   "size": 38840
+  },
+  "libJit_a6700_Q5.so": {
+   "sha256": "7f41636a85a1f2d0ed0a3b5cad3ab8d30275d12c3250974b0b625dabbca40ce6",
+   "size": 32144
+  },
+  "libJit_a6700_L16.so": {
+   "sha256": "74bee2fc5619bcf12aafcfdb3e193f6ad3b101e31e920e94d621d70ca0f7eac7",
+   "size": 16232
+  },
+  "libJit_a6700_S16.so": {
+   "sha256": "6559a096eb91b035e0d319537fa911616f4a3f773ccbdc8f2d47fe912ce187fd",
+   "size": 16664
+  },
+  "libJit_a6700_K16.so": {
+   "sha256": "2d80ae30f06751975a5d52853900807a220cd4093b168d5cd606218a31df7f8c",
+   "size": 16840
+  }
+ },
+ "steps": {
+  "SD60": {
+   "file": "libJit_a6700_SD60.so",
+   "sha256": "7f9afacb5b650ac32c34732a60ce89fc46b55402fdd70adaacba258a0f1466bd",
+   "size": 26848,
+   "what": "outside im.elf: read-only check of ogfile2560_hs_s_a6700_v2"
+  },
+  "SD62": {
+   "file": "libJit_a6700_SD62.so",
+   "sha256": "1b7b90242cf9fddf7beeadc0e75d0136f0704146b7d89ffc8a6d6a0da6679543",
+   "size": 27656,
+   "what": "outside im.elf: apply ogfile2560_hs_s_a6700_v2 (3840x2560 encoder + MP4 headers)"
+  },
+  "SD63": {
+   "file": "libJit_a6700_SD63.so",
+   "sha256": "30d5a73e6653b18eaf7fd7ec96bffb1af7812dfe1a369e3aa3e0957ea23426f7",
+   "size": 27664,
+   "what": "outside im.elf: put back ogfile2560_hs_s_a6700_v2 (or v1)"
+  },
+  "SD64": {
+   "file": "libJit_a6700_SD64.so",
+   "sha256": "da1f7cd05458c2df08fdc7accc7ccd12786884819df05cb06829d37611c4a005",
+   "size": 45656,
+   "what": "outside im.elf: apply ogfile57r260_a6700_v1 (5760x3840 260 Mbps + MP4 headers)"
+  },
+  "SD65": {
+   "file": "libJit_a6700_SD65.so",
+   "sha256": "5eccf28e1c7aa5c86a545a80c301aa910c1167d9cad315ac44c6c82e12d9fb67",
+   "size": 45664,
+   "what": "outside im.elf: put back ogfile57r260_a6700_v1"
+  },
+  "SD66": {
+   "file": "libJit_a6700_SD66.so",
+   "sha256": "4eff36eadb3c24f9d9e2f9c146329132b3ef83819bae68529bd3e9b23252f27f",
+   "size": 27240,
+   "what": "outside im.elf: apply ogfile2560_hs_s_a6700_v1 (3840x2560 without MP4 headers)"
+  },
+  "SD68": {
+   "file": "libJit_a6700_SD68.so",
+   "sha256": "6aef151cf74ff356702bcec6da25b913925af6701d5a9f6d8bac2488d19af555",
+   "size": 22776,
+   "what": "outside im.elf: apply ogfilesi2560_a6700_v1 (XAVC S-I 4K on top of L19)"
+  },
+  "SD69": {
+   "file": "libJit_a6700_SD69.so",
+   "sha256": "ff2195f1a0b563c6e64fc8c9e0932d9742ed6c74ba7d85720937981986c81925",
+   "size": 22784,
+   "what": "outside im.elf: put back ogfilesi2560_a6700_v1"
+  },
+  "SD70": {
+   "file": "libJit_a6700_SD70.so",
+   "sha256": "e851002b64c6a07cea052e02b7943decbc5556cd70a722c8e48406fe03f126be",
+   "size": 45376,
+   "what": "outside im.elf: apply ogfile2560_full_a6700_v1 (24/25/50p HS/S/S-I + R19)"
+  },
+  "SD71": {
+   "file": "libJit_a6700_SD71.so",
+   "sha256": "1650b61447852ba1bca8f28c255b91e88bec8624e386383c1f3ae1a360cfcccb",
+   "size": 45384,
+   "what": "outside im.elf: put back ogfile2560_full_a6700_v1"
+  },
+  "SD61": {
+   "file": "libJit_a6700_SD61.so",
+   "sha256": "b46191658febe371cf59cf62ff034739d0dfb441e12a44a6ae37f4d193ae6eb8",
+   "size": 58888,
+   "what": "outside im.elf: read-only check a6700read_v1 reading im.elf maps and memory"
+  },
+  "SD1": {
+   "file": "libJit_a6700_SD1.so",
+   "sha256": "4260ba0ed1cb8e049200891858ff28d7a557ddbccd15e1a327d85ab416dbafbb",
+   "size": 37520,
+   "what": "RAM only: bring a6700boot_helper (30672 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD2": {
+   "file": "libJit_a6700_SD2.so",
+   "sha256": "f685e83f7a484212ab60c25d9041fc9073aae1e5792575e7bee36165f87a39d9",
+   "size": 12920,
+   "what": "RAM only: bring a6700boot_cp.so (6080 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD3": {
+   "file": "libJit_a6700_SD3.so",
+   "sha256": "18c937195d3d5ef3636c0728727d5488bbff1d0ce5cd67425679bc10c432c4e5",
+   "size": 14856,
+   "what": "RAM only: bring a6700boot_hook.so (7928 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD4": {
+   "file": "libJit_a6700_SD4.so",
+   "sha256": "8465f8ce4b648a14dc0b3f4ffff029cc023e9f8662cadae411a8937280981fda",
+   "size": 62808,
+   "what": "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 1 of 2) of the start-up loader to the camera's RAM disk"
+  },
+  "SD5": {
+   "file": "libJit_a6700_SD5.so",
+   "sha256": "3f4deb068777ca1e7ab8e0edc4d7d79410d4f46c93b9a05ec42e2a206926b3d7",
+   "size": 10288,
+   "what": "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 2 of 2) of the start-up loader to the camera's RAM disk"
+  },
+  "SD6": {
+   "file": "libJit_a6700_SD6.so",
+   "sha256": "843467a5c84a3b021d4891bb0bbf4438a0e99341d4882b059fc86894a2aa11e9",
+   "size": 33712,
+   "what": "RAM only: bring libJit_a6700_SD60.so (26848 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD7": {
+   "file": "libJit_a6700_SD7.so",
+   "sha256": "4f25fdc13026ada7a91bef7e1630e792eb4001237cc9af44687514c9882ddb3e",
+   "size": 34592,
+   "what": "RAM only: bring libJit_a6700_SD62.so (27656 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD8": {
+   "file": "libJit_a6700_SD8.so",
+   "sha256": "a322ad41215f6a2459586ae6aefb3e9b1282d0bfa25db9eadcfd10e06e5d5bcd",
+   "size": 34528,
+   "what": "RAM only: bring libJit_a6700_SD63.so (27664 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD9": {
+   "file": "libJit_a6700_SD9.so",
+   "sha256": "052700f1be3cd450409a37fc8e635741134e81d4ecb6a8cdd2b827f176265e28",
+   "size": 52592,
+   "what": "RAM only: bring libJit_a6700_SD64.so (45656 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD10": {
+   "file": "libJit_a6700_SD10.so",
+   "sha256": "e2392f1d949019bfaddf913624e6cfa3d821ea6b04810d4303abb21f816b5234",
+   "size": 52528,
+   "what": "RAM only: bring libJit_a6700_SD65.so (45664 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD11": {
+   "file": "libJit_a6700_SD11.so",
+   "sha256": "ce8035b2d0e184131dec4598c6b9230e42454d7719da04c26bf5cd37da706fda",
+   "size": 34176,
+   "what": "RAM only: bring libJit_a6700_SD66.so (27240 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD12": {
+   "file": "libJit_a6700_SD12.so",
+   "sha256": "3b289592c0f4cc53423dfa1029d2c8f9923f6566ec964ed2b0d840fe44503581",
+   "size": 29712,
+   "what": "RAM only: bring libJit_a6700_SD68.so (22776 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD13": {
+   "file": "libJit_a6700_SD13.so",
+   "sha256": "8eed0a6ed390b7902d13b3584d3437e453c2056d31121841c74b147a7be2746c",
+   "size": 29648,
+   "what": "RAM only: bring libJit_a6700_SD69.so (22784 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD14": {
+   "file": "libJit_a6700_SD14.so",
+   "sha256": "e2c8f43e569d704c64439f6d76415e369922db697fe88de28835921490dcc828",
+   "size": 52240,
+   "what": "RAM only: bring libJit_a6700_SD70.so (45376 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD15": {
+   "file": "libJit_a6700_SD15.so",
+   "sha256": "54d82743abe97448526b89cfebef3a167b76356b4107a5646a4378b22705a71c",
+   "size": 52320,
+   "what": "RAM only: bring libJit_a6700_SD71.so (45384 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD16": {
+   "file": "libJit_a6700_SD16.so",
+   "sha256": "0eb233814ba76ecdbf653c43eb62328d7b5c6fbf8c03301dadcf3d4a6436aac9",
+   "size": 26800,
+   "what": "RAM only: bring libJit_a6700_L13.so (19864 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD17": {
+   "file": "libJit_a6700_SD17.so",
+   "sha256": "8705e214966a9f55e2c02a1c7fa70e1d0be2331eb5ac8a3f32f5d0850d435659",
+   "size": 45640,
+   "what": "RAM only: bring libJit_a6700_L5.so (38712 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD18": {
+   "file": "libJit_a6700_SD18.so",
+   "sha256": "0c16e92b7d95d7709c7737df71961bdd54a6ed14bc7684020cb394d8ab4c3ce4",
+   "size": 45768,
+   "what": "RAM only: bring libJit_a6700_T5.so (38840 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD19": {
+   "file": "libJit_a6700_SD19.so",
+   "sha256": "4fcb06c7ddb32a2be989fe1904b548c575da9465658f29c7c9870e38369d95ad",
+   "size": 39000,
+   "what": "RAM only: bring libJit_a6700_Q5.so (32144 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD20": {
+   "file": "libJit_a6700_SD20.so",
+   "sha256": "9647f6add4982cccb6e2e5dc0899da6409735296fd83dda0ff9403915f296868",
+   "size": 23168,
+   "what": "RAM only: bring libJit_a6700_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD21": {
+   "file": "libJit_a6700_SD21.so",
+   "sha256": "72b9dfead45f4d31ac9dde548405752dc834e3903f9728ed5653cb17cc051397",
+   "size": 23600,
+   "what": "RAM only: bring libJit_a6700_S16.so (16664 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD22": {
+   "file": "libJit_a6700_SD22.so",
+   "sha256": "c1832e0bf6b294e0fa2f104f0ef1c319d1a660c6b6ebc71b8a5d98a2cda3ba1c",
+   "size": 23776,
+   "what": "RAM only: bring libJit_a6700_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD30": {
+   "file": "libJit_a6700_SD30.so",
+   "sha256": "70730daa0ffe442721356e356106500bbdc54dd2e63a691024d3034ca0a0a7fe",
+   "size": 11680,
+   "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
+  },
+  "SD31": {
+   "file": "libJit_a6700_SD31.so",
+   "sha256": "01ae154692cdb5f232210aaab6f1cf355437c23aa718243fc1511f51f861092b",
+   "size": 4240,
+   "what": "RAM only: choose the helper's plan for SD30: og2560_32 (exact 3:2 5952x3968 window test design)"
+  },
+  "SD40": {
+   "file": "libJit_a6700_SD40.so",
+   "sha256": "ca187c9a5c80652a9233b0d7b8e1be29983f9ee84f0a7af7902788bc874ba4f2",
+   "size": 15080,
+   "what": "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"
+  },
+  "SD41": {
+   "file": "libJit_a6700_SD41.so",
+   "sha256": "a602c7bdfa46df6e0db2ac1505ec920d077af228b6e6fef2d46dc40a1c151312",
+   "size": 7272,
+   "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a6700boot and RAM marks)"
+  },
+  "SD42": {
+   "file": "libJit_a6700_SD42.so",
+   "sha256": "2819333acfffa314b2df282867f5013d9781d6a7eeb564dacc8a3d7752a3e095",
+   "size": 20744,
+   "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
+  },
+  "SD50": {
+   "file": "libJit_a6700_SD50.so",
+   "sha256": "22636ff831d4000d1fe5aa891fab0e905368d6e742fddb036fdec3018104bc12",
+   "size": 4216,
+   "what": "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"
+  },
+  "SD51": {
+   "file": "libJit_a6700_SD51.so",
+   "sha256": "a19358cb1a532db842b58e3b9e298318f2ad9eb58e88b53b635b65bcb3724135",
+   "size": 4240,
+   "what": "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"
+  },
+  "SD52": {
+   "file": "libJit_a6700_SD52.so",
+   "sha256": "a77b7fc7ead28e7b703a856b04c4e67d6abafa2383d8ee0708657ea248229591",
+   "size": 4320,
+   "what": "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"
+  },
+  "SD53": {
+   "file": "libJit_a6700_SD53.so",
+   "sha256": "12585ca64fea10f7cd18148705684bd7068adb62f4690760a8080f01c684b9f5",
+   "size": 4880,
+   "what": "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without rear-screen step)"
+  },
+  "SD54": {
+   "file": "libJit_a6700_SD54.so",
+   "sha256": "3481f52d78d9e85c4139aa636bee0d69da20e88cc9498696c7c3fa01d7a075f7",
+   "size": 4224,
+   "what": "RAM only: choose the helper's plan for SD30: og2560si (3840x2560 with XAVC S-I 4K)"
+  },
+  "SD55": {
+   "file": "libJit_a6700_SD55.so",
+   "sha256": "3567581d9ce9893107ae7a512d8532c5f0f264ca094642bdfb909ae763224545",
+   "size": 4256,
+   "what": "RAM only: choose the helper's plan for SD30: og2560full (contributed 3840x2560 24/25/50p HS/S/S-I)"
+  },
+  "SD56": {
+   "file": "libJit_a6700_SD56.so",
+   "sha256": "b95117ac3ff2c12f05984745b9a48e25e83538d1b085fcbacadd3c274e9be61b",
+   "size": 4280,
+   "what": "RAM only: choose the helper's plan for SD30: og2560pal50 (PAL 50p open gate)"
+  },
+  "SD57": {
+   "file": "libJit_a6700_SD57.so",
+   "sha256": "8b12762394bed9110c8fdaa948b487b6bcd64b720ed934604806bb77d4726359",
+   "size": 4208,
+   "what": "RAM only: choose the helper's plan for SD30: og57 (5760x3840 open gate, 260 Mbps, MP4 headers)"
+  },
+  "SD58": {
+   "file": "libJit_a6700_SD58.so",
+   "sha256": "afe91852d4a6d1a467811bc1548ede735d3a3abc06ab9c924dbfeed77e128e5e",
+   "size": 4320,
+   "what": "FLASH (one empty file): switch the start-up hook off (/etc/a6700boot/off)"
+  },
+  "SD59": {
+   "file": "libJit_a6700_SD59.so",
+   "sha256": "f77b1caac94598b2b380baf7d1f0aecb96e883fe04eb313f182f2b35a19ab621",
+   "size": 3776,
+   "what": "FLASH: switch the start-up hook on again (removes /etc/a6700boot/off)"
+  }
+ }
+}
