@@ -1,0 +1,130 @@
+{
+ "design": "ftpbkclamp_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "title": "FTP Backup-only clamp: flash Backup_write of FTP_FUNCTION (0x02cf03e0) and AUTO_FTP_TRANSFER (0x02cf03e8) with low byte 0x00 (ON) is stored as 0x01 (OFF); caller buffers and live RAM state are never written; 0 bytes of BSS RAM; OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "source": "own design",
+ "artifact_sha256": {
+  "appFw.so": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3"
+ },
+ "hooks": [
+  "0x31ec3d0",
+  "0x31ec78c",
+  "0x31ecfa8",
+  "0x356ee4c"
+ ],
+ "ram": [],
+ "window": [
+  "0x1752010",
+  "0x1752070"
+ ],
+ "bkids": [
+  "0x2cf03e0",
+  "0x2cf03e8"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752010",
+   "va": "0x1752010",
+   "old": "68da9f040000000001010000db010000",
+   "new": "0f7c8052ef59a0720e781c12df010f6b",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752020",
+   "va": "0x1752020",
+   "old": "000000000000000020dc9f0400000000",
+   "new": "a1000054810000b42e0040394e000035",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752030",
+   "va": "0x1752030",
+   "old": "01010000db0100000000000000000000",
+   "new": "81010010a77378140f7c8052ef59a072",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752040",
+   "va": "0x1752040",
+   "old": "d8dd9f040000000001010000db010000",
+   "new": "8e781c12df010f6b81000054bf1c0072",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752050",
+   "va": "0x1752050",
+   "old": "000000000000000090df9f0400000000",
+   "new": "41000054a50040b2a41703a97d737814",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1752060",
+   "va": "0x1752060",
+   "old": "01010000db0100000000000000000000",
+   "new": "01000000000000000000000000000000",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x31ec3d0",
+   "va": "0x31ec3d0",
+   "old": "c00a0e94",
+   "new": "10979597",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x31ec3d0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x31ec78c",
+   "va": "0x31ec78c",
+   "old": "d1090e94",
+   "new": "21969597",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x31ec78c"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x31ecfa8",
+   "va": "0x31ecfa8",
+   "old": "ca070e94",
+   "new": "1a949597",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x31ecfa8"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x356ee4c",
+   "va": "0x356ee4c",
+   "old": "a41703a9",
+   "new": "7b8c8717",
+   "code": true,
+   "note": "hook_ftpbkclamp_backup_thread_stp"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

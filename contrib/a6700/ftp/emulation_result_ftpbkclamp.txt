@@ -1,0 +1,21 @@
+PASS  design: 10 sites (6 cave chunks + 4 hooks)
+PASS  check at stock (f36): READY, 0 writes, 0 bad
+PASS  apply (f37): DONE, 10 writes
+PASS  apply (f37): cave chunks written first in order, hooks last
+PASS  apply (f37): all sites match new bytes bit-exact
+PASS  check after apply (f36): APPLIED, 0 writes
+PASS  re-apply (f37): NOTHING TO DO, 0 writes
+PASS  put back (f38): DONE, 10 writes
+PASS  put back (f38): hooks restored first in reverse, then cave chunks in reverse
+PASS  put back (f38): all sites restored bit-exact to stock
+PASS  put back at stock (f38): NOTHING TO DO
+PASS  refusal (1-bit flip): 51/51 cases refused with 0 writes []
+PASS  rollback: 40/40 fault-injected cases restored cleanly []
+PASS  live appFw.so Backup clamp at 0x0 (solo): 26/26 passed
+PASS  live appFw.so Backup clamp at 0x7f80000000 (solo): 26/26 passed
+PASS  live appFw.so Backup clamp at 0x5555000000 (solo): 26/26 passed
+PASS  live appFw.so Backup clamp at 0x0 (co-resident w/ bkclamp3): 28/28 passed
+PASS  live appFw.so Backup clamp at 0x7f80000000 (co-resident w/ bkclamp3): 28/28 passed
+PASS  live appFw.so Backup clamp at 0x5555000000 (co-resident w/ bkclamp3): 28/28 passed
+
+19 passed, 0 failed
