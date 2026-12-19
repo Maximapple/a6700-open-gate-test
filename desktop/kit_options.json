@@ -192,6 +192,27 @@
     "playback-putback"
    ],
    "text": "put back the four playback steps."
+  },
+  {
+   "name": "Shutter angle 3 check",
+   "args": [
+    "shutterangle3-check"
+   ],
+   "text": "READ-ONLY check (C36): verify shutterangle3_a6700_v1 guards and 176 sites in appFw.so. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Shutter angle 3 apply",
+   "args": [
+    "shutterangle3"
+   ],
+   "text": "apply True Shutter Angle 3.0 (C37, shutterangle3_a6700_v1): 19 angles (360..5.6 deg, default 180 deg) with centered dual-plane OSD, Movie/S&Q/Flex-TV auto-sync, and C1 toggle. 100% volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Shutter angle 3 putback",
+   "args": [
+    "shutterangle3-putback"
+   ],
+   "text": "put back True Shutter Angle 3.0 (C38): remove the 14 appFw.so hooks and zero the RX cave."
   }
  ]
 }
