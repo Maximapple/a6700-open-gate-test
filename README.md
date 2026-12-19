@@ -181,3 +181,9 @@ Nothing of the contributor's kit is in this repository: not its programs, not it
 ## Credits
 
 The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_a6700_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-6700 2.00, site `0xa7d2d8` (getter `0xa7d2d2+6`), `a6100078` -> `a6100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a6700/lensaf/README.md`](contrib/a6700/lensaf/README.md).
