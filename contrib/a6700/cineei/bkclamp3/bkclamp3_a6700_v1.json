@@ -1,0 +1,135 @@
+{
+ "design": "bkclamp3_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700 (A6700), firmware 2.00",
+ "title": "Backup-only clamp, third generation (OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE): clamps saved Log Shooting payload 2/3 -> 1 in Backup_write for the two known callers without touching caller buffer or live RAM",
+ "source": "own design ported from zve1/pr50-cineei bkclamp3_zv_v1 & a7cii bkclamp3_c2_v1",
+ "artifact_sha256": {
+  "appFw.so": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3"
+ },
+ "hooks": [
+  "0x176b6d0"
+ ],
+ "window": [
+  "0x1751020",
+  "0x17510b0"
+ ],
+ "ram": [
+  "0x148e8f20",
+  "0x148e8f30"
+ ],
+ "bkids": [
+  "0x2cf1018"
+ ],
+ "callers": {
+  "worker_ret": "0x31ec790",
+  "thread_ret": "0x356ee94",
+  "thread_call": "0x356ee90",
+  "wrapper": "0x356eed0"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751020",
+   "va": "0x1751020",
+   "old": "b0b99f04000000000101000052010000",
+   "new": "0f038252ef59a0722e000f4bdf050071",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751030",
+   "va": "0x1751030",
+   "old": "000000000000000068bb9f0400000000",
+   "new": "c2030054a20300b44e004039ce090051",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751040",
+   "va": "0x1751040",
+   "old": "01010000520100000000000000000000",
+   "new": "df090071220300540f00001011098252",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751050",
+   "va": "0x1751050",
+   "old": "20bd9f04000000000101000052010000",
+   "new": "b12ea072ef0111cbce030fcb11f29852",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751060",
+   "va": "0x1751060",
+   "old": "0000000000000000d8be9f0400000000",
+   "new": "d163a072df0111eb0001005491d29d52",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751070",
+   "va": "0x1751070",
+   "old": "01010000520100000000000000000000",
+   "new": "d16aa072df0111eb81010054b08c09f0",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751080",
+   "va": "0x1751080",
+   "old": "90c09f04000000000101000052010000",
+   "new": "10a23c9103000014b08c09f010823c91",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1751090",
+   "va": "0x1751090",
+   "old": "000000000000000048c29f0400000000",
+   "new": "4e0040f9cefd48d3cedd78d3ce0140b2",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17510a0",
+   "va": "0x17510a0",
+   "old": "01010000520100000000000000000000",
+   "new": "0e0200f9e20310aa70be01d08a690014",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x176b6d0",
+   "va": "0x176b6d0",
+   "old": "b0bd0190",
+   "new": "5496ff17",
+   "code": true,
+   "note": "Backup_write@PLT[0] -> bkclamp3 cave"
+  }
+ ],
+ "not_checked": [
+  "on physical A6700 hardware (OFFLINE-EMULATED ONLY)"
+ ]
+}
