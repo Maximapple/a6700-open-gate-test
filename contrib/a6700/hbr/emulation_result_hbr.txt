@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: hbr_a6700_v1 (a6700 2.00)
+e19: libJit_a6700_e19.so 27560 B sha256=c68aec35f6b388dd6657d9155b08b110aa7765ecd409ccf933612bbda30b1353
+e20: libJit_a6700_e20.so 27568 B sha256=34e15932b86f01b369e4dd3c7baa1a7d9a1fa60b99df82abd8dd9d143a2cf584
+PASS apply: 0B lm + 458B av writes (160 sites, 40 profiles: 16x 300M/L6.1 + 24x 200M/L6.0)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (0 lm + av restored writes)
+PASS 1-bit flip refusals: 204/204 (0 writes)
+PASS 4224-width conflict refusal: 0 writes
