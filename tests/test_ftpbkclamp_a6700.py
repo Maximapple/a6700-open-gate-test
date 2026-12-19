@@ -14,9 +14,9 @@ EMU_RES = ROOT / "contrib/a6700/ftp/emulation_result_ftpbkclamp.txt"
 HELPER = ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper_a6700"
 
 PINS = {
-    "libJit_a6700_f36.so": (16320, "8a8e9a73c989cde7"),
-    "libJit_a6700_f37.so": (17920, "5d7461d1714215fa"),
-    "libJit_a6700_f38.so": (17976, "6e129fab648885fa"),
+    "libJit_a6700_f36.so": (17416, "08adac36f19a11fa"),
+    "libJit_a6700_f37.so": (19048, "808ebf3c70008798"),
+    "libJit_a6700_f38.so": (19168, "f6a8e79516c4b29a"),
 }
 
 
@@ -27,8 +27,8 @@ def test_design_invariants() -> None:
     assert d["ram"] == []
     assert d["bkids"] == ["0x2cf03e0", "0x2cf03e8"]
     lo, hi = (int(x, 16) for x in d["window"])
-    # Disjoint from cineei2 (0x1750000..0x17500c0) and bkclamp3 (0x1751020..0x17510b0)
-    assert hi <= 0x1750000 or lo >= 0x17510B0
+    # Disjoint from cineei2 (0x1750000..0x17500c0), bkclamp3 (0x1751020..0x17510b0), and aspect_bkclamp (0x1752010..0x17520d4)
+    assert hi <= 0x1750000 or lo >= 0x17520D4
     assert len(d["patches"]) == 10
     assert sum(1 for p in d["patches"] if p["kind"] == "S-hook") == 4
 

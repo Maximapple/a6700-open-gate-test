@@ -9,7 +9,7 @@ stock firmware with zero stuck orange FTP! icon.
 
 Composes with bkclamp3 (PR #40) in either order with zero overlapping bytes,
 zero guard collisions, and zero bytes of writable BSS RAM used (uses a read-only
-CONST_OFF constant inside the dead .rela.dyn cave at 0x17d4208..0x17d4268).
+CONST_OFF constant inside the dead .rela.dyn cave at 0x1753000..0x1753060).
 """
 import hashlib
 import json
@@ -89,8 +89,8 @@ def main(appfw_path, out_dir):
     by = {nm(s[0]): s for s in secs}
     rela = by[".rela.dyn"]
 
-    # Aligned whole 24-byte dead ABS64 records in .rela.dyn (after cineei2's 0x17d4170, before lcdcycle's 0x17d6000)
-    cave = next(a for a in range(0x1752000, 0x1752100, 4) if (a - rela[3]) % 24 == 0)
+    # Aligned whole 24-byte dead ABS64 records in .rela.dyn (disjoint from cineei2 0x1750000, bkclamp3 0x1751020, aspect_bkclamp 0x1752010)
+    cave = next(a for a in range(0x1753000, 0x1753100, 4) if (a - rela[3]) % 24 == 0)
     cave_size = 96
     assert rela[3] <= cave and cave + cave_size <= rela[3] + rela[5]
     assert all((u32(z, cave + 8 + 24 * k) & 0xFF) == 0x01 and struct.unpack_from("<q", z, cave + 16 + 24 * k)[0] == 0 for k in range(cave_size // 24))
