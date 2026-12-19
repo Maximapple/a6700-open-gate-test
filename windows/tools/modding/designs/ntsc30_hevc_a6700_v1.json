@@ -1,0 +1,52 @@
+{
+  "design": "ntsc30_hevc_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "artifact": "appFw.so (PT_LOAD[0] RAM via COW mprotect)",
+  "appfw_sha256": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3",
+  "rd_func": {
+    "off": "0x352a400",
+    "len": "0x12a8",
+    "sha256": "a7128c776e40297962a11bb15d679eb45312e3ddb1cc82dd19184ccc4b6facf4"
+  },
+  "s_func": {
+    "off": "0x352415c",
+    "len": "0x2c74",
+    "sha256": "916adaf6bd5a8d91196c9ba638bbd88c922d72d54c06f5bab1825b0d27764ea3"
+  },
+  "sites": [
+    {
+      "name": "rd_420_br",
+      "off": "0x352a9b0",
+      "old": "0x34000360",
+      "new": "0x34ffff60"
+    },
+    {
+      "name": "rd_422_br",
+      "off": "0x352a9b8",
+      "old": "0x54000480",
+      "new": "0x54ffff60"
+    },
+    {
+      "name": "s_420_mov",
+      "off": "0x352478c",
+      "old": "0xb900027f",
+      "new": "0x528000a0"
+    },
+    {
+      "name": "s_420_b",
+      "off": "0x3524790",
+      "old": "0x17fffff5",
+      "new": "0x17fffff4"
+    },
+    {
+      "name": "s_422_mov",
+      "off": "0x352475c",
+      "old": "0x52800040",
+      "new": "0x528000e0"
+    }
+  ],
+  "rate_check_note": "libmpr.so getMediaTransferRateCheckType_Normal_HEVC_Long_4K contains rows only for fps_cls 0 (50/60p), 3 (24p), and 4 (100/120p). NTSC 29.97p (fps_code 4/6 -> fps_cls 1) returns rate_class 0 unless card-speed check is disabled or norm_fps maps 4,6->3."
+}
