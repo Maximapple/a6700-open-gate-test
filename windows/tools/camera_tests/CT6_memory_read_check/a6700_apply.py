@@ -107,7 +107,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "fhd60-oversample": ("OS41",), "fhd60-oversample-putback": ("OS42",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -370,9 +372,15 @@ def main():
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or a test: end with the read-only dump on MOVIE (a second connection)")
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
+    ap.add_argument("--fhd60-oversample", action="store_true", help="with fhd60-oversample, fhd60-oversample-putback, screen, or screen-putback: also apply/put back 1080p 59.94p/50p 6K oversampling (OS41/OS42; incompatible with Open Gate L5/T5)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
+    if a.fhd60_oversample:
+        if a.what in APPLY_SETS + PUTBACK_SETS + TESTS:
+            raise SystemExit("--fhd60-oversample is incompatible with Open Gate sensor steps (L5/T5 widen 0x0820 to 3876/3968 rows > 16.68 ms 59.94p budget). Cold-boot and run fhd60-oversample standalone. Nothing was sent.")
+        if a.what not in ("fhd60-oversample", "fhd60-oversample-putback", "screen", "screen-putback"):
+            raise SystemExit("--fhd60-oversample goes with fhd60-oversample, fhd60-oversample-putback, screen, or screen-putback. Nothing was sent.")
     steps = STEPS[a.what]
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
@@ -385,7 +393,12 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    if a.fhd60_oversample and a.what not in ("fhd60-oversample", "fhd60-oversample-putback"):
+        if a.what.endswith("-putback"):
+            steps = STEPS["fhd60-oversample-putback"] + steps
+        else:
+            steps = steps + STEPS["fhd60-oversample"]
+    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "fhd60-oversample") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -451,6 +464,10 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what in ("fhd60-oversample", "fhd60-oversample-putback"):
+        say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41/OS42): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Redirects 1080p 59.94p/50p from 0x0B20 (3x3 skip) to stock 0x0820 (5952x3348 6K 1:1 readout, 15.81 ms).")
+        say("  Requires the stock 3348-row sensor window; OS41 enforces read-only stock sensor-window guards before any CP write.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -500,6 +517,11 @@ def main():
         say("The files are 5760x3840. They do not play in the camera: check them on a computer. Do not open playback while this is applied.")
     if a.what == "playback":
         say("Playback: open one 3840x2560 clip in the camera. If it says 'Unable to display', do NOT try again; run dump_info and send camera_private.")
+    if a.what == "fhd60-oversample" or "OS41" in steps:
+        say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41) is applied in coprocessor RAM (OFFLINE-EMULATED ONLY — not yet tested on physical hardware).")
+        say("  To return to stock: fhd60-oversample-putback (OS42), or battery out for 10 seconds.")
+    elif a.what == "fhd60-oversample-putback":
+        say("fhd60_oversample_a6700_v1 (OS42) is put back to stock (1080p 59.94p/50p uses 0x0B20 again).")
     if "S16" in steps:
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")

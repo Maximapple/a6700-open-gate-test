@@ -178,6 +178,17 @@ Battery out for 10 seconds. Or run the matching put-back launcher.
 
 Nothing of the contributor's kit is in this repository: not its programs, not its runner, not its app. `helper_a6700/contrib_libs.json` holds only the hashes of its 17 programs.
 
+## 1080p 59.94p / 50p 6K Oversampling (`fhd60_oversample_a6700_v1`, `OS41` / `OS42`)
+
+**Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware** (Capstone + Unicorn ARM32/ARM64 emulation on A6700 2.00 `cpapp-b.bin`).
+
+Four Thumb-2 `MOV.W` instructions in `LiveGetMode` (`0x00b0d978`/`0x00b0d97c`) and `RecGetMode` (`0x004b45c6`/`0x004b45ca`) redirect 1080p 59.94p (NTSC) / 50p (PAL) from drive mode `0x0B20` (Col 4, `1984x1116` 3x3 skip) to stock 4K60 drive mode `0x0820` (Col 1, `5952x3348` 6K 1:1 readout, `15.81 ms`). The camera continues to encode `1920x1080`. Volatile coprocessor RAM only; a cold boot (battery out 10 s) or `OS42` restores stock.
+
+- Incompatible with Open Gate `L5` / `T5` (which widen `0x0820` to `3876`/`3968` rows > `16.68 ms` 59.94p frame budget). `a6700_apply.py` refuses to combine `--fhd60-oversample` with Open Gate steps, and `OS41` enforces 4 read-only stock sensor-window guards plus 3 code-anchor guards before any CP write.
+- Launchers: `windows/fhd60_oversample_apply.cmd`, `windows/fhd60_oversample_putback.cmd`, `macos/fhd60_oversample_apply.command`, `macos/fhd60_oversample_putback.command`.
+- CLI: `python a6700_apply.py fhd60-oversample` / `fhd60-oversample-putback` (steps `OS41`/`OS42`, levels `6241`/`6242`).
+- Reproducible build: `sh windows/tools/camera_tests/CT6_memory_read_check/helper_a6700/build_a6700_fhd60.sh`.
+
 ## Credits
 
-The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).
+The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. 1080p 59.94p/50p 6K oversampling is ported from `@gudelgado1`'s FX30 6.01 patch (`fx30-open-gate-test#34`) and `a6700-open-gate-test#21`. USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).
