@@ -119,7 +119,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # FX2-style AWB priority & third-party lens AF filter bypass (volatile CP RAM only; OFFLINE-EMULATED ONLY)
          "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
          "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
-         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",)}
+         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",),
+         "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [

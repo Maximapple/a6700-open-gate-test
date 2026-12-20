@@ -1,0 +1,51 @@
+{
+  "design": "lutck_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_code_slots": true,
+  "still_flags_zero": true,
+  "artifact": "appFw.so (PT_LOAD[0] RX flag bytes only; zero flash/backup writes)",
+  "appfw_sha256": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3",
+  "model_col": 9,
+  "ncols": 10,
+  "display_lut_switch_menu_id": "0x4bf",
+  "select_lut_menu_id": "0x19a",
+  "overlaps_native_3dlut": false,
+  "hw_caveat": "Unverified on physical hardware whether stock User-LUT bodies use legacy menu IDs or a separate LUT key path.",
+  "words": [
+    {
+      "va": "0x3777200",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x3777204",
+      "stock": "00000000",
+      "patched": "00010000"
+    },
+    {
+      "va": "0x3796bf8",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x3796bfc",
+      "stock": "00000000",
+      "patched": "00010101"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_a6700_lutck_apply.so",
+      "bytes": 6096,
+      "sha256": "8c0ef7119f48950ddc59bf48ccb463e9d1fe93ad6072278c6ced75092ba9a104"
+    },
+    "putback": {
+      "file": "libJit_a6700_lutck_putback.so",
+      "bytes": 6056,
+      "sha256": "a8a630d767d9240f3af59957b857142f643bb767681303c5c94a1609ddb754ea"
+    }
+  }
+}
