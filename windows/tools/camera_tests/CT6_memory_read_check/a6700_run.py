@@ -161,10 +161,20 @@ WRITE_STEPS = {
              "apply desqueeze_photo_protect_a6700_v1 (VDF DSQ_CALC photo-mode aspect protection, 36 B; OFFLINE-EMULATED ONLY)"),
     "DP17": ("libJit_a6700_dsqprot_putback.so", "46fa4c769a53d280d2ec24dedaae2b4448157bf53a4b75f64124a7fe8cf3804f",
              "put back desqueeze_photo_protect_a6700_v1 (restore stock VDF DSQ_CALC; OFFLINE-EMULATED ONLY)"),
+    # HL16 / HL17: Electronic level on EVF/LCD Histogram DISP screens (histlvl_a6700_v1; 2 .rodata bytes in appFw.so; OFFLINE-EMULATED ONLY).
+    "HL16": ("libJit_a6700_histlvl_apply.so", "47bdbf9161492cc520c59b7b7ee7f61452ca9c6012fc04ecc7f30ec25fff5a1c",
+             "apply histlvl_a6700_v1 (electronic level on EVF/LCD Histogram DISP; 2 .rodata bytes; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_a6700_histlvl_putback.so", "d2c6c8475e36a4706da8e5bec8edaae616f99b275176cdc4ed895e275cd6b26d",
+             "put back histlvl_a6700_v1 (restore stock Histogram DISP visibility; OFFLINE-EMULATED ONLY)"),
+    # VN16 / VN17: Video NR Off (vnroff_a6700_v1; Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    "VN16": ("libJit_a6700_vnroff_apply.so", "aca256a387b30e5d695eb454f1891690746c5eb3d673e7f50436ffb8b793d8ea",
+             "apply vnroff_a6700_v1 (Video NR Off Temporal+Spatial Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "VN17": ("libJit_a6700_vnroff_putback.so", "b843ea23d13dfa840e228cf71706c0be5a156d27d2ad7beaa1b5b085604dbd4e",
+             "put back vnroff_a6700_v1 (restore stock CamNrv/CAMNRS/IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700, "HL": 7800, "VN": 7900}
 
 
 def _step_parts(key):

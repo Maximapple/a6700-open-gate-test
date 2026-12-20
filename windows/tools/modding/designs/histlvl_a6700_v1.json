@@ -1,0 +1,41 @@
+{
+  "design": "histlvl_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "artifact": "appFw.so",
+  "artifact_sha256": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Electronic level on EVF/LCD Histogram DISP screens (2 raw .rodata bytes in appFw.so, 0 caves, 0 hooks). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000",
+      "rw": false
+    },
+    {
+      "addr": "0x38199d4",
+      "bytes": "00000100",
+      "rw": false
+    },
+    {
+      "addr": "0x381e318",
+      "bytes": "00000100",
+      "rw": false
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x38199d7",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    },
+    {
+      "addr": "0x381e31b",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    }
+  ]
+}

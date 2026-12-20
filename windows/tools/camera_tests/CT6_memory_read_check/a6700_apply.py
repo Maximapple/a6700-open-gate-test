@@ -123,7 +123,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",),
          "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",),
          "oversampled-1080p60": ("HD16",), "oversampled-1080p60-putback": ("HD17",),
-         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",)}
+         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
+         "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
+         "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -444,7 +446,7 @@ def main():
             steps = steps + STEPS["fhd60-oversample"]
     if a.zpd_fix:
         steps = steps + STEPS["opengate-zpd-fix"] if a.what in APPLY_SETS else STEPS["opengate-zpd-fix-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix", "oversampled-1080p60", "desqueeze-photo-protect") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix", "oversampled-1080p60", "desqueeze-photo-protect", "histogram-level-overlay", "video-nr-off") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]

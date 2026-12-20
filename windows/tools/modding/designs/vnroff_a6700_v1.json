@@ -1,0 +1,41 @@
+{
+  "design": "vnroff_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Video NR Off (Temporal CamNrv D840 + Spatial CAMNRS/IsCamNrsDisabled, Gen-2, 3x1 B writes in cpapp-b.bin, 0 caves; 0 overlap with existing a6700 designs). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x76ce00",
+      "bytes": "06e0002313604df6400290f8240088500120c1f810097047"
+    },
+    {
+      "addr": "0x380d90",
+      "bytes": "392099f88a01012805d100207082c6e90000b060f1e099f8"
+    },
+    {
+      "addr": "0x382710",
+      "bytes": "1af80010032902d201f0010004e00ff64040a6f347f00020"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x76ce0e",
+      "old": "88",
+      "new": "8b"
+    },
+    {
+      "addr": "0x380d98",
+      "old": "05",
+      "new": "ff"
+    },
+    {
+      "addr": "0x382718",
+      "old": "01",
+      "new": "41"
+    }
+  ]
+}
