@@ -451,8 +451,8 @@
   },
   "SD42": {
    "file": "libJit_a6700_SD42.so",
-   "sha256": "250b11736716c8674a02e1c66bfae600fa5633d84ac9fe9992fe6e031a22053d",
-   "size": 20744,
+   "sha256": "c2381c61bb2c64b283b094c7847d46b9bf2d20a62e33150219c686685250f22b",
+   "size": 22200,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
   "SD50": {

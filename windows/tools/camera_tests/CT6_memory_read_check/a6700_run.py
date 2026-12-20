@@ -142,7 +142,7 @@ LOADER_STEPS = {
     "SD31": ("sdboot/libJit_a6700_SD31.so", "01ae154692cdb5f232210aaab6f1cf355437c23aa718243fc1511f51f861092b", "RAM only: choose the helper's plan for SD30: og2560_32 (exact 3:2 5952x3968 window test design)"),
     "SD40": ("sdboot/libJit_a6700_SD40.so", "039fa638c15e42ed094dc30e0d728d1f21a71024ad7459360ec2127ff0c9f4f9", "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_a6700_SD41.so", "a602c7bdfa46df6e0db2ac1505ec920d077af228b6e6fef2d46dc40a1c151312", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a6700boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_a6700_SD42.so", "250b11736716c8674a02e1c66bfae600fa5633d84ac9fe9992fe6e031a22053d", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_a6700_SD42.so", "c2381c61bb2c64b283b094c7847d46b9bf2d20a62e33150219c686685250f22b", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_a6700_SD50.so", "22636ff831d4000d1fe5aa891fab0e905368d6e742fddb036fdec3018104bc12", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_a6700_SD51.so", "a19358cb1a532db842b58e3b9e298318f2ad9eb58e88b53b635b65bcb3724135", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
     "SD52": ("sdboot/libJit_a6700_SD52.so", "a77b7fc7ead28e7b703a856b04c4e67d6abafa2383d8ee0708657ea248229591", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
