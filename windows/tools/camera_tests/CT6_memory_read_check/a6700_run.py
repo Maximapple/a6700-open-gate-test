@@ -122,12 +122,26 @@ WRITE_STEPS = {
             "apply bkclamp3_a6700_v1 (Backup_write PLT Log Shooting 2/3 -> 1 clamp; volatile RAM only; OFFLINE-EMULATED ONLY)"),
     "k38": ("libJit_a6700_bkclamp3_38.so", "bc70235e469dc84b49787b03654552a60c1df59237e16f7f04ab497264b71688",
             "put back bkclamp3_a6700_v1 (restores Backup_write@PLT[0] and zeroes RX cave)"),
+    # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "OS41": ("libJit_a6700_OS41.so", "a42d50d48a8daccf04e60fd2cc37bdcf4c1d629f36fe69d88d326c4ae927d2bf",
+             "apply fhd60_oversample_a6700_v1 (1080p 59.94p/50p 6K oversampling: 4 Thumb-2 sites 0x0B20->0x0820 + stock sensor-window guards; OFFLINE-EMULATED ONLY)"),
+    "OS42": ("libJit_a6700_OS42.so", "c35f9a079f7d6739dc484c5ecb70f1ca4186c6eb3019739241dff571fb800807",
+             "put back fhd60_oversample_a6700_v1 (restore stock 1080p 59.94p/50p 0x0B20 readout)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200}
+
+
+def _step_parts(key):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", key)
+    if not m:
+        raise ValueError("unexpected step key: %r" % (key,))
+    return m.group(1), m.group(2)
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "C": 5100, "E": 5200, "i": 5300, "k": 5400}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
 # The contributor's own kit (a6700-opengate v1.0) loads its libraries the same way. A run of that kit which was cut off can have left one on
@@ -162,7 +176,7 @@ def write_result(data):
     if WHICH in READ_ONLY_STEPS:
         outcome = verdict.split(": ")[1] if verdict and ": " in verdict else "UNKNOWN"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -449,12 +463,13 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py or pytest Unicorn harnesses; here only the session flow is simulated
+        lvl = _step_parts(WHICH)[1]
         if WHICH in READ_ONLY_STEPS:
             text = ("readcheck 1 level %s\neuid 0\n== level %s: check (read-only)\n"
                     "== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n"
-                    "== done, bytes written before this line: 0\n") % (WHICH[1:], WHICH[1:])
+                    "== done, bytes written before this line: 0\n") % (lvl, lvl)
             return text.encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a6700

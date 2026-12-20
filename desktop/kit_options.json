@@ -235,6 +235,20 @@
     "--putback"
    ],
    "text": "put back the Cine EI bundle (k38 -> i38 -> E38): clamp live Log Shooting <= 1 and restore Backup_write, LS class slot, hooks, cells, counters, Base ISO High, and UI bytes."
+  },
+  {
+   "name": "FHD60 oversample apply",
+   "args": [
+    "fhd60-oversample"
+   ],
+   "text": "6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41): redirects 0x0B20 to stock 0x0820 (5952x3348). Incompatible with Open Gate L5/T5; enforces stock sensor-window guards. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "FHD60 oversample putback",
+   "args": [
+    "fhd60-oversample-putback"
+   ],
+   "text": "put 1080p 59.94p/50p back to stock 0x0B20 readout (OS42)."
   }
  ]
 }

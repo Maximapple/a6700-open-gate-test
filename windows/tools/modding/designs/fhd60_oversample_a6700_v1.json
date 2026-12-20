@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "design": "fhd60_oversample_a6700_v1",
+  "build": "a6700_200",
+  "camera": "ILCE-6700 (A6700)",
+  "firmware": "2.00",
+  "version_txt": "32001_06.2025052401",
+  "title": "1080p 59.94p/50p 6K-oversampled readout (0x0B20 Col 4 -> 0x0820 Col 1, stock sensor window only)",
+  "credit": "Ported from gudelgado1's FX30 6.01 1080p oversampling patch (fx30#34) and a6700-open-gate-test#21 (GPL-3.0-only)",
+  "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (Capstone + Unicorn ARM32/AArch64; zero camera/USB contact)",
+  "target_binary": "cpapp-b.bin",
+  "mechanism": "volatile coprocessor RAM patch via libJit/CT6 (ram_address = 0x108000 + file_off); cold boot or battery pull restores stock",
+  "persistent_writes": false,
+  "incompatible_with": [
+    "ogsq_a6700_200",
+    "ogsq_a6700_v1",
+    "ogsq32_a6700_v1"
+  ],
+  "artifact_sha256": {
+    "cpapp-b.bin": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559"
+  },
+  "cpapp_bounds": {
+    "load_base": "0x108000",
+    "file_size": "0x1110058",
+    "ram_end": "0x1218058",
+    "all_patches_and_guards_in_cpapp": true
+  },
+  "patches": [
+    {
+      "id": "A1",
+      "binary": "cpapp-b.bin",
+      "function": "LiveGetMode (0x00b0d84a..0x00b0d9ba)",
+      "file_off": "0xa05978",
+      "ram_address": "0x00b0d978",
+      "page": "0x00b0d000",
+      "length": 4,
+      "old": "4ff43266",
+      "new": "4ff40266",
+      "code": true,
+      "old_asm": "mov.w r6, #0xb20",
+      "new_asm": "mov.w r6, #0x820",
+      "note": "LiveGetMode 1080p59.94/50p drive mode r6: 0x0b20 (Col 4, 3x3 skip) -> 0x0820 (Col 1, 6K 1:1 5952x3348)"
+    },
+    {
+      "id": "A2",
+      "binary": "cpapp-b.bin",
+      "function": "LiveGetMode (0x00b0d84a..0x00b0d9ba)",
+      "file_off": "0xa0597c",
+      "ram_address": "0x00b0d97c",
+      "page": "0x00b0d000",
+      "length": 4,
+      "old": "4ff43261",
+      "new": "4ff40261",
+      "code": true,
+      "old_asm": "mov.w r1, #0xb20",
+      "new_asm": "mov.w r1, #0x820",
+      "note": "LiveGetMode 1080p59.94/50p drive mode check arg r1: 0x0b20 -> 0x0820"
+    },
+    {
+      "id": "A3",
+      "binary": "cpapp-b.bin",
+      "function": "RecGetMode (0x004b4434..0x004b4670)",
+      "file_off": "0x3ac5c6",
+      "ram_address": "0x004b45c6",
+      "page": "0x004b4000",
+      "length": 4,
+      "old": "4ff43266",
+      "new": "4ff40266",
+      "code": true,
+      "old_asm": "mov.w r6, #0xb20",
+      "new_asm": "mov.w r6, #0x820",
+      "note": "RecGetMode 1080p59.94/50p drive mode r6: 0x0b20 -> 0x0820 (Thumb-2 2-byte aligned, addr & 3 == 2)"
+    },
+    {
+      "id": "A4",
+      "binary": "cpapp-b.bin",
+      "function": "RecGetMode (0x004b4434..0x004b4670)",
+      "file_off": "0x3ac5ca",
+      "ram_address": "0x004b45ca",
+      "page": "0x004b4000",
+      "length": 4,
+      "old": "4ff43261",
+      "new": "4ff40261",
+      "code": true,
+      "old_asm": "mov.w r1, #0xb20",
+      "new_asm": "mov.w r1, #0x820",
+      "note": "RecGetMode 1080p59.94/50p drive mode check arg r1: 0x0b20 -> 0x0820 (Thumb-2 2-byte aligned, addr & 3 == 2)"
+    }
+  ],
+  "guards": [
+    {
+      "id": "SG1",
+      "binary": "cpapp-b.bin",
+      "file_off": "0xcbfc06",
+      "ram_address": "0x00dc7c06",
+      "page": "0x00dc7000",
+      "bytes": "9601",
+      "note": "stock sensor-window guard: crop[2] (0x0820) start row 406 (L5=214, T5/ogsq_a6700_200=94)"
+    },
+    {
+      "id": "SG2",
+      "binary": "cpapp-b.bin",
+      "file_off": "0xdacd28",
+      "ram_address": "0x00eb4d28",
+      "page": "0x00eb4000",
+      "bytes": "140d",
+      "note": "stock sensor-window guard: stream0[2] (0x0820) height 3348 (L5=3876, T5/ogsq_a6700_200=3968)"
+    },
+    {
+      "id": "SG3",
+      "binary": "cpapp-b.bin",
+      "file_off": "0xdad61a",
+      "ram_address": "0x00eb561a",
+      "page": "0x00eb5000",
+      "bytes": "9601",
+      "note": "stock sensor-window guard: lc[2] (0x0820) reg start row 406 (L5=214, T5/ogsq_a6700_200=94)"
+    },
+    {
+      "id": "SG4",
+      "binary": "cpapp-b.bin",
+      "file_off": "0xfc5675",
+      "ram_address": "0x010cd675",
+      "page": "0x010cd000",
+      "bytes": "e7",
+      "note": "stock sensor-window guard: register matrix col 1 first_row low byte 0xe7 (L5=0x27, T5/ogsq_a6700_200=0xaf)"
+    },
+    {
+      "id": "CA1",
+      "binary": "cpapp-b.bin",
+      "file_off": "0x3ac5b0",
+      "ram_address": "0x004b45b0",
+      "page": "0x004b4000",
+      "bytes": "4ff438614ff43866",
+      "note": "RecGetMode 0x0b80 anchor: mov.w r1, #0xb80; mov.w r6, #0xb80"
+    },
+    {
+      "id": "CA2",
+      "binary": "cpapp-b.bin",
+      "file_off": "0x3ac638",
+      "ram_address": "0x004b4638",
+      "page": "0x004b4000",
+      "bytes": "4ff402664ff40261",
+      "note": "RecGetMode 4K60 0x0820 anchor: mov.w r6, #0x820; mov.w r1, #0x820"
+    },
+    {
+      "id": "CA3",
+      "binary": "cpapp-b.bin",
+      "file_off": "0xa05982",
+      "ram_address": "0x00b0d982",
+      "page": "0x00b0d000",
+      "bytes": "4ff402664ff40261",
+      "note": "LiveGetMode 4K60 0x0820 anchor: mov.w r6, #0x820; mov.w r1, #0x820"
+    }
+  ]
+}
