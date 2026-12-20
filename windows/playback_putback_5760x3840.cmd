@@ -1,7 +1,6 @@
 @echo off
-rem A6700 (firmware 2.00): put back 5.7K in-camera playback (PL30 -> PL20).
+rem A6700 (firmware 2.00): put back 5.7K in-camera playback (PL30 -> PL20 -> K20).
 rem OFFLINE-EMULATED ONLY -- not yet tested on physical A6700 hardware.
-rem Cold boot (battery out for 10 seconds) to restore K19 to stock.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.

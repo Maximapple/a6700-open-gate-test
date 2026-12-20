@@ -115,7 +115,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
          "fhd60-oversample": ("OS41",), "fhd60-oversample-putback": ("OS42",),
          # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20", "K20")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -514,7 +514,7 @@ def main():
             say("  STILL ONLY: applies K19 (ogfile57r260_a6700_v1) + PL19 + PL29. Do NOT record while applied; battery pull 10 s when finished.")
             say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
         else:
-            say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
+            say("  Puts back PL30, then PL20, then K20 (matching playback57 symmetry).")
     elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -591,7 +591,7 @@ def main():
     elif a.what == "playback57":
         say("5.7K playback applied (RAM only, STILL ONLY, OFFLINE-EMULATED ONLY). Do NOT record; cold boot (battery out 10 s) when finished.")
     elif a.what == "playback57-putback":
-        say("PL30 and PL20 put back. Cold boot (battery out 10 s) to restore K19 to stock.")
+        say("PL30, PL20, and K20 put back.")
     if "S16" in steps:
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")

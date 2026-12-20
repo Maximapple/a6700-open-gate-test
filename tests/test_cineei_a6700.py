@@ -157,7 +157,8 @@ def test_a6700_apply_cineei_cli(cli_args):
 ])
 def test_unicorn_cineei_emulation(script):
     appfw = os.environ.get("A6700_APPFW", "")
-    assert appfw and Path(appfw).is_file(), "A6700_APPFW must point to A6700 2.00 appFw.so"
+    if not appfw or not Path(appfw).is_file():
+        pytest.skip("A6700_APPFW must point to A6700 2.00 appFw.so")
     r = subprocess.run([sys.executable, "-B", str(script), appfw], capture_output=True, text=True)
     assert r.returncode == 0, f"{script.name} failed:\n{r.stdout}\n{r.stderr}"
     assert "ALL PASS" in r.stdout

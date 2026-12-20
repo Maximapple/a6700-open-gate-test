@@ -262,7 +262,7 @@
    "args": [
     "playback57-putback"
    ],
-   "text": "put back PL30 then PL20 (cold boot to restore K19)."
+   "text": "put back PL30, then PL20, then K20."
   }
  ]
 }

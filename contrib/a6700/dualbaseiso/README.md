@@ -19,7 +19,8 @@ Volatile RAM-only patch for Sony ILCE-6700 firmware `2.00` (`appFw.so`, SHA-256 
 - **Disjoint cave / RW state / PLT chain**:
   - RX cave: `0x01761010..0x01761810` (dead `.rela.dyn` `R_AARCH64_RELATIVE` `0x101` 0-addend records).
   - RW state: `0x148E8400..0x148E8440` (64 B inside `PT_LOAD[1]` zero-BSS).
-  - Sibling chain: PLT+4 (0x0176b6d4), disjoint between cine-ei (PLT+0) and aspect-markers (PLT+8); cave disjoint from cine-ei (0x01750000/0x01751020), aspect-markers (0x01752010), ftp-bkclamp (0x01753000).
+  - Sibling chain: PLT+4 (`0x0176b6d4`), non-overlapping write between cine-ei (`PLT+0`, `0x0176b6d0`) and aspect-markers (`PLT+8`); cave disjoint from cine-ei (`0x01750000`/`0x01751020`), aspect-markers (`0x01752010`), ftp-bkclamp (`0x01753000`).
+  - **Strict LIFO ordering with `bkclamp3` (`cineei`):** `bkclamp3` carries a read-only `kind=0` guard over `0x0176b6d4..0x0176b6e0` (expecting stock bytes), whereas `dualbaseiso` does not guard `0x0176b6d0`. Apply **`cineei` (`bkclamp3`) first, then `dualbaseiso` (`q37`)**; put back **`dualbaseiso` (`q38`) first, then `cineei-putback` (`bkclamp3`)**.
 - **Pinned steps**: `libJit_a6700_q36.so` (check), `libJit_a6700_q37.so` (apply), `libJit_a6700_q38.so` (putback).
 
 ## Verify
