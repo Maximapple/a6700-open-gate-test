@@ -35,7 +35,8 @@ def _sha256(p: Path) -> str:
 def _extract_addrs(doc: dict) -> set:
     addrs = set()
     for list_key in ("patches", "sites", "entries"):
-        for item in doc.get(list_key, []):
+        items = doc.get(list_key, [])
+        for item in (items if isinstance(items, list) else []):
             if not isinstance(item, dict):
                 continue
             for addr_key in ("va", "addr", "vaddr"):
