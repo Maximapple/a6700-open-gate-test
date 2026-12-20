@@ -681,7 +681,7 @@ def word_designs():
     t, srows, _ = emu_size_table.table(BUILD)
     assert t == 0x199EC7C and srows[8] == (3840, 2160, 0x43E) and srows[9] == (3840, 2160, 0x2D9) and srows[3] == (8192, 4320, 0x43F)
     # the reader of the unit-count setting: movw/movt 0x199eea0, ldrb [.., #0x10], subs #1, cmp #2 (0x4b515c..0x4b516a)
-    assert rd(0x4B515C, 14) == bytes.fromhex("4ef6a062c0f29912127c013ad3b2022b"[:28]), "the split rule's read of the setting is not where it was found"
+    assert rd(0x4B515C, 16) == bytes.fromhex("4ef6a062c0f29912127c013ad3b2022b"), "the split rule's read of the setting is not where it was found"
     known = {}
     for k, (w, h, mid) in enumerate(srows):
         for j, b in enumerate(struct.pack("<2HI", w, h, mid)):

@@ -37,6 +37,8 @@ def phase_a(session, inner):
     auth.start()
     try:
         auth.authenticate()
+    except c.GuardRefusal:
+        raise
     except Exception as exc:
         # The camera may drop off the bus part-way through this exchange. PMCA-RE's own
         # instruction is to run again once the service device has appeared; we just go

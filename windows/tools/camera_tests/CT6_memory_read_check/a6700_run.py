@@ -177,19 +177,22 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
+    nothing_written = next((ln for ln in lines if ln.startswith("!!") and "nothing is written" in ln.lower()), None)
     outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if nothing_written else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     verdict = pick("== level 36 verdict: ")
     if WHICH in READ_ONLY_STEPS:
         outcome = verdict.split(": ")[1] if verdict and ": " in verdict else "UNKNOWN"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
+    header_ok = lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1])
+    complete = any(ln.startswith("== done") for ln in lines[-3:])
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": header_ok,
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
-            "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
-                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "complete": complete,
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good and header_ok and complete,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or nothing_written,
                    "timing_variant": variant, "problem_lines": problems}}
 
 

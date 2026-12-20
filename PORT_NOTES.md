@@ -24,7 +24,7 @@ In 4K the A6700 reads a 5952 × 3348 window of its 6192 × 4128 sensor and scale
 | First-stage picture | 4336 × 2438 | 4336 × 2438 (the window is squeezed 165/191 vertically) |
 | File | 3840 × 2160 | **3840 × 2560**, or 5760 × 3840 in the 5.76K state |
 
-The window is set in two places, and the design changes both: seven cells of the sensor's register matrix (first row, line pairs,
+The window is set in two places, and the design changes both: six cells of the sensor's register matrix (first row, line pairs,
 phase-detect rows, lead-in), and the per-mode tables and picture records that tell the image processor what the sensor sends.
 
 Three things follow from the numbers:
@@ -72,7 +72,7 @@ the FX30 kit's window (`ogsq_fx30_v2`) on the same sensor family, with every byt
 
 ## What each step writes, against the contributed kit's step
 
-Bytes that change (`windows/tools/modding/a6700/compare_a6700_contrib.py`):
+Bytes that change (`windows/tools/modding/a6700/check_a6700_contrib.py`):
 
 | Our step | Against | Result |
 |---|---|---|

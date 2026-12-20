@@ -167,8 +167,11 @@ def last_check():
         res = man.get("results", {})
         f = (res.get("ct6", {}).get("result") or {}).get("s3")
         if res.get("which") in ("check", "dump") and f:       # a dump makes every check the check makes, and gives the same verdict
+            ct6_res = res["ct6"]["result"]
             current = any(v in f.get("header", "") for v in a6700_run.READ_LABELS) and "ILCE-6700 2.00" in f.get("header", "")
-            return folder.name, current and bool(f.get("ready")) and not f.get("identity_differs"), f
+            ok = (current and bool(ct6_res.get("complete")) and bool(f.get("ready"))
+                  and not f.get("identity_differs") and not f.get("problem_lines"))
+            return folder.name, ok, f
     return None
 
 
@@ -292,7 +295,8 @@ def check_ready(facts):
     f = facts.get("s3") or {}
     head = f.get("header", "")
     current = any(v in head for v in a6700_run.READ_LABELS) and "ILCE-6700 2.00" in head
-    ok = bool(facts.get("header_ok")) and current and bool(f.get("ready")) and not f.get("identity_differs")
+    ok = (bool(facts.get("header_ok")) and current and bool(facts.get("complete"))
+          and bool(f.get("ready")) and not f.get("identity_differs") and not f.get("problem_lines"))
     return ok, "%s%s" % (f.get("verdict", "no verdict line"), "" if ok else ": nothing is written unless the read-only check says READY")
 
 
@@ -371,8 +375,9 @@ def one_session_apply(what, plan, shown, applying):
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
-            say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
-                % ("applied" if applying else "put back"))
+            cur = ("step %d (%s)'s state is unknown" % (n, plan[n - 1])) if n else "this step's state is unknown"
+            say("Steps before it are %s, %s, and the rest were not run. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
+                % ("applied" if applying else "put back", cur))
             say("If the camera does not take a second library in one session, run this again after a cold boot with --replug.")
         stop_hints(last.get("step"), ((last.get("ct6") or {}).get("result") or {}).get("s3"))
     ct6 = last.get("ct6") or {}
@@ -412,8 +417,8 @@ def main():
     steps = STEPS[a.what]
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply32, applyfull, apply50, apply57 or their putbacks. Nothing was sent.")
-    if a.no_meta and a.what not in ("apply", "apply32", "apply50"):
-        raise SystemExit("--no-meta goes with apply, apply32 or apply50 (the put back L20 puts back either encoder step). Nothing was sent.")
+    if a.no_meta and a.what not in ("apply", "apply32"):
+        raise SystemExit("--no-meta goes with apply or apply32 (apply50 uses M19, which always writes 3840x2560 MP4 headers; the put back L20 puts back either encoder step). Nothing was sent.")
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if not a.no_screen:
@@ -550,7 +555,7 @@ def main():
         if rc or which != k or not f or not f.get("ok"):
             say()
             say("STOPPED at step %d (%s): %s" % (n, k, "the session did not finish" if rc or which != k or not f else "outcome " + f["outcome"]))
-            say("Steps before it are %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
+            say("Steps before it are %s, step %d (%s)'s state is unknown, and the rest were not run. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back", n, k))
             stop_hints(k, f)
             say("Please send the newest folders in camera_private.")
             raise SystemExit(1)

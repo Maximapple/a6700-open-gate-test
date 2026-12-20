@@ -21,7 +21,7 @@ while read step kind pb sen file; do
   a=$(sha256sum "$OUT/$file" | cut -c1-64); b=$(sha256sum "$C/build/og_kit/$file" | cut -c1-64)
   total=$((total + 1))
   if [ "$a" = "$b" ]; then same=$((same + 1)); echo "SAME    $step  $file  $a"
-  else echo "DIFFERS $step  $file  rebuilt ${a:0:16} ($(stat -c %s "$OUT/$file") bytes)  theirs ${b:0:16} ($(stat -c %s "$C/build/og_kit/$file") bytes)"; fi
+  else echo "DIFFERS $step  $file  rebuilt ${a:0:16} ($(wc -c < "$OUT/$file" | tr -d ' ') bytes)  theirs ${b:0:16} ($(wc -c < "$C/build/og_kit/$file" | tr -d ' ') bytes)"; fi
 done <<'EOF'
 L13 1 0 1 libJit_a6700_L13_dmmwb_apply.so
 L14 1 1 1 libJit_a6700_L14_dmmwb_putback.so
