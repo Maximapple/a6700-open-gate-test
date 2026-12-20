@@ -120,7 +120,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
          "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
          "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",),
-         "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",)}
+         "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",),
+         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -407,6 +408,7 @@ def main():
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
     ap.add_argument("--fhd60-oversample", action="store_true", help="with fhd60-oversample, fhd60-oversample-putback, screen, or screen-putback: also apply/put back 1080p 59.94p/50p 6K oversampling (OS41/OS42; incompatible with Open Gate L5/T5)")
+    ap.add_argument("--zpd-fix", action="store_true", help="with an open-gate apply/putback: also apply/put back opengate_zpd_fix_a6700_v1 (ZP16/ZP17, 7 words in cpapp-b.bin; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.cineei_only:
         a.what = "cineei-putback" if a.putback else "cineei"
@@ -431,12 +433,16 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
+    if a.zpd_fix and a.what not in APPLY_SETS + PUTBACK_SETS:
+        raise SystemExit("--zpd-fix goes with an open-gate apply or putback (or run opengate-zpd-fix / opengate-zpd-fix-putback standalone). Nothing was sent.")
     if a.fhd60_oversample and a.what not in ("fhd60-oversample", "fhd60-oversample-putback"):
         if a.what.endswith("-putback"):
             steps = STEPS["fhd60-oversample-putback"] + steps
         else:
             steps = steps + STEPS["fhd60-oversample"]
-    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample") + TESTS
+    if a.zpd_fix:
+        steps = steps + STEPS["opengate-zpd-fix"] if a.what in APPLY_SETS else STEPS["opengate-zpd-fix-putback"] + steps
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -513,6 +519,10 @@ def main():
         say("Puts back shutterangle3_a6700_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
     elif a.what == "cineei-putback":
         say("Puts back the Cine EI bundle (k38 -> i38 -> E38): clamps live Log Shooting <= 1 first, restores Backup_write, class-map slot, hooks, cells, counters, Base ISO High, and UI.")
+    elif a.what in ("opengate-zpd-fix", "opengate-zpd-fix-putback") or a.zpd_fix:
+        say("OpenGate ZpdController SensorIF height fix (opengate_zpd_fix_a6700_v1, ZP16/ZP17): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  7 words (28 B) in cpapp-b.bin (0xd4ab5c / 0xd4adcc / 0xd4b03c); fixes Still->Movie pink/black bottom band on open gate.")
+        say("  Cold boot (battery out 10 s) or opengate-zpd-fix-putback returns to stock.")
     elif a.what in ("fhd60-oversample", "fhd60-oversample-putback"):
         say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41/OS42): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Redirects 1080p 59.94p/50p from 0x0B20 (3x3 skip) to stock 0x0820 (5952x3348 6K 1:1 readout, 15.81 ms).")

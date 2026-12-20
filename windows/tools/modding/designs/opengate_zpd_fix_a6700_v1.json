@@ -1,0 +1,103 @@
+{
+  "design": "opengate_zpd_fix_a6700_v1",
+  "build": "a6700_200",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_flash_writes": true,
+  "based_on": "Himpq/FireHydrant (opengate_glitch/) & Himpq/Pilot (al6k_tables.h, MIT)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559"
+  },
+  "guards": [
+    {
+      "addr": "0xd4abe4",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xd4abf4",
+      "bytes": "080000000000000000000000"
+    },
+    {
+      "addr": "0xd4ae54",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xd4ae64",
+      "bytes": "08000000000000000000000088000000"
+    },
+    {
+      "addr": "0xd4ae74",
+      "bytes": "070000000100000000000000"
+    },
+    {
+      "addr": "0xd4ae90",
+      "bytes": "020002000000c400"
+    },
+    {
+      "addr": "0xd4b0c4",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xd4b0f4",
+      "bytes": "000001000000000001000100"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0xd4ac00",
+      "len": 4,
+      "old": "56000000",
+      "new": "62000000"
+    },
+    {
+      "ram_address": "0xd4ac10",
+      "len": 4,
+      "old": "af0d0000",
+      "new": "cb0f0000"
+    },
+    {
+      "ram_address": "0xd4ac24",
+      "len": 4,
+      "old": "12009200",
+      "new": "12009e00"
+    },
+    {
+      "ram_address": "0xd4ae80",
+      "len": 4,
+      "old": "e10d0000",
+      "new": "f10f0000"
+    },
+    {
+      "ram_address": "0xd4b0e0",
+      "len": 4,
+      "old": "54000000",
+      "new": "60000000"
+    },
+    {
+      "ram_address": "0xd4b0f0",
+      "len": 4,
+      "old": "ed0c0000",
+      "new": "390f0000"
+    },
+    {
+      "ram_address": "0xd4b104",
+      "len": 4,
+      "old": "12009000",
+      "new": "12009c00"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_a6700_zpd_apply.so",
+      "bytes": 16592,
+      "sha256": "d46193577ccca74a741725466745d1c63317106ae17cde48b95c9e0c812c2a37"
+    },
+    "putback": {
+      "file": "libJit_a6700_zpd_putback.so",
+      "bytes": 16608,
+      "sha256": "fbcbe01d78c77a615fa05992595c99bc864d152d54138912d134a5e1953ee13d"
+    }
+  }
+}

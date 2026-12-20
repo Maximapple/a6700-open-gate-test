@@ -145,10 +145,15 @@ WRITE_STEPS = {
     "LC17": ("libJit_a6700_lenscp.so", "e5599d1a1d706e69a35590d7e1cfd0ee83f866e4b8ac8ee6421d8d617c5de3e0", "put back lensaf_a6700_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
     "LK16": ("libJit_a6700_lutck_apply.so", "8c0ef7119f48950ddc59bf48ccb463e9d1fe93ad6072278c6ced75092ba9a104", "apply lutck_a6700_v1 (Display LUT Switch 0x4bf + Select LUT 0x19a; Still=0; OFFLINE-EMULATED ONLY)"),
     "LK17": ("libJit_a6700_lutck_putback.so", "a8a630d767d9240f3af59957b857142f643bb767681303c5c94a1609ddb754ea", "put back lutck_a6700_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
+    # ZP16 / ZP17: OpenGate ZpdController SensorIF height fix (opengate_zpd_fix_a6700_v1; 7 u32 = 28 B in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    "ZP16": ("libJit_a6700_zpd_apply.so", "d46193577ccca74a741725466745d1c63317106ae17cde48b95c9e0c812c2a37",
+             "apply opengate_zpd_fix_a6700_v1 (ZpdController SensorIF height fix: 7 words in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "ZP17": ("libJit_a6700_zpd_putback.so", "fbcbe01d78c77a615fa05992595c99bc864d152d54138912d134a5e1953ee13d",
+             "put back opengate_zpd_fix_a6700_v1 (restore stock ZpdController SensorIF words; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500}
 
 
 def _step_parts(key):
