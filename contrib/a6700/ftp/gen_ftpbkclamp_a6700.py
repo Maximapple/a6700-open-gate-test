@@ -7,9 +7,13 @@ BKID_APP_SETTING_AUTO_FTP_TRANSFER (0x02cf03e8) from 0x00 (ON) to 0x01 (OFF),
 keeping FTP ON strictly RAM-only so even a hard battery pull boots cleanly into
 stock firmware with zero stuck orange FTP! icon.
 
-Composes with bkclamp3 (PR #40) in either order with zero overlapping bytes,
-zero guard collisions, and zero bytes of writable BSS RAM used (uses a read-only
-CONST_OFF constant inside the dead .rela.dyn cave at 0x1753000..0x1753060).
+Composes with bkclamp3 (PR #40) with zero overlapping write bytes and zero bytes
+of writable BSS RAM used (uses a read-only CONST_OFF constant inside the dead
+.rela.dyn cave at 0x1753000..0x1753060).
+STRICT LIFO ORDERING REQUIRED with bkclamp3: bkclamp3's read-only kind=0 guard
+at 0x31ec788..0x31ec798 expects stock bytes at 0x31ec78c (which ftpbkclamp hooks),
+while ftpbkclamp's guards do not cover any bkclamp3 write. Apply bkclamp3 FIRST,
+then ftpbkclamp; put back ftpbkclamp FIRST, then bkclamp3.
 """
 import hashlib
 import json
