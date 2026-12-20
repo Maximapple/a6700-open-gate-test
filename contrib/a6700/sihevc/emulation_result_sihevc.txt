@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: ogfilesih2560_a6700_v1 (a6700 2.00)
+s29: libJit_a6700_s29.so 20952 B sha256=cac5a8a5bbe4ffda9a23ce161ee478848ccbf23b87844b5e1f75095afbcc59ba
+s30: libJit_a6700_s30.so 20960 B sha256=f941bf1408f4103890e1a4820372bbf8f00cc527579f5dda23e445eef6c55fa1
+PASS track-switch jt: row 9 0x1ec32c -> 0x1ec30c (matches row 7 hvc1 4:2:2 10-bit)
+PASS apply: 4B lm + 82B av writes (30 data sites: 2 libmpr.so + 28 av-cam.bin, 0 code sites)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (2 lm + av restored writes)
+PASS 1-bit flip refusals: 43/43 (0 writes)
