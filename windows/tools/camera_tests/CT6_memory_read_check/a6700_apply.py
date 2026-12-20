@@ -126,7 +126,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
          "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
          "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",),
-         "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",)}
+         "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
+         # Wave 27A: HFR fallback (conflicts w/ xml3x2, hdmi32, lcd-display-cal; OFFLINE-EMULATED ONLY)
+         "hfr-fallback": ("HF16", "HM16"), "hfr-fallback-putback": ("HM17", "HF17"),
+         # Wave 28B: remaining-time 300M fix — STRICTLY for hbr_a6700_v1 300M subset (NOT 260M or --rate100; OFFLINE-EMULATED ONLY)
+         "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -447,7 +451,7 @@ def main():
             steps = steps + STEPS["fhd60-oversample"]
     if a.zpd_fix:
         steps = steps + STEPS["opengate-zpd-fix"] if a.what in APPLY_SETS else STEPS["opengate-zpd-fix-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix", "oversampled-1080p60", "desqueeze-photo-protect", "histogram-level-overlay", "video-nr-off", "lcd-display-cal") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix", "oversampled-1080p60", "desqueeze-photo-protect", "histogram-level-overlay", "video-nr-off", "lcd-display-cal", "hfr-fallback", "og-remaintime-300m") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]

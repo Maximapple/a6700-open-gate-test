@@ -176,11 +176,26 @@ WRITE_STEPS = {
              "apply dcal_warm_a6700_v1 (LCD warm-d65 132 B stub @ 0xc12d78..0xc12dfc, 6 BL hooks, EVF stock; mutually exclusive w/ hdmi32_pro; OFFLINE-EMULATED ONLY)"),
     "DC17": ("libJit_a6700_dcal_putback.so", "86199e7f19db4bf18f2d12e9b9fb415f8e856ccb62934f165202e63a9c0e1050",
              "put back dcal_warm_a6700_v1 (restore stock VPH hooks & cave; OFFLINE-EMULATED ONLY)"),
+    # RT16 / RT17: og-remaintime-300m (og_rt300_a6700_v1; libmpr.so, DT_NEEDED=[], 100 B cave @ 0x291484 + 1 bl hook @ 0x108028).
+    # STRICTLY for hbr_a6700_v1 300M subset (11/16 23.98p/25p 300.0M keys); DO NOT enable w/ ogfile57r260_a6700_v1 (260M) or --rate100. OFFLINE-EMULATED ONLY.
+    "RT16": ("libJit_a6700_rt300_apply.so", "4b144564df31bbd1a88886c27ce3a0e0702fd3b989dc0a4789b900aca294f828",
+             "apply og_rt300_a6700_v1 (MovieRemain::CalcRecordableTime 300M fix; STRICTLY hbr_a6700_v1 300M subset, NOT 260M or --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_a6700_rt300_putback.so", "774ff06ff41e8eab3df18c3c2ef6724be67eba4901ed2a413dbd0b828f9f8420",
+             "put back og_rt300_a6700_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
+    # HF16 / HF17 + HM16 / HM17: hfr-fallback (CP cave 0xc12d68 224/244 B + libmpr.so cave 0x63dd0 396/400 B; conflicts w/ xml3x2, hdmi32, lcd-display-cal; OFFLINE-EMULATED ONLY).
+    "HF16": ("libJit_a6700_hfr_cp_apply.so", "63d4aa41c70a97218e49a47711c378228a5287183d77fe3b5660df8b767032a6",
+             "apply hfr_cp_a6700_v1 (HFR fallback CP 224/244 B cave @ 0xc12d68; conflicts w/ xml3x2, hdmi32, lcd-display-cal; OFFLINE-EMULATED ONLY)"),
+    "HF17": ("libJit_a6700_hfr_cp_putback.so", "f00d4d255e7d958b1a4e993dc6731d874d9ab99e795baddf93a30b2a4e2a5949",
+             "put back hfr_cp_a6700_v1 (restore stock CP HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
+    "HM16": ("libJit_a6700_hfr_mpr_apply.so", "44551087c385ed5ab68ad343b333352748c245da3ced4a095ab78f66707c104b",
+             "apply hfr_mpr_a6700_v1 (HFR fallback libmpr.so 396/400 B cave @ 0x63dd0; DT_NEEDED=[]; OFFLINE-EMULATED ONLY)"),
+    "HM17": ("libJit_a6700_hfr_mpr_putback.so", "75661f8d02f2483a3a91e53b94a5d88ffc4aa0f85ede8af245c6659a3552d5f4",
+             "put back hfr_mpr_a6700_v1 (restore stock libmpr.so HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700, "HL": 7800, "VN": 7900, "DC": 8200}
-STEP_LEVEL_NUM = {"DC16": "8216", "DC17": "8217"}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700, "HL": 7800, "VN": 7900, "DC": 8200, "RT": 8500, "HF": 8700, "HM": 8710}
+STEP_LEVEL_NUM = {"DC16": "8216", "DC17": "8217", "RT16": "8516", "RT17": "8517", "HF16": "8716", "HF17": "8717", "HM16": "8726", "HM17": "8727"}
 
 
 def _step_parts(key):
