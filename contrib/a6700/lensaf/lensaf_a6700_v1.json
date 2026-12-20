@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "design": "lensaf_a6700_v1",
+ "build": "a6700_200",
+ "camera": "ILCE-6700, firmware 2.00",
+ "title": "Third-party E-mount lens model-ID filter bypass (cp_Mount_IsModelIdFiltered returns 0; volatile DMA RAM only)",
+ "kind": "ram_words",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "persistent_writes": false,
+ "reference": "xcsilent/a7iv-video-extensions@ad4f4d63 (feature=lens-af)",
+ "sites": [
+  {
+   "ram_address": "0xa7d2d8",
+   "file_off": "0x9752d8",
+   "len": 4,
+   "old": "a6100078",
+   "new": "a6100020",
+   "note": "0xa7d2d8 (getter 0xa7d2d2+6): keep movt halfword a610, replace ldrb r0, [r0] (0078) -> movs r0, #0 (0020) before bx lr (7047); single atomic aligned 4-byte write with zero cache-line crossing"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa7d2ca",
+   "file_off": "0x9752ca",
+   "len": 8,
+   "bytes": "00e0012008707047",
+   "note": "8B guard: classifier tail before getter entry (cl_off=10)"
+  },
+  {
+   "ram_address": "0xa7d2d2",
+   "file_off": "0x9752d2",
+   "len": 6,
+   "bytes": "44f21b50c0f2",
+   "note": "6B guard: getter entry (movw + movt halfword 1) (cl_off=18)"
+  },
+  {
+   "ram_address": "0xa7d2dc",
+   "file_off": "0x9752dc",
+   "len": 8,
+   "bytes": "7047014611f8012f",
+   "note": "8B guard: getter bx lr + following code (cl_off=28)"
+  },
+  {
+   "ram_address": "0xa7d290",
+   "file_off": "0x975290",
+   "len": 8,
+   "bytes": "44f21b510022c0f2",
+   "note": "8B guard: classifier entry (movw/movs/movt) (cl_off=16)"
+  }
+ ],
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "patch_mode": "ldrb_at_plus6",
+  "classifier_va": "0xa7d290",
+  "getter_va": "0xa7d2d2",
+  "flag_va": "0x1a6451b",
+  "config_va": "0x11e1317",
+  "getter_callers": 12,
+  "classifier_callers": 2
+ }
+}
