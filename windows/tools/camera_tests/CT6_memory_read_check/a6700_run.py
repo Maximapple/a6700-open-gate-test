@@ -171,10 +171,16 @@ WRITE_STEPS = {
              "apply vnroff_a6700_v1 (Video NR Off Temporal+Spatial Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
     "VN17": ("libJit_a6700_vnroff_putback.so", "b843ea23d13dfa840e228cf71706c0be5a156d27d2ad7beaa1b5b085604dbd4e",
              "put back vnroff_a6700_v1 (restore stock CamNrv/CAMNRS/IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
+    # DC16 / DC17: LCD display color calibration (dcal_warm_a6700_v1; 132 B Thumb-2 stub @ 0xc12d78..0xc12dfc, 6 BL hooks; mutually exclusive w/ hdmi32_pro; 0 overlap w/ desqueeze-af/ddxbase; OFFLINE-EMULATED ONLY).
+    "DC16": ("libJit_a6700_dcal_apply.so", "180485baf78480d2305ab6b3569aa58ad23f04f66fad7d99a4bf69276c4c462d",
+             "apply dcal_warm_a6700_v1 (LCD warm-d65 132 B stub @ 0xc12d78..0xc12dfc, 6 BL hooks, EVF stock; mutually exclusive w/ hdmi32_pro; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_a6700_dcal_putback.so", "86199e7f19db4bf18f2d12e9b9fb415f8e856ccb62934f165202e63a9c0e1050",
+             "put back dcal_warm_a6700_v1 (restore stock VPH hooks & cave; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700, "HL": 7800, "VN": 7900}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700, "HL": 7800, "VN": 7900, "DC": 8200}
+STEP_LEVEL_NUM = {"DC16": "8216", "DC17": "8217"}
 
 
 def _step_parts(key):
@@ -221,7 +227,7 @@ def write_result(data):
     if WHICH in READ_ONLY_STEPS:
         outcome = verdict.split(": ")[1] if verdict and ": " in verdict else "UNKNOWN"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    header_ok = lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1])
+    header_ok = lines[0].startswith("readcheck 1 level %s" % STEP_LEVEL_NUM.get(WHICH, _step_parts(WHICH)[1]))
     complete = any(ln.startswith("== done") for ln in lines[-3:])
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": header_ok,
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
@@ -510,7 +516,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A6700: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a6700/emu_a6700_write.py or pytest Unicorn harnesses; here only the session flow is simulated
-        lvl = _step_parts(WHICH)[1]
+        lvl = STEP_LEVEL_NUM.get(WHICH, _step_parts(WHICH)[1])
         if WHICH in READ_ONLY_STEPS:
             text = ("readcheck 1 level %s\neuid 0\n== level %s: check (read-only)\n"
                     "== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n"
