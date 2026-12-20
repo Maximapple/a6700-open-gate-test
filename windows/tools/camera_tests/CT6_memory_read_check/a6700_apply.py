@@ -109,13 +109,21 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
          # True Shutter Angle 3.0 (shutterangle3_a6700_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only)
-         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",)}
+         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
+         # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only)
+         "cineei": ("E37", "i37", "k37"), "cineei-putback": ("k38", "i38", "E38"), "cineei-check": ("E36", "i36", "k36")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
     "176 write sites in appFw.so (RX cave 0x01720000..0x01722000, RW state 0x148e8c00, 14 hooks); zero flash or Backup.bin writes.",
+]
+CINEEI_STATES = ("cineei", "cineei-putback", "cineei-check")
+CINEEI_NOTES = [
+    "Cine EI / Cine EI Quick / Base ISO (800/2500) / Exposure Index + Select/Embed LUT in appFw.so RAM (cineei2 + ceiiso + bkclamp3).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
+    "Backup_write PLT clamp (bkclamp3 + bk4_clamp) keeps flash Backup.bin <= 1 (Flexible ISO) so battery pull never wedges the camera.",
 ]
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -373,7 +381,9 @@ def one_session_apply(what, plan, shown, applying):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("what", nargs="?", default="apply", choices=sorted(STEPS))
+    ap.add_argument("--cineei-only", action="store_true", help="apply (or with --putback, put back) the Cine EI bundle only (cineei2 + ceiiso + bkclamp3)")
+    ap.add_argument("--putback", action="store_true", help="with --cineei-only: put back the Cine EI bundle (bkclamp3 -> ceiiso -> cineei2)")
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with an apply or putback: without the screen step")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
@@ -383,6 +393,10 @@ def main():
     ap.add_argument("--no-movie-session", action="store_true", help="without the closing read-only session: the default since 2026-11-29 (kept for old launchers)")
     ap.add_argument("--no-meta", action="store_true", help="with apply or apply50: the encoder step without the MP4 header sizes (N19); the headers keep saying 3840x2160")
     a = ap.parse_args()
+    if a.cineei_only:
+        a.what = "cineei-putback" if a.putback else "cineei"
+    elif a.putback:
+        raise SystemExit("--putback goes with --cineei-only (or pass putback / cineei-putback positionally). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = STEPS[a.what]
@@ -472,7 +486,9 @@ def main():
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
     elif a.what == "shutterangle3-putback":
         say("Puts back shutterangle3_a6700_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
-    elif not applying and a.what not in SHUTTER3_STATES:
+    elif a.what == "cineei-putback":
+        say("Puts back the Cine EI bundle (k38 -> i38 -> E38): clamps live Log Shooting <= 1 first, restores Backup_write, class-map slot, hooks, cells, counters, Base ISO High, and UI.")
+    elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -485,7 +501,7 @@ def main():
         say("Before you go on: a charged battery, and the dial on %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to %s: " % ("run the read-only check" if a.what == "shutterangle3-check" else "write to the camera's memory")).strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in ("shutterangle3-check", "cineei-check") else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, FIRMWARE, applying)
@@ -521,6 +537,13 @@ def main():
     if a.what == "shutterangle3-check":
         f = step_outcome()[1] or {}
         say("Shutter Angle 3 sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "k37" in steps:
+        say("Cine EI bundle (E37 + i37 + k37) is applied: OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE (volatile RAM only).")
+    if "k38" in steps:
+        say("Cine EI bundle (k38 -> i38 -> E38) is put back: live Log Shooting <= 1, Backup_write, class slot, hooks, cells, counters, Base ISO High, and UI restored.")
+    if a.what == "cineei-check":
+        f = step_outcome()[1] or {}
+        say("Check verdict: %s." % (f.get("outcome_line") or "see the lines above"))
         return
     if a.what in ("apply", "apply32", "applyfull", "apply50"):
         if a.no_meta:

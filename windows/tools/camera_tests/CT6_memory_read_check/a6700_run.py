@@ -103,11 +103,30 @@ WRITE_STEPS = {
             "apply shutterangle3_a6700_v1 (True Shutter Angle 3.0 in appFw.so; volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)"),
     "C38": ("libJit_a6700_shutterangle3_38.so", "bc0e5faf3978f41c9bf7ba140cca0ce7b8dd8567a6a83268733c6f9a6ab20816",
             "put back shutterangle3_a6700_v1 (removes 14 hooks and zeroes RX cave in appFw.so)"),
+    # Cine EI bundle (cineei2_a6700_v1 + ceiiso_a6700_v1 + bkclamp3_a6700_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    "E36": ("libJit_a6700_cineei2_36.so", "8c3edc722987de445113562d03ea034f2feda70a9d01f05db07eae8d1a181ad1",
+            "check (read-only) cineei2_a6700_v1 in appFw.so (59 col-3 UI bytes, 113 counters, 117 cell flags, 4 hooks, RX cave, Base ISO 2500) (OFFLINE-EMULATED ONLY)"),
+    "E37": ("libJit_a6700_cineei2_37.so", "c8e9bff61cea2da3d3fa0a3851a816a508a45819d802f2b68f8d3327fd12d827",
+            "apply cineei2_a6700_v1 (Cine EI / Cine EI Quick / Base ISO 800/2500 / EI; volatile RAM only; OFFLINE-EMULATED ONLY)"),
+    "E38": ("libJit_a6700_cineei2_38.so", "bca55286359b88eec1e781d7f9cf9f1ae2f92867f46cde39c42825f65c831b13",
+            "put back cineei2_a6700_v1 (clamps live Log Shooting <= 1, restores hooks/cells/counters/BIH/UI/cave)"),
+    "i36": ("libJit_a6700_ceiiso_36.so", "3a3fde68624a8e9a28960fc2871bd93390804b5db541362ae3ee0c060bcffcd1",
+            "check (read-only) ceiiso_a6700_v1 in appFw.so (8 guards + A6700 tbl[6] Base ISO rule slot 0x051bff68) (OFFLINE-EMULATED ONLY)"),
+    "i37": ("libJit_a6700_ceiiso_37.so", "6b7e159a55b285fb400e40e7f8223051fcb22f59eea15edf8d86005528e74a88",
+            "apply ceiiso_a6700_v1 (A6700 tbl[6] class-map slot 0x051bff68 := LAX 800/2500 rule pointer; volatile RAM only; OFFLINE-EMULATED ONLY)"),
+    "i38": ("libJit_a6700_ceiiso_38.so", "de068e561838777b179d8a4b731da11db21ce8df3ae9f096e792ab74a1eddff9",
+            "put back ceiiso_a6700_v1 (zeroes A6700 tbl[6] slot 0x051bff68 in appFw.so)"),
+    "k36": ("libJit_a6700_bkclamp3_36.so", "4c23d496d8ae0de02132565d7b3a63cb91701f2cb0833b07c202fc9fffe82c6e",
+            "check (read-only) bkclamp3_a6700_v1 in appFw.so (Backup_write PLT clamp guards + 10 sites) (OFFLINE-EMULATED ONLY)"),
+    "k37": ("libJit_a6700_bkclamp3_37.so", "785108df32bd5eecf955784e0181167bdf01519ad1d125b356db0e2ed3b1bf77",
+            "apply bkclamp3_a6700_v1 (Backup_write PLT Log Shooting 2/3 -> 1 clamp; volatile RAM only; OFFLINE-EMULATED ONLY)"),
+    "k38": ("libJit_a6700_bkclamp3_38.so", "bc70235e469dc84b49787b03654552a60c1df59237e16f7f04ab497264b71688",
+            "put back bkclamp3_a6700_v1 (restores Backup_write@PLT[0] and zeroes RX cave)"),
 }
-READ_ONLY_STEPS = ("C36",)                      # in WRITE_STEPS for pins and session flow, but writes nothing
+READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-                   "C": 5100}[k[0]] + int(k[1:])
+                   "C": 5100, "E": 5200, "i": 5300, "k": 5400}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x820", "0x880", "0x890", "0x8c0", "0x8d0")
