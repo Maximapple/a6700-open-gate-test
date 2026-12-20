@@ -1,0 +1,35 @@
+{
+  "design": "desqueeze_photo_protect_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "2 guards, 2 writes (36 B) in cpapp-b.bin (VDF DSQ_CALC photo-mode aspect protection). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x6ba3b0",
+      "bytes": "022815d0012808d1022e15d0052e04d140f2a329"
+    },
+    {
+      "addr": "0x6ba3ca",
+      "bytes": "0020a8f80000a8f80200200ca8f80440"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x6ba3b0",
+      "old": "022815d0012808d1022e15d0052e04d140f2a329",
+      "new": "022e01d0052e08d1022811d0012804d112e000bf"
+    },
+    {
+      "addr": "0x6ba3ca",
+      "old": "0020a8f80000a8f80200200ca8f80440",
+      "new": "21463346bde8000bbde8f0403bf7cbb6"
+    }
+  ],
+  "gva": "0x6ba3b0",
+  "fva": "0x6ba3ca",
+  "ratio_fn": "0x1f6170"
+}

@@ -150,10 +150,21 @@ WRITE_STEPS = {
              "apply opengate_zpd_fix_a6700_v1 (ZpdController SensorIF height fix: 7 words in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
     "ZP17": ("libJit_a6700_zpd_putback.so", "fbcbe01d78c77a615fa05992595c99bc864d152d54138912d134a5e1953ee13d",
              "put back opengate_zpd_fix_a6700_v1 (restore stock ZpdController SensorIF words; OFFLINE-EMULATED ONLY)"),
+    # HD16 / HD17: 6K->1080p oversampled HD video (oversampled_1080p60_a6700_v1; 13 guards/writes in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    # Mutually exclusive with fhd60-oversample (OS41/OS42 on 0x4b45c6, 0xb0d978) and Open Gate L5/T5 (widens 0x0820).
+    "HD16": ("libJit_a6700_hd1080_apply.so", "7f5599247eb19ad48abc908aa81c450335ea5d96c3a0a94d7c35d4d84540552f",
+             "apply oversampled_1080p60_a6700_v1 (6K->1080p 24/25/30/50/60p + PSF slot B + SPC clamp; OFFLINE-EMULATED ONLY)"),
+    "HD17": ("libJit_a6700_hd1080_putback.so", "27a8665159da963ff70443bbf1dab830b087b483d6401f74e47ff87f2899eb74",
+             "put back oversampled_1080p60_a6700_v1 (restore stock HD video routing and SPC; OFFLINE-EMULATED ONLY)"),
+    # DP16 / DP17: De-squeeze photo-mode aspect protection (desqueeze_photo_protect_a6700_v1; 36 B in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    "DP16": ("libJit_a6700_dsqprot_apply.so", "a49ce42253c3430a7bd08dd09c7f3be9912952605fcf68020dc6fbed1d966b2d",
+             "apply desqueeze_photo_protect_a6700_v1 (VDF DSQ_CALC photo-mode aspect protection, 36 B; OFFLINE-EMULATED ONLY)"),
+    "DP17": ("libJit_a6700_dsqprot_putback.so", "46fa4c769a53d280d2ec24dedaae2b4448157bf53a4b75f64124a7fe8cf3804f",
+             "put back desqueeze_photo_protect_a6700_v1 (restore stock VDF DSQ_CALC; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "ZP": 7500, "HD": 7600, "DP": 7700}
 
 
 def _step_parts(key):
@@ -479,7 +490,7 @@ def movie_notes(decoded):
 
 def known_answer(session, camera):
     want = (S3 / "DeviceInfo.xml").read_bytes()
-    there, data = R.read(camera, R.KNOWN_PATH)
+    there, data = R.read_known(session, camera, R.KNOWN_PATH)
     if not there or data != want:
         raise c.StopTest("DeviceInfo.xml is not the file of the 2.00 update (%s); nothing else is sent"
                          % ("the camera returned no file" if not there else "%d bytes, SHA-256 %s" % (len(data), c.sha256(data)[:16])))
@@ -627,7 +638,23 @@ def selftest(lib):
     check(stopped and D not in R.sent(s) and lp in sim.fs, "--remove-only: leaves a file that is none of this kit's")
     check(set(EARLIER_LIBS) <= set(R.KNOWN_LIBS) and all(sha in R.KNOWN_LIBS for _, sha in PINS.values()) and not set(EARLIER_LIBS) & {sha for _, sha in PINS.values()},
           "every library of this kit (%d) and of the contributor's kit (%d) is one a run may delete" % (len(PINS), len(EARLIER_LIBS)))
-    check(len(R.refusals(lib)) == 15, "the guard refuses the 15 listed packets (changed library, other paths, backup, flash and debug writes ...)")
+    s, sim, stopped = R.simulate(lib, R.body_run, fault="nomount")
+    names = R.sent(s)
+    check(not stopped and not sim.unexpected and names.count("JIRITSU_MOUNT") == 2 and sim.mount_log == ["0000", "0001"] and not sim.mounted
+          and names.index("JIRITSU_MOUNT") < names.index(W) and names[-1] == "JIRITSU_MOUNT",
+          "unit without /tmp/jiritsu: mounted once after 0x10000004, run completes, unmounted last")
+    note = readonly_closing_note(s)
+    check("/tmp/jiritsu was temporarily created and removed" in note and "no camera settings, firmware, or memory were modified" in note,
+          "unit without /tmp/jiritsu: read-only closing note mentions temporary /tmp/jiritsu")
+    s, sim, stopped = R.simulate(lib, R.body_run, fault="mountfail")
+    check(bool(stopped) and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and W not in R.sent(s)
+          and R.sent(s) == ["SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT"],
+          "unit without /tmp/jiritsu where mount fails: stops with mount status, nothing written, no unmount sent")
+    s, sim, stopped = R.simulate(lib, R.body_run, fault="unmountfail")
+    note = readonly_closing_note(s)
+    check(not stopped and sim.mount_log == ["0000", "0001"] and "0x1000000e" in note and "/tmp/jiritsu may remain" in note,
+          "unit without /tmp/jiritsu where unmount fails: read-only closing note warns /tmp/jiritsu may remain")
+    check(len(R.refusals(lib)) == 19, "the guard refuses the 19 listed packets (changed library, other paths, backup, flash and debug writes ...)")
     return done
 
 
@@ -694,6 +721,35 @@ def report(session, facts, which):
     session.save_bytes("a6700_report.txt", ("\n".join(lines) + "\n").encode())
     for ln in lines[:9] + lines[-6:]:
         session.say(ln)
+
+
+def readonly_closing_note(session):
+    """Summary line printed after a read-only run (check / dump)."""
+    tail = "Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file."
+    ct6 = session.results.get("ct6", {})
+    lib_sent = ct6.get("library_sent")
+    lib_after = ct6.get("library_on_camera_after")
+    if lib_after is True or (lib_sent and lib_after is None):
+        lib_note = "/tmp/jiritsu/libJit.so may still be on the service partition (run with --remove-only to remove it)"
+    elif lib_sent:
+        lib_note = "the temporary helper /tmp/jiritsu/libJit.so was written to and removed from the service partition, and the result file is on the RAM disk"
+    else:
+        lib_note = "no helper library was written"
+    jm = session.results.get("jiritsu_mount")
+    if not jm:
+        return "No camera settings, firmware, or memory were modified; %s. %s" % (lib_note, tail)
+    if jm.get("unmount_status") == R.ST_OK:
+        return ("In this run, /tmp/jiritsu was temporarily created and removed (JIRITSU_MOUNT returned ok for both); "
+                "no camera settings, firmware, or memory were modified, and %s. %s" % (lib_note, tail))
+    if "unmount_error" in jm:
+        return ("JIRITSU_MOUNT (unmount) failed (%s); /tmp/jiritsu may remain mounted until the camera is switched off. "
+                "No camera settings, firmware, or memory were modified, and %s. %s" % (jm["unmount_error"], lib_note, tail))
+    if "unmount_status" in jm:
+        return ("JIRITSU_MOUNT (unmount) returned %s; /tmp/jiritsu may remain mounted until the camera is switched off. "
+                "No camera settings, firmware, or memory were modified, and %s. %s" % (R.text(jm["unmount_status"]), lib_note, tail))
+    return ("JIRITSU_MOUNT (mount) did not complete (%s). "
+            "No camera settings, firmware, or memory were modified, and %s. %s"
+            % (jm.get("error") or R.text(jm.get("status")), lib_note, tail))
 
 
 def last_saved_sha():
@@ -771,7 +827,7 @@ def main():
             if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the A6700 is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
-                print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")
+                print(readonly_closing_note(session))
 
 
 if __name__ == "__main__":

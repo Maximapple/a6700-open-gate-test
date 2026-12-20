@@ -314,6 +314,17 @@ def selftest(plan, libs, ad, run_helper=None):
     check(bool(stopped) and sent(s).count("SET_FILE2") == 1, "the camera cannot load the first library: stops after it")
     s, sim, stopped = run(fault="dead")
     check(bool(stopped) and sent(s).count("SET_FILE2") == 1, "the camera dies during the first write: stops")
+    # a unit whose /tmp/jiritsu is not mounted (0x10000004 on the first read): mounted once, every step goes on, unmounted at the end
+    s, sim, stopped = run(fault="nomount")
+    st = s.results.get("one_session", {})
+    names = sent(s)
+    check(not stopped and not sim.unexpected and st.get("done") == n and names.count("JIRITSU_MOUNT") == 2 and sim.mount_log == ["0000", "0001"] and not sim.mounted
+          and names.index("JIRITSU_MOUNT") < names.index("SET_FILE2") and names[-1] == "JIRITSU_MOUNT",
+          "a unit without /tmp/jiritsu: mounted once after the first 0x10000004, all %d steps done, unmounted last (no other extra packet)" % n)
+    s, sim, stopped = run(fault="mountfail")
+    check(bool(stopped) and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and sent(s).count("SET_FILE2") == 0 and not sim.mounted,
+          "a unit without /tmp/jiritsu where the mount fails: stops with the mount's status, nothing written, no unmount sent")
+    check(sent(run()[0]).count("JIRITSU_MOUNT") == 0, "a unit with /tmp/jiritsu already mounted: no JIRITSU_MOUNT is sent at all")
     # the guard itself: re-pointed at a step's library, it refuses any other bytes and a second write
     lib0 = libs[keys[0]]
     other = lib0[:64] + bytes([lib0[64] ^ 1]) + lib0[65:]
@@ -322,6 +333,28 @@ def selftest(plan, libs, ad, run_helper=None):
         check(False, "guard: bytes that are not the step's pinned library are refused")
     except c.GuardRefusal:
         check(True, "guard: bytes that are not the step's pinned library are refused (one bit changed)")
+    # the guard's mount rule: only the two forms, and the unmount only after this session's own mount
+    rl = R.rules(lib0)
+    for form, ok in ((b"\x00\x00", True), (b"\x00\x01", True), (b"\x01\x00", False), (b"\x00", False), (b"", False), (b"\x00\x00\x00", False)):
+        try:
+            c.classify_service_packet(c.PFUNC_ADJUST, b"\x01\x10\x02\x40" + form, rl)
+            good_form = ok
+        except c.GuardRefusal:
+            good_form = not ok
+        check(good_form, "guard: JIRITSU_MOUNT payload %s is %s" % (form.hex() or "(empty)", "allowed" if ok else "refused"))
+    g = R.Guard.__new__(R.Guard)
+    g.mounted, g.rules = False, rl
+    try:
+        R.Guard.send(g, c.PFUNC_ADJUST, b"\x01\x10\x02\x40\x00\x01")
+        check(False, "guard: an unmount without this session's mount is refused")
+    except c.GuardRefusal:
+        check(True, "guard: an unmount without this session's own mount is refused")
+    g.mounted = True
+    try:
+        R.Guard.send(g, c.PFUNC_ADJUST, b"\x01\x10\x02\x40\x00\x00")
+        check(False, "guard: a second mount is refused")
+    except c.GuardRefusal:
+        check(True, "guard: a second mount in one session is refused")
     return good, bad
 
 

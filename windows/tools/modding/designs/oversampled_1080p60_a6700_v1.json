@@ -1,0 +1,140 @@
+{
+  "design": "oversampled_1080p60_a6700_v1",
+  "model": "ILCE-6700",
+  "firmware": "2.00",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "13 guards, 13 writes in cpapp-b.bin (PolyEval w_off=0x60 h_off=0x62). OFFLINE-EMULATED ONLY. Mutually exclusive with fhd60-oversample (OS41/OS42) and Open Gate L5/T5.",
+  "guards": [
+    {
+      "addr": "0x906d80",
+      "bytes": "01f55073002847f25b4018bf01f55f73"
+    },
+    {
+      "addr": "0x9199c8",
+      "bytes": "b0b502af05464ff480500c465bf6ecf62846214670f698f14ff40050bde8b0405bf6e2b6"
+    },
+    {
+      "addr": "0x4b4374",
+      "bytes": "40f6c13140f6c136"
+    },
+    {
+      "addr": "0x4b43c8",
+      "bytes": "4ff43c664ff43c61"
+    },
+    {
+      "addr": "0x4b4424",
+      "bytes": "4ff43c66"
+    },
+    {
+      "addr": "0x4b4542",
+      "bytes": "40f6213140f62136"
+    },
+    {
+      "addr": "0x4b45c6",
+      "bytes": "4ff432664ff43261"
+    },
+    {
+      "addr": "0x4b4662",
+      "bytes": "4ff43266"
+    },
+    {
+      "addr": "0xb0d91e",
+      "bytes": "40f6213140f62136"
+    },
+    {
+      "addr": "0xb0d978",
+      "bytes": "4ff432664ff43261"
+    },
+    {
+      "addr": "0xb0d9ac",
+      "bytes": "4ff43266"
+    },
+    {
+      "addr": "0x4b4a64",
+      "bytes": "4ff43c624ff43261bbf1000f18bf40f6c13218bf40f62131"
+    },
+    {
+      "addr": "0xaed092",
+      "bytes": "4ff43262002818bf4ff43c62"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x906d82",
+      "old": "50",
+      "new": "5f"
+    },
+    {
+      "addr": "0x9199c8",
+      "old": "b0b502af05464ff480500c465bf6ecf62846214670f698f14ff40050bde8b0405bf6e2b6",
+      "new": "b0f86020b2f5006f9fbf41f24072a0f8602040f61452a0f8622070f695b100bf00bf00bf"
+    },
+    {
+      "addr": "0x4b4374",
+      "old": "40f6c13140f6c136",
+      "new": "40f6c10140f6c106"
+    },
+    {
+      "addr": "0x4b43c8",
+      "old": "4ff43c664ff43c61",
+      "new": "4ff40c664ff40c61"
+    },
+    {
+      "addr": "0x4b4424",
+      "old": "4ff43c66",
+      "new": "4ff40c66"
+    },
+    {
+      "addr": "0x4b4542",
+      "old": "40f6213140f62136",
+      "new": "40f6810140f68106"
+    },
+    {
+      "addr": "0x4b45c6",
+      "old": "4ff432664ff43261",
+      "new": "4ff408664ff40861"
+    },
+    {
+      "addr": "0x4b4662",
+      "old": "4ff43266",
+      "new": "4ff40866"
+    },
+    {
+      "addr": "0xb0d91e",
+      "old": "40f6213140f62136",
+      "new": "40f6210140f62106"
+    },
+    {
+      "addr": "0xb0d978",
+      "old": "4ff432664ff43261",
+      "new": "4ff402664ff40261"
+    },
+    {
+      "addr": "0xb0d9ac",
+      "old": "4ff43266",
+      "new": "4ff40266"
+    },
+    {
+      "addr": "0x4b4a64",
+      "old": "4ff43c624ff43261bbf1000f18bf40f6c13218bf40f62131",
+      "new": "4ff40c624ff40261bbf1000f18bf40f6c10218bf40f62101"
+    },
+    {
+      "addr": "0xaed092",
+      "old": "4ff43262002818bf4ff43c62",
+      "new": "4ff40262002818bf4ff40c62"
+    }
+  ],
+  "polyeval": "0x389d10",
+  "w_off": "0x60",
+  "h_off": "0x62",
+  "slot_va": "0x906d82",
+  "spc_va": "0x9199c8",
+  "conflicts_with": [
+    "fhd60_oversample_a6700_v1 (0x4b45c6, 0xb0d978)",
+    "Open Gate L5/T5 (widens 0x0820)"
+  ]
+}

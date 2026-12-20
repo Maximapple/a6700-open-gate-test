@@ -707,10 +707,14 @@ BUSY_PATH = b"../../tmp/jbusy"
 PATHS = (KNOWN_PATH, LIB_PATH, RESULT_PATH, BUSY_PATH)
 
 SET_FILE_PATH, GET_FILE2, SET_FILE2, FILE_DELETE2 = 0x400F, 0x4011, 0x4010, 0x4012     # as registered in libsencore.so's routing table
-ST_OK, ST_NO_FILE, ST_LOAD_FAILED, ST_BUSY, ST_REMOVE_FAILED = 0, 0x10000006, 0x10000000, 0x10000011, 0x1000000B
+JIRITSU_MOUNT = 0x4002                             # @JIRITSU_MOUNT in libsencore.so / libJiritsu.so: payload 00 00 creates/mounts /tmp/jiritsu, 00 01 unmounts/removes it
+MOUNT_FORM, UNMOUNT_FORM = b"\x00\x00", b"\x00\x01"
+ST_OK, ST_NO_MOUNT, ST_NO_FILE, ST_LOAD_FAILED, ST_BUSY, ST_REMOVE_FAILED = 0, 0x10000004, 0x10000006, 0x10000000, 0x10000011, 0x1000000B
 STATUS_TEXT = {ST_OK: "ok", ST_NO_FILE: "no such file", ST_LOAD_FAILED: "written, but the camera could not load it",
                ST_BUSY: "refused: /tmp/jbusy exists", ST_REMOVE_FAILED: "remove failed", 0x1000000F: "refused: service partition full",
-               0x10000004: "service partition did not mount", 0x10000008: "open for writing failed", 0x10000009: "short write",
+               ST_NO_MOUNT: "service partition did not mount", 0x10000005: "service partition did not unmount",
+               0x10000008: "open for writing failed", 0x10000009: "short write",
+               0x1000000D: "mount folder create failed", 0x1000000E: "mount folder remove failed",
                0x10000015: "no transfer buffer", 0x1000001C: "folder create failed", 0x10000201: "request refused as malformed"}
 
 
@@ -727,6 +731,7 @@ def rules(lib):
         (c.PFUNC_ADJUST, 0x1001, GET_FILE2): ("GET_FILE2", lambda p: p == b"\x00\xff\x00"),
         (c.PFUNC_ADJUST, 0x1001, SET_FILE2): ("SET_FILE2", lambda p: p == b"\x00\xff\x00" + lib and c.sha256(p[3:]) == LIB_SHA256),
         (c.PFUNC_ADJUST, 0x1001, FILE_DELETE2): ("FILE_DELETE2", lambda p: p == b"\x00\xff"),
+        (c.PFUNC_ADJUST, 0x1001, JIRITSU_MOUNT): ("JIRITSU_MOUNT", lambda p: p in (MOUNT_FORM, UNMOUNT_FORM)),
     }
 
 
@@ -740,13 +745,14 @@ REMOVE_HINT = "run the read-only check with --remove-library and that SHA-256"
 
 
 class Guard(c.ServiceGuard):
-    """CT1's guard plus the two rules a write needs: only onto the library path, and only once."""
+    """CT1's guard plus the write and mount rules: writes only onto the library path and only once; mount only via 00 00 / 00 01, once per session."""
 
     def __init__(self, device, session, rule_list, lib):
         super().__init__(device, session, rule_list)
         self._big = len(lib) + 7
         self.writes = 0
         self.allow_result_delete = False
+        self.mounted = False                                       # True once this session's JIRITSU_MOUNT (00 00) succeeded and has not been unmounted
         GUARDS.append(self)
 
     def _send(self, pFunc, data, _oData):
@@ -761,6 +767,21 @@ class Guard(c.ServiceGuard):
 
     def send(self, pFunc, data, oData=None):
         name = c.classify_service_packet(pFunc, data, self.rules)      # raises before any write
+        if name == "JIRITSU_MOUNT":
+            form = bytes(data[4:])
+            if form == MOUNT_FORM and self.mounted:
+                raise c.GuardRefusal("a second JIRITSU_MOUNT in one session")
+            if form == UNMOUNT_FORM and not self.mounted:
+                raise c.GuardRefusal("JIRITSU_MOUNT unmount form when this session did not mount the service partition")
+            try:
+                response, out = super().send(pFunc, data, oData)
+            finally:
+                if form == UNMOUNT_FORM:
+                    self.mounted = False                               # one attempt, ok or not: never repeated
+            status = struct.unpack_from("<I", out)[0] if len(out) >= 4 else None
+            if response == 0 and form == MOUNT_FORM and status == ST_OK:
+                self.mounted = True
+            return response, out
         if name == "FILE_DELETE2" and self._path_set == RESULT_PATH and self.allow_result_delete:
             self.allow_result_delete = False                           # one delete of the result file, after its content was checked (--clear-result)
             return super().send(pFunc, data, oData)
@@ -784,8 +805,12 @@ def service_session(session, inner, body, lib):
     try:
         auth.authenticate()
         device = SonySenserDevice(driver)
-        Guard(device, session, rules(lib), lib)
-        body(SonySenserCamera(device))
+        guard = Guard(device, session, rules(lib), lib)
+        camera = SonySenserCamera(device)
+        try:
+            body(camera)
+        finally:
+            release_service_partition(session, camera, guard)
     finally:
         auth.stop()
         session.say("Stop request sent")
@@ -811,6 +836,49 @@ def select(camera, path):
         raise c.StopTest("selecting %s: status %s" % (path.decode(), text(status)))
 
 
+def mount_service_partition(session, camera):
+    """Lazy mount on 0x10000004: send @JIRITSU_MOUNT (00 00) once so /tmp/jiritsu is created and mounted, then let the session retry."""
+    session.say("The service partition is not mounted (status 0x10000004). Sending JIRITSU_MOUNT (mount), then reading again.")
+    try:
+        status, _ = command(camera, JIRITSU_MOUNT, MOUNT_FORM)
+    except c.StopTest:
+        raise
+    except Exception as exc:
+        session.results["jiritsu_mount"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+        raise c.StopTest("JIRITSU_MOUNT (mount) got no answer (%s); nothing else is sent" % exc)
+    session.results["jiritsu_mount"] = {"status": status}
+    if status != ST_OK:
+        raise c.StopTest("JIRITSU_MOUNT (mount): status %s; nothing else is sent" % text(status))
+    session.say("JIRITSU_MOUNT: status %s" % text(status))
+
+
+def release_service_partition(session, camera, guard):
+    """Unmount what this session mounted. Never raises: the session's own result is what matters."""
+    if not guard.mounted:
+        return
+    try:
+        status, _ = command(camera, JIRITSU_MOUNT, UNMOUNT_FORM)
+        session.results.setdefault("jiritsu_mount", {})["unmount_status"] = status
+        session.say("JIRITSU_MOUNT (unmount): status %s" % text(status))
+    except Exception as exc:
+        session.results.setdefault("jiritsu_mount", {})["unmount_error"] = "%s: %s" % (type(exc).__name__, exc)
+        session.say("JIRITSU_MOUNT (unmount) got no answer (%s); the service partition may stay mounted until the camera is switched off" % exc)
+
+
+def read_known(session, camera, path):
+    """read() for the first read of a session (DeviceInfo.xml): if the camera reports 0x10000004, mount once and read again."""
+    select(camera, path)
+    status, data = command(camera, GET_FILE2, b"\x00\xff\x00")
+    if status == ST_NO_MOUNT:
+        mount_service_partition(session, camera)
+        return read(camera, path)
+    if status == ST_OK:
+        return True, data
+    if status == ST_NO_FILE:
+        return False, b""
+    raise c.StopTest("reading %s: status %s" % (path.decode(), text(status)))
+
+
 def read(camera, path):
     """(True, content) if the file is there, (False, b'') if the camera says it is not; anything else stops."""
     select(camera, path)
@@ -824,7 +892,7 @@ def read(camera, path):
 
 def known_answer(session, camera):
     want = (c.EXTRACTED / KNOWN_FILE).read_bytes()
-    there, data = read(camera, KNOWN_PATH)
+    there, data = read_known(session, camera, KNOWN_PATH)
     if not there:
         raise c.StopTest("DeviceInfo.xml does not match the 6.02 file (the camera returned no file); nothing else is sent")
     if data != want:
@@ -1990,6 +2058,8 @@ def make_sim(lib, files=None, fault=None):
             self.fs = {"/usr/share/pmbp/DeviceInfo.xml": (c.EXTRACTED / KNOWN_FILE).read_bytes()}
             self.fs.update(files or {})
             self.loads, self.how, self.dead = 0, None, False
+            self.mounted = fault not in ("nomount", "mountfail", "mountdead", "unmountfail")
+            self.mount_log = []
 
         def write(self, data, ep=0):
             if self.dead:
@@ -2003,6 +2073,24 @@ def make_sim(lib, files=None, fault=None):
                 self.unexpected.append(("service packet", pfunc, body[:16].hex(), str(exc)))
                 return 0xEE, b""
             st = lambda v: struct.pack("<I", v)
+            if name == "JIRITSU_MOUNT":
+                form = bytes(body[4:])
+                self.mount_log.append(form.hex())
+                if form == MOUNT_FORM:
+                    if fault == "mountfail":
+                        return 0, st(0x1000000D)
+                    if fault == "mountdead":
+                        self.dead = True
+                        raise ct1_sim.SimUsbError("the simulated camera died during JIRITSU_MOUNT")
+                    self.mounted = True
+                else:
+                    self.mounted = False
+                    if fault == "unmountfail":
+                        return 0, st(0x1000000E)
+                return 0, st(ST_OK)
+            if name in ("GET_FILE2", "SET_FILE2", "FILE_DELETE2") and not self.mounted:
+                self._path = None
+                return 0, st(ST_NO_MOUNT)
             if name == "SET_FILE_PATH":
                 p = body[5:].decode()
                 self._path = p if p.startswith("/tmp/jiritsu") else posixpath.normpath("/tmp/jiritsu/" + p)
@@ -2094,6 +2182,10 @@ def refusals(lib):
             ("a path off the list", c.PFUNC_ADJUST, 0x1001, SET_FILE_PATH, b"\x00../../etc/passwd"),
             ("delete with another selector", c.PFUNC_ADJUST, 0x1001, FILE_DELETE2, b"\x00\x04"),
             ("the older delete command", c.PFUNC_ADJUST, 0x1001, 0x4009, b"\x00\x02"),
+            ("JIRITSU_MOUNT on the memory card", c.PFUNC_ADJUST, 0x1001, JIRITSU_MOUNT, b"\x01\x00"),
+            ("JIRITSU_MOUNT with an empty payload", c.PFUNC_ADJUST, 0x1001, JIRITSU_MOUNT, b""),
+            ("JIRITSU_MOUNT with a 1-byte payload", c.PFUNC_ADJUST, 0x1001, JIRITSU_MOUNT, b"\x00"),
+            ("JIRITSU_MOUNT with a 3-byte payload", c.PFUNC_ADJUST, 0x1001, JIRITSU_MOUNT, b"\x00\x00\x00"),
             ("format of the service partition", c.PFUNC_ADJUST, 0x1001, 0x4003, b"\x00"),
             ("the mode command", c.PFUNC_ADJUST, 0x1001, 0x4001, b"\x01\x01"),
             ("the start command", c.PFUNC_ADJUST, 0x1001, 0x4004, b"\x00"),
@@ -2378,7 +2470,27 @@ def selftest(lib):
     stopped, sim, s = stateful(lambda cam: (select(cam, LIB_PATH), command(cam, SET_FILE2, b"\x00\xff\x00" + lib),
                                             select(cam, LIB_PATH), command(cam, SET_FILE2, b"\x00\xff\x00" + lib)))
     check(stopped and "second file write" in stopped and sent(s).count(W) == 1, "guard: a second write in one session is refused")
-    check(len(refusals(lib)) == 15, "guard: 15 packets that must never leave are refused")
+    s, sim, stopped = simulate(lib, body_run)
+    check("JIRITSU_MOUNT" not in sent(s) and sim.mount_log == [], "pre-mounted camera: zero JIRITSU_MOUNT packets sent")
+    s, sim, stopped = simulate(lib, body_run, fault="nomount")
+    check(not stopped and not sim.unexpected and sent(s).count("JIRITSU_MOUNT") == 2 and sim.mount_log == ["0000", "0001"]
+          and not sim.mounted and sent(s).index("JIRITSU_MOUNT") < sent(s).index(W) and sent(s)[-1] == "JIRITSU_MOUNT"
+          and LIB_PATH.decode() not in sim.fs,
+          "unmounted camera (0x10000004): mounts once, completes run, unmounts in finally")
+    s, sim, stopped = simulate(lib, body_run, files={"/tmp/jbusy": b""}, fault="nomount")
+    check(stopped and W not in sent(s) and sim.mount_log == ["0000", "0001"] and not sim.mounted,
+          "unmounted camera failing mid-session: still unmounts in finally")
+    s, sim, stopped = simulate(lib, body_run, fault="mountfail")
+    check(stopped and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and W not in sent(s) and not sim.mounted,
+          "mount failure: stops cleanly with status, writes nothing, sends no unmount")
+    s, sim, stopped = simulate(lib, body_run, fault="mountdead")
+    check(stopped and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and W not in sent(s) and not sim.mounted,
+          "mount transport error: stops cleanly, writes nothing, sends no unmount")
+    stopped, sim, s = stateful(lambda cam: command(cam, JIRITSU_MOUNT, UNMOUNT_FORM))
+    check(stopped and "did not mount" in stopped and "JIRITSU_MOUNT" not in sent(s), "guard: unmount without this session's mount is refused")
+    stopped, sim, s = stateful(lambda cam: (command(cam, JIRITSU_MOUNT, MOUNT_FORM), command(cam, JIRITSU_MOUNT, MOUNT_FORM)))
+    check(stopped and "second JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000", "0001"], "guard: a second JIRITSU_MOUNT in one session is refused")
+    check(len(refusals(lib)) == 19, "guard: 19 packets that must never leave are refused")
     global CLEAR_SHA
     saved, CLEAR_SHA = CLEAR_SHA, c.sha256(b"an earlier result")
     R = "/tmp_wbshd/readcheck_result.txt"

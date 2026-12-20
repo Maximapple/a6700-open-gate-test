@@ -121,7 +121,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
          "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",),
          "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",),
-         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",)}
+         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",),
+         "oversampled-1080p60": ("HD16",), "oversampled-1080p60-putback": ("HD17",),
+         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -442,7 +444,7 @@ def main():
             steps = steps + STEPS["fhd60-oversample"]
     if a.zpd_fix:
         steps = steps + STEPS["opengate-zpd-fix"] if a.what in APPLY_SETS else STEPS["opengate-zpd-fix-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample", "opengate-zpd-fix", "oversampled-1080p60", "desqueeze-photo-protect") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -523,6 +525,16 @@ def main():
         say("OpenGate ZpdController SensorIF height fix (opengate_zpd_fix_a6700_v1, ZP16/ZP17): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  7 words (28 B) in cpapp-b.bin (0xd4ab5c / 0xd4adcc / 0xd4b03c); fixes Still->Movie pink/black bottom band on open gate.")
         say("  Cold boot (battery out 10 s) or opengate-zpd-fix-putback returns to stock.")
+    elif a.what in ("oversampled-1080p60", "oversampled-1080p60-putback"):
+        say("6K->1080p oversampled HD video (oversampled_1080p60_a6700_v1, HD16/HD17): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  13 guards/writes in cpapp-b.bin (HD 24/25/30/50/60p -> 6K readout, PSF slot B, SPC clamp <=2048 -> 5952x3348).")
+        say("  Mutually exclusive with fhd60-oversample (OS41/OS42 on 0x4b45c6, 0xb0d978) and Open Gate L5/T5 (widens 0x0820).")
+        say("  Cold boot (battery out 10 s) or oversampled-1080p60-putback returns to stock.")
+    elif a.what in ("desqueeze-photo-protect", "desqueeze-photo-protect-putback"):
+        say("De-squeeze photo-mode aspect protection (desqueeze_photo_protect_a6700_v1, DP16/DP17): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  2 guards/writes (36 B) in cpapp-b.bin (VDF DSQ_CALC 0x6ba3b0/0x6ba3ca -> RATIO_FN 0x1f6170 for photo aspects).")
+        say("  Note: mode==1, aspect==5 (DCI 17:9) routes to M1_FULL instead of stock M1_179 (matches upstream Pilot).")
+        say("  Cold boot (battery out 10 s) or desqueeze-photo-protect-putback returns to stock.")
     elif a.what in ("fhd60-oversample", "fhd60-oversample-putback"):
         say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41/OS42): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Redirects 1080p 59.94p/50p from 0x0B20 (3x3 skip) to stock 0x0820 (5952x3348 6K 1:1 readout, 15.81 ms).")
