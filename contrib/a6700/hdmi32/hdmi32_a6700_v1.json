@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "design": "hdmi32_a6700_v1",
+ "build": "a6700_200",
+ "kind": "ram_words",
+ "camera": "ILCE-6700, firmware 2.00",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "61b7fe5c0ce227ea865d799b81fe77ae359b7c5dcd39d13c9c2241d9cad23559",
+ "ordered": true,
+ "sites": [
+  {
+   "ram_address": "0x1f61f0",
+   "old": "acf80000",
+   "new": "080c1ce0",
+   "note": "picture_ratio 3:2 phase-1 fill tail"
+  },
+  {
+   "ram_address": "0x1f61e4",
+   "old": "2dd20020",
+   "new": "2dd203e0",
+   "note": "picture_ratio 3:2 phase-1 overflow redirect"
+  },
+  {
+   "ram_address": "0x1f61e8",
+   "old": "acf80410",
+   "new": "21e00320",
+   "note": "picture_ratio 3:2 HDMI pillarbox word +0x04"
+  },
+  {
+   "ram_address": "0x1f61f4",
+   "old": "acf80200",
+   "new": "4ff0020e",
+   "note": "picture_ratio 3:2 HDMI pillarbox word +0x10"
+  },
+  {
+   "ram_address": "0x1f61f8",
+   "old": "080c1de0",
+   "new": "f7d0f4e7",
+   "note": "picture_ratio 3:2 HDMI pillarbox word +0x14"
+  },
+  {
+   "ram_address": "0x1f61e4",
+   "old": "2dd203e0",
+   "new": "2dd2080c",
+   "note": "picture_ratio 3:2 phase-2 final word +0x00"
+  },
+  {
+   "ram_address": "0x1f61ec",
+   "old": "2de00020",
+   "new": "ece7022a",
+   "note": "picture_ratio 3:2 sentinel + trampoline"
+  },
+  {
+   "ram_address": "0x1f61f0",
+   "old": "080c1ce0",
+   "new": "f9d1002b",
+   "note": "picture_ratio 3:2 phase-2 activation"
+  },
+  {
+   "ram_address": "0x1f6584",
+   "old": "50d10324",
+   "new": "50d10124",
+   "note": "hdmi_desqueeze_ratio 2.0x 3/8 -> 1/3 @ 0x1f6584"
+  },
+  {
+   "ram_address": "0x1f6588",
+   "old": "08251de0",
+   "new": "03251de0",
+   "note": "hdmi_desqueeze_ratio 2.0x 3/8 -> 1/3 @ 0x1f6588"
+  },
+  {
+   "ram_address": "0x1f662c",
+   "old": "f0bd2d24",
+   "new": "f0bd1424",
+   "note": "hdmi_desqueeze_ratio 1.3x 45/104 -> 20/39 @ 0x1f662c"
+  },
+  {
+   "ram_address": "0x1f6630",
+   "old": "6825c9e7",
+   "new": "2725c9e7",
+   "note": "hdmi_desqueeze_ratio 1.3x 45/104 -> 20/39 @ 0x1f6630"
+  },
+  {
+   "ram_address": "0x6ba3e0",
+   "old": "4ff00309",
+   "new": "4ff00109",
+   "note": "desqueeze_ratio 2.0x 1/3 & 1.3x 20/39 @ 0x6ba3e0"
+  },
+  {
+   "ram_address": "0x6ba3e4",
+   "old": "082602e0",
+   "new": "032602e0",
+   "note": "desqueeze_ratio 2.0x 1/3 & 1.3x 20/39 @ 0x6ba3e4"
+  },
+  {
+   "ram_address": "0x6ba3e8",
+   "old": "4ff02d09",
+   "new": "4ff01409",
+   "note": "desqueeze_ratio 2.0x 1/3 & 1.3x 20/39 @ 0x6ba3e8"
+  },
+  {
+   "ram_address": "0x6ba3ec",
+   "old": "6826b869",
+   "new": "2726b869",
+   "note": "desqueeze_ratio 2.0x 1/3 & 1.3x 20/39 @ 0x6ba3ec"
+  },
+  {
+   "ram_address": "0x6bbf50",
+   "old": "19d10228",
+   "new": "19d10328",
+   "note": "desqueeze 2.0x 4:3 crop path 1 disabled @ 0x6bbf50 (4B aligned)"
+  },
+  {
+   "ram_address": "0x6bbf54",
+   "old": "7dd1a07f",
+   "new": "7dd1a07f",
+   "note": "desqueeze 2.0x 4:3 crop path 1 disabled @ 0x6bbf54 (4B aligned)"
+  },
+  {
+   "ram_address": "0x6bbf84",
+   "old": "63e00228",
+   "new": "63e00328",
+   "note": "desqueeze 2.0x 4:3 crop path 2 disabled @ 0x6bbf84 (4B aligned)"
+  },
+  {
+   "ram_address": "0x6bbf88",
+   "old": "63d1b9f1",
+   "new": "63d1b9f1",
+   "note": "desqueeze 2.0x 4:3 crop path 2 disabled @ 0x6bbf88 (4B aligned)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x1f61d4",
+   "bytes": "4ff6fe7202ea10208ab28242acf80400",
+   "note": "guard @ 0x1f61d4"
+  },
+  {
+   "ram_address": "0x1f61fc",
+   "bytes": "8ab2bef1020f134608bf13fa80f30328",
+   "note": "guard @ 0x1f61fc"
+  },
+  {
+   "ram_address": "0x1f6574",
+   "bytes": "d0f87817304688470078012804d00228",
+   "note": "guard @ 0x1f6574"
+  },
+  {
+   "ram_address": "0x1f658c",
+   "bytes": "3068d0f8a81430468847062807d82d24",
+   "note": "guard @ 0x1f658c"
+  },
+  {
+   "ram_address": "0x1f661c",
+   "bytes": "184000ebd0704008a9f80200bde8000b",
+   "note": "guard @ 0x1f661c"
+  },
+  {
+   "ram_address": "0x1f6634",
+   "bytes": "f0b503af4df804bd82b0054608681446",
+   "note": "guard @ 0x1f6634"
+  },
+  {
+   "ram_address": "0x6ba3d0",
+   "bytes": "a8f80200200ca8f80440a8f8060040e0",
+   "note": "guard @ 0x6ba3d0"
+  },
+  {
+   "ram_address": "0x6ba3f0",
+   "bytes": "a8f80440042818d12868d0f8a8162846",
+   "note": "guard @ 0x6ba3f0"
+  },
+  {
+   "ram_address": "0x6bbf40",
+   "bytes": "06462868d0f87817284688470078012e",
+   "note": "guard @ 0x6bbf40"
+  },
+  {
+   "ram_address": "0x6bbf58",
+   "bytes": "052850d0022878d1b8f80c10b8f80800",
+   "note": "guard @ 0x6bbf58"
+  },
+  {
+   "ram_address": "0x6bbf74",
+   "bytes": "890801ebd00002eb42029208a8f81020",
+   "note": "guard @ 0x6bbf74"
+  },
+  {
+   "ram_address": "0x6bbf8c",
+   "bytes": "040f1bd12868d0f8a816284688470828",
+   "note": "guard @ 0x6bbf8c"
+  }
+ ]
+}
