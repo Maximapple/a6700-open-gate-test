@@ -107,7 +107,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply50": ("L13", "L5", "Q5", "L16", "M19"), "putback50": ("M20", "L17", "Q6", "L6", "L14"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30")}
+         "playback": ("P29", "A29", "F29", "R19"), "playback-putback": ("R20", "F30", "A30", "P30"),
+         # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3876) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -385,7 +387,7 @@ def main():
             steps = steps + STEPS["screen"]
         elif a.what in PUTBACK_SETS:
             steps = STEPS["screen-putback"] + steps
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -451,6 +453,14 @@ def main():
         say("  The contributor recommends XAVC S-I 4K for it: long-GOP formats may drop frames.")
     elif a.what == "playback":
         say("The playback steps follow apply or apply50 (a 4K open-gate state). Three of them change instructions of av-cam.bin in memory.")
+    elif a.what in ("playback57", "playback57-putback"):
+        say("5.7K 10-bit in-camera playback (play57_a6700_v1 / play57end_a6700_v1, PL19/PL20 + PL29/PL30): OFFLINE-EMULATED ONLY — not yet tested on physical A6700 hardware.")
+        say("  Ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37 (FX2 1.01 result is FX2-only).")
+        if a.what == "playback57":
+            say("  STILL ONLY: applies K19 (ogfile57r260_a6700_v1) + PL19 + PL29. Do NOT record while applied; battery pull 10 s when finished.")
+            say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
+        else:
+            say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -500,6 +510,10 @@ def main():
         say("The files are 5760x3840. They do not play in the camera: check them on a computer. Do not open playback while this is applied.")
     if a.what == "playback":
         say("Playback: open one 3840x2560 clip in the camera. If it says 'Unable to display', do NOT try again; run dump_info and send camera_private.")
+    elif a.what == "playback57":
+        say("5.7K playback applied (RAM only, STILL ONLY, OFFLINE-EMULATED ONLY). Do NOT record; cold boot (battery out 10 s) when finished.")
+    elif a.what == "playback57-putback":
+        say("PL30 and PL20 put back. Cold boot (battery out 10 s) to restore K19 to stock.")
     if "S16" in steps:
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")

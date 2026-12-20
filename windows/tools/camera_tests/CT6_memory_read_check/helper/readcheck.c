@@ -1756,7 +1756,7 @@ out:
 
 /* ------------------------------------------------------------------ level 18: the encoder-side sites on the main processor, read-only */
 
-#if LEVEL >= 18 && LEVEL <= 20
+#if (LEVEL >= 18 && LEVEL <= 20) || ((LEVEL == 29 || LEVEL == 30) && defined(MP_H))      /* levels 29 and 30: only to look at the step below (ad_below) */
 #ifndef MP_H
 #error "levels 18 to 20 need -DMP_H with the header that `gen_expected.py --mp <design>` writes"
 #endif
@@ -1769,6 +1769,7 @@ out:
 struct mp_tally { u32 guards, guards_ok, sites, stock, target, other; };
 #endif
 
+#if LEVEL <= 20
 static void mp_putx(u64 v)
 {
     u8 be[8]; int k = 0;
@@ -1782,6 +1783,7 @@ static int mp_eq(const u8 *a, const u8 *b, u32 n)
     for (u32 i = 0; i < n; i++) if (a[i] != b[i]) return 0;
     return 1;
 }
+#endif
 
 #if LEVEL == 18
 /* One table against memory. `mem` is where the byte at file offset `first` lies; only [first, first + span) may be read. */
@@ -2900,6 +2902,23 @@ static void ad_run(volatile u8 *code, volatile u8 *data, int fd)
               : "NOT DONE: a step failed; every site this run touched was put back\n");
 }
 
+#ifdef MP_H
+/* Built with -DMP_H, the design goes on top of that header's step: libmpr.so must hold it (every site changed, every guard as the header has it).
+ * Only read, and before anything is written. The step's own entries in av-cam.bin are data guards of the code design. */
+static int ad_below(void)
+{
+    u64 lo = 0, hi = 0; char perms[8];
+    if (!mp_find_lib(&lo, &hi, perms) || perms[0] != 'r') { puts_("!! " MP_LIB " is not in this process's list of readable mappings; nothing is written\n"); return 0; }
+    for (u64 i = 0; i < sizeof mp_lm / sizeof mp_lm[0]; i++) {
+        const struct mp_site *e = &mp_lm[i];
+        if (e->off + e->len > hi - lo || !ad_eq(e->kind ? e->changed : e->stock, (const volatile u8 *)(lo + e->off), e->len))
+            return ad_refuse(MP_LIB, e->off, "is not as the step " MP_DESIGN " leaves it");
+    }
+    puts_(MP_LIB " is as the step " MP_DESIGN " leaves it\n");
+    return 1;
+}
+#endif
+
 static void level29(void)
 {
     puts_("== level " RC_STR(LEVEL) ": " AD_VERB " the av-cam.bin code and data sites of " AD_DESIGN "\n");
@@ -2909,6 +2928,9 @@ static void level29(void)
     puts_("CTR_EL0 "); ad_putx(ctr);
     puts_(l1ip == 3 ? ": instruction cache PIPT\n" : l1ip == 2 ? ": instruction cache VIPT\n" : ": instruction cache neither PIPT nor VIPT\n");
     if (l1ip < 2) { puts_("!! the instruction cache of this kind is not reached through another mapping; nothing is written\n"); return; }
+#ifdef MP_H
+    if (!ad_below()) return;
+#endif
     i64 fd = sys_open(TEST_ROOT "/dev/mem", F_RDWR, 0);
     if (fd < 0) { puts_("!! /dev/mem open failed "); putnum(fd); puts_("; nothing is written\n"); return; }
     /* Address space for the code page: a reservation one page larger than AD_ALIGN, of which one page is then mapped over. */
