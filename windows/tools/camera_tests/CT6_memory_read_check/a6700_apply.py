@@ -115,7 +115,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
          "fhd60-oversample": ("OS41",), "fhd60-oversample-putback": ("OS42",),
          # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20", "K20")}
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20", "K20"),
+         # FX2-style AWB priority & third-party lens AF filter bypass (volatile CP RAM only; OFFLINE-EMULATED ONLY)
+         "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
+         "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
+         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [

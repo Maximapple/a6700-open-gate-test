@@ -136,10 +136,17 @@ WRITE_STEPS = {
              "apply play57end_a6700_v1 (av-cam.bin 0xfc5d8/0xfc5dc/0xfc5e4: allow one missed slot for 4320-line label, on top of K19 + PL19; OFFLINE-EMULATED ONLY)"),
     "PL30": ("libJit_a6700_PL30.so", "da91474c7b72514aac876e18ddef808e18ef01f66315487cb149b57abe38c20f",
              "put back play57end_a6700_v1 (before PL20)"),
+    # FX2-style AWB priority & third-party lens AF filter bypass (cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY).
+    "AW16": ("libJit_a6700_awb97a.so", "94cb31286e9c45d31807207f485d63765f2a7f6860d834ed13258b5f7525834d", "apply awbprio97_a6700_v1 (FX2-style AWB priority erlla-97: -1/0/97, volatile CP RX only; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_a6700_awb97p.so", "f3654c928d3c19c2fd37aa95cc4aea8abf909071a3df7756bc01da8bc5a00b34", "put back awbprio97_a6700_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    "AE16": ("libJit_a6700_awb88a.so", "9128407d7798a3dec5319374670880fd877222efb131a1fad7e5cd50c8205404", "apply awbprio88_a6700_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, exact FX2 1.01 BK4 factory; OFFLINE-EMULATED ONLY)"),
+    "AE17": ("libJit_a6700_awb88p.so", "f5aca40a3fbcb3aec628ed136508f1435a61b2363675ab9fc20f6122b23a21ae", "put back awbprio88_a6700_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    "LC16": ("libJit_a6700_lensca.so", "9bd703833bc8f773675fea9a5f2ed7aca8d2c577be329d15f53e8aae227e6390", "apply lensaf_a6700_v1 (third-party lens AF filter bypass, 4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)"),
+    "LC17": ("libJit_a6700_lenscp.so", "e5599d1a1d706e69a35590d7e1cfd0ee83f866e4b8ac8ee6421d8d617c5de3e0", "put back lensaf_a6700_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300, "AW": 7100, "AE": 7200, "LC": 7300}
 
 
 def _step_parts(key):

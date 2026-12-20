@@ -206,4 +206,10 @@ The A6700 port (the window choice, the address map, the 50p mode, the 5.76K stat
 
 > **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
-Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-6700 2.00, site `0xa7d2d8` (getter `0xa7d2d2+6`), `a6100078` -> `a6100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a6700/lensaf/README.md`](contrib/a6700/lensaf/README.md).
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-6700 2.00, site `0xa7d2d8` (getter `0xa7d2d2+6`), `a6100078` -> `a6100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. Wired as `a6700_apply.py lenscompat` / `lenscompat-putback` (`LC16`/`LC17`, `libJit_a6700_lensca.so` / `libJit_a6700_lenscp.so`). No guarantee of faster AF, burst fps, or first-party parity. See [`contrib/a6700/lensaf/README.md`](contrib/a6700/lensaf/README.md).
+
+## Optional: FX2-Style AWB Priority (`awbprio97_a6700_v1` / `awbprio88_a6700_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Volatile `cpapp-b.bin` RX `LDRB.W` overrides (`0x254df2` White / `0x254dfc` Ambience, 3 aligned 4-byte words; zero BK4/backup writes). `a6700_apply.py awbprio` (`AW16`/`AW17`, `erlla-97` `-1/0/97`, default) or `awbprio-88` (`AE16`/`AE17`, `fx2-stock-88` `-1/0/88`, exact official `ILME-FX2 1.01` BK4 factory values), with `-putback`. No guarantee of improved white balance in every scene.
