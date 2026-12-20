@@ -245,14 +245,16 @@ static int pread_exact(int fd, u8 *dst, u64 n, u64 off)
 static u8 sd_dir[4096];
 
 static int exfat_find_in_dir(int fd, u64 heap_off, u64 fat_off, u64 clus_bytes, u32 clus_cnt,
-                             u32 dir_clus, const char *want, u8 want_len, int want_dir,
-                             u32 *out_clus, u64 *out_len)
+                             u32 dir_clus, int nofat, u64 byte_len,
+                             const char *want, u8 want_len, int want_dir,
+                             u32 *out_clus, u64 *out_len, int *out_nofat)
 {
     u32 clus = dir_clus;
+    u64 left_clus = nofat ? ((byte_len + clus_bytes - 1) / clus_bytes) : 0;
+    int in_file = 0, expect_stream = 0, name_ok = 0, item_nofat = 0;
+    u32 first_clus = 0; u64 data_len = 0; u8 name_pos = 0, name_len = 0, want_sec = 0;
     for (u32 hop = 0; hop < 64 && clus >= 2 && clus - 2 < clus_cnt; hop++) {
         u64 coff = heap_off + (u64)(clus - 2) * clus_bytes;
-        int in_file = 0, expect_stream = 0, name_ok = 0;
-        u32 first_clus = 0; u64 data_len = 0; u8 name_pos = 0, name_len = 0;
         for (u64 off = 0; off < clus_bytes; off += sizeof sd_dir) {
             u64 chunk = clus_bytes - off;
             if (chunk > sizeof sd_dir) chunk = sizeof sd_dir;
@@ -263,22 +265,28 @@ static int exfat_find_in_dir(int fd, u64 heap_off, u64 fat_off, u64 clus_bytes, 
                 if (ent[0] == 0x85) {
                     u16 attr = le16(ent + 4);
                     in_file = (want_dir ? ((attr & 0x10) != 0) : ((attr & 0x10) == 0)) && ent[1] >= 2;
-                    expect_stream = 1; name_ok = 0; name_pos = 0; name_len = 0; first_clus = 0; data_len = 0;
+                    want_sec = ent[1];
+                    expect_stream = 1; name_ok = 0; name_pos = 0; name_len = 0;
+                    first_clus = 0; data_len = 0; item_nofat = 0;
                 } else if (ent[0] == 0xC0 && in_file && expect_stream) {
                     expect_stream = 0;
+                    item_nofat = (ent[1] >> 1) & 1;
                     name_len = ent[3];
                     first_clus = le32(ent + 20);
                     data_len = le64(ent + 24);
                     name_ok = (name_len == want_len);
+                    if (want_sec > 0) want_sec--;
                 } else if (ent[0] == 0xC1 && in_file && !expect_stream && name_ok) {
                     for (int k = 0; k < 15 && name_pos < name_len; k++) {
                         u16 ch = le16(ent + 2 + 2 * k);
                         if (ch > 0x7F || upcase((char)ch) != want[name_pos]) { name_ok = 0; break; }
                         name_pos++;
                     }
-                    if (name_ok && name_pos == want_len) {
+                    if (want_sec > 0) want_sec--;
+                    if (name_ok && name_pos == want_len && want_sec == 0) {
                         *out_clus = first_clus;
                         *out_len = data_len;
+                        *out_nofat = item_nofat;
                         return 1;
                     }
                 } else {
@@ -286,11 +294,17 @@ static int exfat_find_in_dir(int fd, u64 heap_off, u64 fat_off, u64 clus_bytes, 
                 }
             }
         }
-        u8 nxt[4];
-        if (!pread_exact(fd, nxt, 4, fat_off + (u64)clus * 4ULL)) return 0;
-        u32 nc = le32(nxt);
-        if (nc < 2 || nc >= 0xFFFFFFF7U) break;
-        clus = nc;
+        if (nofat) {
+            if (left_clus <= 1) break;
+            left_clus--;
+            clus++;
+        } else {
+            u8 nxt[4];
+            if (!pread_exact(fd, nxt, 4, fat_off + (u64)clus * 4ULL)) return 0;
+            u32 nc = le32(nxt);
+            if (nc < 2 || nc >= 0xFFFFFFF7U) break;
+            clus = nc;
+        }
     }
     return 0;
 }
@@ -389,14 +403,15 @@ static const struct a6700boot_plan *read_plan_from_fd(int fd, int allow_mbr)
         u32 root_clus = le32(sec + 0x60);
         u32 sub_clus = 0, fclus = 0;
         u64 sub_len = 0, flen = 0;
-        if (exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, root_clus, "A67BOOT", 7, 1, &sub_clus, &sub_len)
+        int sub_nofat = 0, file_nofat = 0;
+        if (exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, root_clus, 0, 0, "A67BOOT", 7, 1, &sub_clus, &sub_len, &sub_nofat)
             && sub_clus >= 2 && sub_clus - 2 < clus_cnt
-            && exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, sub_clus, "SETTINGS.TXT", 12, 0, &fclus, &flen)) {
+            && exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, sub_clus, sub_nofat, sub_len, "SETTINGS.TXT", 12, 0, &fclus, &flen, &file_nofat)) {
             if (flen == 0 || flen > SD_FILE_CAP || fclus < 2 || fclus - 2 >= clus_cnt) return 0;
             if (!pread_exact(fd, fbuf, flen, heap_off + (u64)(fclus - 2) * clus_bytes)) return 0;
             return match_plan_bytes(fbuf, flen);
         }
-        if (exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, root_clus, "A67BOOT.TXT", 11, 0, &fclus, &flen)) {
+        if (exfat_find_in_dir(fd, heap_off, fat_off, clus_bytes, clus_cnt, root_clus, 0, 0, "A67BOOT.TXT", 11, 0, &fclus, &flen, &file_nofat)) {
             if (flen == 0 || flen > SD_FILE_CAP || fclus < 2 || fclus - 2 >= clus_cnt) return 0;
             if (!pread_exact(fd, fbuf, flen, heap_off + (u64)(fclus - 2) * clus_bytes)) return 0;
             return match_plan_bytes(fbuf, flen);
@@ -724,7 +739,7 @@ static const struct a6700boot_plan *read_last_plan(void)
     return match_plan_bytes(b, (u64)n);
 }
 
-static int run_off_putback(const char *reason)
+static int run_off_putback(const char *reason, int on_flash, int has_try1)
 {
     say(reason);
     const struct a6700boot_plan *lp = read_last_plan();
@@ -736,6 +751,16 @@ static int run_off_putback(const char *reason)
     say3("camera application: process ", pb, "; waiting settle, then encoder put-back");
     sys_sleep(SETTLE, 0);
     if (!set_aside_kit_result(&why)) { say2(why, "; encoder side was not checked"); return 1; }
+    if (on_flash) {
+        const char *note_path = has_try1 ? (FLASH "/try2") : (FLASH "/try1");
+        say2("Rule B: noting put-back attempt in ", note_path);
+        if (!ctr_create_empty(note_path)) {
+            say("Rule C: could not create attempt counter — removing the loader");
+            self_remove();
+            restore_kit_result();
+            return 1;
+        }
+    }
     int ok = 1;
     for (u64 i = 0; i < 4 && lp->backs[i]; i++) {
         const char *tag = 0;
@@ -744,6 +769,23 @@ static int run_off_putback(const char *reason)
     restore_kit_result();
     if (ok) {
         sys_unlink(LAST_PLAN);
+        if (on_flash) {
+            say("Rule B: watching im.elf for 60 s before clearing put-back attempt note");
+            for (int t = 0; t < WATCH_TICKS; t++) {
+                sys_sleep(WATCH_STEP_SEC, 0);
+                if (!pid_still_app(app_pid)) {
+                    say("Rule B: im.elf stopped or changed PID within 60 s; attempt note kept");
+                    say("END: im.elf did not stay up 60 s");
+                    return 1;
+                }
+            }
+            if (!ctr_delete(FLASH "/try2") || !ctr_delete(FLASH "/try1")) {
+                say("Rule C: could not clear attempt counter — removing the loader");
+                self_remove();
+                return 1;
+            }
+            say("Rule B: im.elf stayed up 60 s (same PID); attempt note cleared");
+        }
         say3("END: switch off: nothing applied; encoder side is stock (", lp->backs[0], ")");
         return 0;
     }
@@ -777,7 +819,7 @@ int helper_main(int argc, char **argv)
         }
         sys_close(lfd);
     }
-    clean_ram_marks();
+    if (!g_is_now) clean_ram_marks();
 
     /* Rule C & Rule B check BEFORE anything else runs (Rule E). */
     int has_try1 = 0, has_try2 = 0;
@@ -844,7 +886,7 @@ int helper_main(int argc, char **argv)
                 }
                 return 0;
             }
-            return run_off_putback("no SD card (/dev/mmcb1 and /dev/mmcb absent): switch off, running stock");
+            return run_off_putback("no SD card (/dev/mmcb1 and /dev/mmcb absent): switch off, running stock", on_flash, has_try1);
         }
 
         if (on_flash && ctr_check(FLASH "/nosd") == 1) {
@@ -870,7 +912,7 @@ int helper_main(int argc, char **argv)
 
         plan = read_sd_plan();
         if (!plan) {
-            return run_off_putback("SD card present, no recognized plan in A67BOOT/SETTINGS.TXT or A67BOOT.TXT: running stock");
+            return run_off_putback("SD card present, no recognized plan in A67BOOT/SETTINGS.TXT or A67BOOT.TXT: running stock", on_flash, has_try1);
         }
     }
 

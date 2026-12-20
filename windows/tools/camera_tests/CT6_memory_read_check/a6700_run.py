@@ -116,9 +116,9 @@ def step_level(key):
 # SD40 installs on flash (/etc/a6700boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/a6700boot/off.
 # Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
 LOADER_STEPS = {
-    "SD1": ("sdboot/libJit_a6700_SD1.so", "4260ba0ed1cb8e049200891858ff28d7a557ddbccd15e1a327d85ab416dbafbb", "RAM only: bring a6700boot_helper (30672 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD1": ("sdboot/libJit_a6700_SD1.so", "8290d80b2fc1d6765a3adb8a179b1d5375f8175e1cca99b3af468b37500e5181", "RAM only: bring a6700boot_helper (31576 bytes) of the start-up loader to the camera's RAM disk"),
     "SD2": ("sdboot/libJit_a6700_SD2.so", "f685e83f7a484212ab60c25d9041fc9073aae1e5792575e7bee36165f87a39d9", "RAM only: bring a6700boot_cp.so (6080 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD3": ("sdboot/libJit_a6700_SD3.so", "18c937195d3d5ef3636c0728727d5488bbff1d0ce5cd67425679bc10c432c4e5", "RAM only: bring a6700boot_hook.so (7928 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_a6700_SD3.so", "c164cb10c3f6ee2f60ffa1c1569b8279c6ef69b00e5efcdb4fbfd936ec68933d", "RAM only: bring a6700boot_hook.so (7928 bytes) of the start-up loader to the camera's RAM disk"),
     "SD4": ("sdboot/libJit_a6700_SD4.so", "8465f8ce4b648a14dc0b3f4ffff029cc023e9f8662cadae411a8937280981fda", "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 1 of 2) of the start-up loader to the camera's RAM disk"),
     "SD5": ("sdboot/libJit_a6700_SD5.so", "3f4deb068777ca1e7ab8e0edc4d7d79410d4f46c93b9a05ec42e2a206926b3d7", "RAM only: bring libJit_a6700_SD61.so (58888 bytes, piece 2 of 2) of the start-up loader to the camera's RAM disk"),
     "SD6": ("sdboot/libJit_a6700_SD6.so", "843467a5c84a3b021d4891bb0bbf4438a0e99341d4882b059fc86894a2aa11e9", "RAM only: bring libJit_a6700_SD60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
@@ -138,11 +138,11 @@ LOADER_STEPS = {
     "SD20": ("sdboot/libJit_a6700_SD20.so", "9647f6add4982cccb6e2e5dc0899da6409735296fd83dda0ff9403915f296868", "RAM only: bring libJit_a6700_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "SD21": ("sdboot/libJit_a6700_SD21.so", "72b9dfead45f4d31ac9dde548405752dc834e3903f9728ed5653cb17cc051397", "RAM only: bring libJit_a6700_S16.so (16664 bytes) of the start-up loader to the camera's RAM disk"),
     "SD22": ("sdboot/libJit_a6700_SD22.so", "c1832e0bf6b294e0fa2f104f0ef1c319d1a660c6b6ebc71b8a5d98a2cda3ba1c", "RAM only: bring libJit_a6700_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD30": ("sdboot/libJit_a6700_SD30.so", "70730daa0ffe442721356e356106500bbdc54dd2e63a691024d3034ca0a0a7fe", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD30": ("sdboot/libJit_a6700_SD30.so", "803502c63d74a38f4dc21e1764fec23c4823d3bf78da617d79f5cbc99c3e1806", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
     "SD31": ("sdboot/libJit_a6700_SD31.so", "01ae154692cdb5f232210aaab6f1cf355437c23aa718243fc1511f51f861092b", "RAM only: choose the helper's plan for SD30: og2560_32 (exact 3:2 5952x3968 window test design)"),
-    "SD40": ("sdboot/libJit_a6700_SD40.so", "ca187c9a5c80652a9233b0d7b8e1be29983f9ee84f0a7af7902788bc874ba4f2", "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"),
+    "SD40": ("sdboot/libJit_a6700_SD40.so", "039fa638c15e42ed094dc30e0d728d1f21a71024ad7459360ec2127ff0c9f4f9", "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_a6700_SD41.so", "a602c7bdfa46df6e0db2ac1505ec920d077af228b6e6fef2d46dc40a1c151312", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a6700boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_a6700_SD42.so", "2819333acfffa314b2df282867f5013d9781d6a7eeb564dacc8a3d7752a3e095", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_a6700_SD42.so", "250b11736716c8674a02e1c66bfae600fa5633d84ac9fe9992fe6e031a22053d", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_a6700_SD50.so", "22636ff831d4000d1fe5aa891fab0e905368d6e742fddb036fdec3018104bc12", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_a6700_SD51.so", "a19358cb1a532db842b58e3b9e298318f2ad9eb58e88b53b635b65bcb3724135", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
     "SD52": ("sdboot/libJit_a6700_SD52.so", "a77b7fc7ead28e7b703a856b04c4e67d6abafa2383d8ee0708657ea248229591", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),

@@ -142,15 +142,15 @@
  },
  "files": {
   "a6700boot_helper": {
-   "sha256": "58301895cb17643608dd1f84d077155ccdcac338205b1b60482b5c25e2321236",
-   "size": 30672
+   "sha256": "84fd1afdf5ba591ecd674ec19b3c9e0095402d96cbd62cc133078eaae2bf6a70",
+   "size": 31576
   },
   "a6700boot_cp.so": {
    "sha256": "8bea5f62bb9ebdbd99d18eb2913a9e9c5396ee28edccf26ed36b64207d0c3b54",
    "size": 6080
   },
   "a6700boot_hook.so": {
-   "sha256": "b8bfb0385cab7d057090aed350fa67c80380cdebb990bb8990eadd26bc9cd7f4",
+   "sha256": "f5183183579a02760968fced7ae7587d793e2fa36e48f4da95eebeb0512dbcaa",
    "size": 7928
   },
   "libJit_a6700_SD61.so": {
@@ -295,9 +295,9 @@
   },
   "SD1": {
    "file": "libJit_a6700_SD1.so",
-   "sha256": "4260ba0ed1cb8e049200891858ff28d7a557ddbccd15e1a327d85ab416dbafbb",
-   "size": 37520,
-   "what": "RAM only: bring a6700boot_helper (30672 bytes) of the start-up loader to the camera's RAM disk"
+   "sha256": "8290d80b2fc1d6765a3adb8a179b1d5375f8175e1cca99b3af468b37500e5181",
+   "size": 38496,
+   "what": "RAM only: bring a6700boot_helper (31576 bytes) of the start-up loader to the camera's RAM disk"
   },
   "SD2": {
    "file": "libJit_a6700_SD2.so",
@@ -307,7 +307,7 @@
   },
   "SD3": {
    "file": "libJit_a6700_SD3.so",
-   "sha256": "18c937195d3d5ef3636c0728727d5488bbff1d0ce5cd67425679bc10c432c4e5",
+   "sha256": "c164cb10c3f6ee2f60ffa1c1569b8279c6ef69b00e5efcdb4fbfd936ec68933d",
    "size": 14856,
    "what": "RAM only: bring a6700boot_hook.so (7928 bytes) of the start-up loader to the camera's RAM disk"
   },
@@ -427,7 +427,7 @@
   },
   "SD30": {
    "file": "libJit_a6700_SD30.so",
-   "sha256": "70730daa0ffe442721356e356106500bbdc54dd2e63a691024d3034ca0a0a7fe",
+   "sha256": "803502c63d74a38f4dc21e1764fec23c4823d3bf78da617d79f5cbc99c3e1806",
    "size": 11680,
    "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
   },
@@ -439,7 +439,7 @@
   },
   "SD40": {
    "file": "libJit_a6700_SD40.so",
-   "sha256": "ca187c9a5c80652a9233b0d7b8e1be29983f9ee84f0a7af7902788bc874ba4f2",
+   "sha256": "039fa638c15e42ed094dc30e0d728d1f21a71024ad7459360ec2127ff0c9f4f9",
    "size": 15080,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/a6700boot and writes /etc/ld.so.preload)"
   },
@@ -451,7 +451,7 @@
   },
   "SD42": {
    "file": "libJit_a6700_SD42.so",
-   "sha256": "2819333acfffa314b2df282867f5013d9781d6a7eeb564dacc8a3d7752a3e095",
+   "sha256": "250b11736716c8674a02e1c66bfae600fa5633d84ac9fe9992fe6e031a22053d",
    "size": 20744,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
