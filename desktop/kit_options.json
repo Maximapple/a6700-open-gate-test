@@ -249,6 +249,20 @@
     "fhd60-oversample-putback"
    ],
    "text": "put 1080p 59.94p/50p back to stock 0x0B20 readout (OS42)."
+  },
+  {
+   "name": "Playback 5760x3840 apply",
+   "args": [
+    "playback57"
+   ],
+   "text": "5.7K 10-bit in-camera playback (K19 + PL19 + PL29, STILL ONLY). Ported from fx2#37. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Playback 5760x3840 putback",
+   "args": [
+    "playback57-putback"
+   ],
+   "text": "put back PL30 then PL20 (cold boot to restore K19)."
   }
  ]
 }

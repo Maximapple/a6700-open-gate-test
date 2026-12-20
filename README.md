@@ -189,9 +189,18 @@ Four Thumb-2 `MOV.W` instructions in `LiveGetMode` (`0x00b0d978`/`0x00b0d97c`) a
 - CLI: `python a6700_apply.py fhd60-oversample` / `fhd60-oversample-putback` (steps `OS41`/`OS42`, levels `6241`/`6242`).
 - Reproducible build: `sh windows/tools/camera_tests/CT6_memory_read_check/helper_a6700/build_a6700_fhd60.sh`.
 
+## 5.7K 10-bit In-Camera Playback (`play57_a6700_v1` / `play57end_a6700_v1`, `PL19`/`PL20` + `PL29`/`PL30`)
+
+**Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical A6700 hardware** (upstream FX2 1.01 result in `ArcaneLantern/fx2-open-gate-test#37` is FX2-only).
+
+Ported from `@yanispap`'s `ArcaneLantern/fx2-open-gate-test#37` (original FX3 playback cause by Athiril, working FX3 fix by Seibeltron). On top of `K19` (`ogfile57r260_a6700_v1`, clip row `0x391580` = `(5760, 3840, 23)` and `L4-mp4size` words `0x1ef400`/`0x1ef828`/`0x1ef874`):
+- `PL19`/`PL20` (`play57_a6700_v1`, levels `6319`/`6320`): `libmpr.so` `0xeaed4` (caller `0xf1304`), `mov w0, #7680` -> `mov w0, #5760`.
+- `PL29`/`PL30` (`play57end_a6700_v1`, levels `6329`/`6330`): `av-cam.bin` `0xfc5d8`/`0xfc5dc`/`0xfc5e4` (height `+0xf8a80 = [x29, -0xf4]`, limit `+0xf8b98 = [x22, #8]`), adds `height >> 12` to the underflow slot limit so 4320-line-labelled clips tolerate one missed slot.
+- STILL ONLY; do NOT record while applied. Cold boot (battery out 10 s) to restore stock. Launchers: `windows/playback_5760x3840.cmd`, `windows/playback_putback_5760x3840.cmd`, `macos/playback_5760x3840.command`, `macos/playback_putback_5760x3840.command`.
+
 ## Credits
 
-The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. 1080p 59.94p/50p 6K oversampling is ported from `@gudelgado1`'s FX30 6.01 patch (`fx30-open-gate-test#34`) and `a6700-open-gate-test#21`. USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).
+The A6700 port (the window choice, the address map, the 50p mode, the 5.76K state, the playback fix) is the contributor's work. 1080p 59.94p/50p 6K oversampling is ported from `@gudelgado1`'s FX30 6.01 patch (`fx30-open-gate-test#34`) and `a6700-open-gate-test#21`. 5.7K in-camera playback is ported from `@yanispap`'s `ArcaneLantern/fx2-open-gate-test#37` (original FX3 cause by Athiril, working FX3 fix by Seibeltron). USB service mode access uses [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) by ma1co (vendored under `windows/tools/third_party`, MIT licence, pinned by hash).
 
 ## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_a6700_v1`)
 

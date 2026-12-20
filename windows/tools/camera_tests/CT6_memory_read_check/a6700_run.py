@@ -127,10 +127,19 @@ WRITE_STEPS = {
              "apply fhd60_oversample_a6700_v1 (1080p 59.94p/50p 6K oversampling: 4 Thumb-2 sites 0x0B20->0x0820 + stock sensor-window guards; OFFLINE-EMULATED ONLY)"),
     "OS42": ("libJit_a6700_OS42.so", "c35f9a079f7d6739dc484c5ecb70f1ca4186c6eb3019739241dff571fb800807",
              "put back fhd60_oversample_a6700_v1 (restore stock 1080p 59.94p/50p 0x0B20 readout)"),
+    # In-camera playback of 10-bit 5760x3840 clips (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "PL19": ("libJit_a6700_PL19.so", "0285ce07a642953a008e1b1da1250186244c4c6ae9162942d6c81c9470898819",
+             "apply play57_a6700_v1 (libmpr.so 0xeaed4: 5760-wide clip gets 8K stream type on top of K19; OFFLINE-EMULATED ONLY)"),
+    "PL20": ("libJit_a6700_PL20.so", "5b90421008d2d406b6d807a452623a14ad34944edea26e62df20be1327f12ec2",
+             "put back play57_a6700_v1 (before removing K19)"),
+    "PL29": ("libJit_a6700_PL29.so", "18ef7a02fee5a2b61821f7acf483f9c4ea681de358ec99c9c34d8bedef5ffff9",
+             "apply play57end_a6700_v1 (av-cam.bin 0xfc5d8/0xfc5dc/0xfc5e4: allow one missed slot for 4320-line label, on top of K19 + PL19; OFFLINE-EMULATED ONLY)"),
+    "PL30": ("libJit_a6700_PL30.so", "da91474c7b72514aac876e18ddef808e18ef01f66315487cb149b57abe38c20f",
+             "put back play57end_a6700_v1 (before PL20)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "i36", "k36")  # in WRITE_STEPS for pins and session flow, but write nothing
 _STEP_BASES = {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "Q": 1000, "K": 1100, "A": 1200, "F": 1300, "M": 1400, "R": 1500, "T": 1600,
-               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200}
+               "C": 5100, "E": 5200, "i": 5300, "k": 5400, "OS": 6200, "PL": 6300}
 
 
 def _step_parts(key):

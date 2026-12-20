@@ -113,7 +113,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only)
          "cineei": ("E37", "i37", "k37"), "cineei-putback": ("k38", "i38", "E38"), "cineei-check": ("E36", "i36", "k36"),
          # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "fhd60-oversample": ("OS41",), "fhd60-oversample-putback": ("OS42",)}
+         "fhd60-oversample": ("OS41",), "fhd60-oversample-putback": ("OS42",),
+         # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply32", "applyfull", "apply50", "apply57"), ("putback", "putback32", "putbackfull", "putback50", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -424,7 +426,7 @@ def main():
             steps = STEPS["fhd60-oversample-putback"] + steps
         else:
             steps = steps + STEPS["fhd60-oversample"]
-    applying = a.what in APPLY_SETS + ("screen", "playback", "si", "fhd60-oversample") + TESTS
+    applying = a.what in APPLY_SETS + ("screen", "playback", "playback57", "si", "fhd60-oversample") + TESTS
     closing = a.what in APPLY_SETS + ("screen",) + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = a6700_run.WRITE_STEPS[k]
@@ -505,6 +507,14 @@ def main():
         say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_a6700_v1, OS41/OS42): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Redirects 1080p 59.94p/50p from 0x0B20 (3x3 skip) to stock 0x0820 (5952x3348 6K 1:1 readout, 15.81 ms).")
         say("  Requires the stock 3348-row sensor window; OS41 enforces read-only stock sensor-window guards before any CP write.")
+    elif a.what in ("playback57", "playback57-putback"):
+        say("5.7K 10-bit in-camera playback (play57_a6700_v1 / play57end_a6700_v1, PL19/PL20 + PL29/PL30): OFFLINE-EMULATED ONLY — not yet tested on physical A6700 hardware.")
+        say("  Ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37 (FX2 1.01 result is FX2-only).")
+        if a.what == "playback57":
+            say("  STILL ONLY: applies K19 (ogfile57r260_a6700_v1) + PL19 + PL29. Do NOT record while applied; battery pull 10 s when finished.")
+            say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
+        else:
+            say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
     elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES:
         say("It has to follow the matching apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the A6700 is not known:")
@@ -578,6 +588,10 @@ def main():
         say("  To return to stock: fhd60-oversample-putback (OS42), or battery out for 10 seconds.")
     elif a.what == "fhd60-oversample-putback":
         say("fhd60_oversample_a6700_v1 (OS42) is put back to stock (1080p 59.94p/50p uses 0x0B20 again).")
+    elif a.what == "playback57":
+        say("5.7K playback applied (RAM only, STILL ONLY, OFFLINE-EMULATED ONLY). Do NOT record; cold boot (battery out 10 s) when finished.")
+    elif a.what == "playback57-putback":
+        say("PL30 and PL20 put back. Cold boot (battery out 10 s) to restore K19 to stock.")
     if "S16" in steps:
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")
