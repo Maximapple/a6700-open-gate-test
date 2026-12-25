@@ -30,7 +30,7 @@ import a6700_run as A6700  # noqa: E402
 FIRMWARE = "2.00"
 MODEL = "ILCE-6700"
 LIB_PATH = HERE / "libJit_a6700_usb_ssd_ram.so"
-LIB_SHA256 = "a8d0d37ec59615805b79ee10255d2bc9433bba6d1e4d824f6b72c1069bddfbe2"
+LIB_SHA256 = "6fb633d995c6244d3915fd5ea2b9faeb70c7876f2301de9f68dbbd802d7d84ff"
 DEVINFO = CT6 / "helper_a6700" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
